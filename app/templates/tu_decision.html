@@ -107,6 +107,27 @@
   .paso h2 { font-size: 18px; margin: 6px 0 8px; }
   .paso p { margin: 0 0 14px; color: var(--tinta-2); font-size: 14px; }
   .paso .botones { display: grid; gap: 10px; }
+  .solicitud { display: grid; gap: 8px; justify-items: start; margin: 4px 0 16px; }
+  .solicitud .resumen { font-weight: 700; font-size: 15px; }
+  .nota-experto { font-size: 13.5px; color: var(--tinta-2); background: var(--superficie-2); border-radius: 10px; padding: 8px 10px; }
+  .nota-experto span { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .dialogo { border: 0; padding: 0; border-radius: var(--radio); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+             background: var(--superficie); color: var(--tinta); box-shadow: var(--sombra-l); }
+  .dialogo::backdrop { background: rgba(17, 18, 19, .55); backdrop-filter: blur(2px); }
+  .dialogo form { padding: 24px; display: grid; gap: 14px; }
+  .dialogo h2 { font-size: 24px; margin: 2px 0 0; }
+  .ayuda-dialogo { margin: 0; color: var(--tinta-2); font-size: 14px; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { font-weight: 700; font-size: 13px; margin-bottom: 8px; padding: 0; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opcion input { position: absolute; opacity: 0; pointer-events: none; }
+  .opcion span { display: inline-block; padding: 9px 13px; border-radius: var(--radio-s); border: 1px solid var(--linea-fuerte); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .opcion span small { color: var(--acento-texto); }
+  .opcion input:checked + span { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .opcion input:checked + span small { color: #fff; }
+  .opcion input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--acento) 45%, transparent); outline-offset: 2px; }
+  .error-reserva { color: var(--no); font-size: 13.5px; min-height: 1px; }
+  .acciones-dialogo { display: flex; justify-content: flex-end; gap: 10px; }
   .aviso-borrador { display: block; background: var(--aviso-tinte); color: var(--aviso); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin: 24px 0 -4px; }
 
   .barra-movil { display: none; }
@@ -114,7 +135,7 @@
   @media (max-width: 900px) {
     .rejilla { grid-template-columns: 1fr; grid-template-areas: "rec" "lateral" "principal"; }
     .lateral { position: static; }
-    .lateral .paso { display: none; }
+    .lateral .paso:not(.con-solicitud) { display: none; }
     .barra-movil { display: flex; gap: 10px; position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
                    background: color-mix(in srgb, var(--superficie) 92%, transparent); backdrop-filter: blur(10px);
                    border-top: 1px solid var(--linea); z-index: 2; }
@@ -157,10 +178,11 @@
     <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
     <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
     <ol class="pasos" aria-label="En qué punto estás">
+      {% set confirmada = solicitud and solicitud.estado == "confirmada" %}
       <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}</li>
-      <li class="actual"><span class="punto">2</span>Comparar finalistas</li>
-      <li><span class="punto">3</span>{{ paso_tres }}</li>
-      <li><span class="punto">4</span>Decidir</li>
+      <li class="{{ 'hecho' if solicitud else 'actual' }}"><span class="punto">{{ '✓' if solicitud else '2' }}</span>Comparar finalistas</li>
+      <li class="{{ 'hecho' if confirmada else ('actual' if solicitud else '') }}"><span class="punto">{{ '✓' if confirmada else '3' }}</span>{{ paso_tres }}</li>
+      <li class="{{ 'actual' if confirmada else '' }}"><span class="punto">4</span>Decidir</li>
     </ol>
 </section>
 </div>
@@ -213,12 +235,25 @@
         </form>
         {% endif %}
       </div>
-      <div class="tarjeta paso">
+      <div class="tarjeta paso {{ 'con-solicitud' if solicitud }}" id="paso">
         <div class="etiqueta-seccion">Siguiente paso</div>
-        <h2 class="display">{{ boton_principal }}</h2>
+        <h2 class="display">{{ titulo_paso if solicitud else boton_principal }}</h2>
+        {% if solicitud %}
+        <div class="solicitud {{ solicitud.estado }}">
+          {% if solicitud.estado == "confirmada" %}<span class="chip ok">✓ Confirmada por {{ experto }}</span>
+          {% else %}<span class="chip aviso">Solicitada · esperando a {{ experto }}</span>{% endif %}
+          <div class="resumen">{{ solicitud.resumen }}</div>
+          {% if solicitud.nota_experto %}<div class="nota-experto">«{{ solicitud.nota_experto }}» <span>{{ experto }}</span></div>{% endif %}
+        </div>
+        {% else %}
         <p>{{ siguiente_paso }}</p>
+        {% endif %}
         <div class="botones">
-          <button type="button" class="boton" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
+          {% if llamada %}
+          <button type="button" class="boton {{ 'secundario' if solicitud }} js-reservar">{{ 'Cambiar' if solicitud else boton_principal }}</button>
+          {% else %}
+          <button type="button" class="boton" disabled>{{ boton_principal }}</button>
+          {% endif %}
           <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
         </div>
       </div>
@@ -301,13 +336,60 @@
 </main>
 
 <div class="barra-movil">
-  <button type="button" class="boton" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
+  {% if llamada and not solicitud %}<button type="button" class="boton js-reservar">{{ boton_principal }}</button>
+  {% elif not llamada %}<button type="button" class="boton" disabled>{{ boton_principal }}</button>{% endif %}
   <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
 </div>
 
 <footer class="pie">Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
 
 {% if llamada %}
+<dialog class="dialogo" id="dialogo-reserva" aria-labelledby="titulo-reserva">
+  <form id="form-reserva">
+    <div class="etiqueta-seccion">Siguiente paso</div>
+    <h2 class="display" id="titulo-reserva">{{ titulo_paso }}</h2>
+    <p class="ayuda-dialogo">Elige lo que te venga bien y {{ experto }} te lo confirmará. No tienes que volver a explicarle nada.</p>
+    {% if pide_modelo %}
+    <fieldset><legend>Modelo</legend><div class="opciones">
+      {% for fm in finalistas %}<label class="opcion"><input type="radio" name="modelo" value="{{ fm.id }}" {{ 'checked' if fm.id == (solicitud.modelo if solicitud and solicitud.modelo else modelo_recomendado_id or finalistas[0].id) }}><span>{{ fm.nombre }}{% if fm.id == modelo_recomendado_id %} <small>★</small>{% endif %}</span></label>{% endfor %}
+    </div></fieldset>
+    {% endif %}
+    {% if pide_cita %}
+    <fieldset><legend>Día</legend><div class="opciones">
+      {% for d in dias %}<label class="opcion"><input type="radio" name="fecha" value="{{ d.valor }}" required {{ 'checked' if solicitud and solicitud.fecha == d.valor }}><span>{{ d.texto }}</span></label>{% endfor %}
+    </div></fieldset>
+    <fieldset><legend>Hora</legend><div class="opciones">
+      {% for h in horas %}<label class="opcion"><input type="radio" name="hora" value="{{ h }}" required {{ 'checked' if solicitud and solicitud.hora == h }}><span>{{ h }}</span></label>{% endfor %}
+    </div></fieldset>
+    {% endif %}
+    <div class="error-reserva" id="error-reserva" role="alert"></div>
+    <div class="acciones-dialogo">
+      <button type="button" class="boton fantasma" id="cancelar-reserva">Cancelar</button>
+      <button type="submit" class="boton" id="enviar-reserva">Solicitar</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const LLAMADA = {{ llamada | tojson }}, ESTADO = {{ (solicitud.estado if solicitud else None) | tojson }};
+    const dialogo = document.getElementById("dialogo-reserva"), form = document.getElementById("form-reserva");
+    document.querySelectorAll(".js-reservar").forEach((b) => b.addEventListener("click", () => dialogo.showModal()));
+    document.getElementById("cancelar-reserva").addEventListener("click", () => dialogo.close());
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const datos = Object.fromEntries(new FormData(form));
+      const boton = document.getElementById("enviar-reserva"); boton.disabled = true;
+      try {
+        const r = await fetch(`/api/solicitud/${LLAMADA}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+        if (r.ok) { location.reload(); return; }
+        const err = await r.json(); document.getElementById("error-reserva").textContent = typeof err.detail === "string" ? err.detail : "Revisa lo que has elegido";
+      } finally { boton.disabled = false; }
+    });
+    if (ESTADO === "pendiente") setInterval(async () => {  // la confirmación del experto aparece sola
+      try { const s = await (await fetch(`/api/solicitud/${LLAMADA}`)).json(); if (s && s.estado !== ESTADO) location.reload(); } catch (e) {}
+    }, 4000);
+  })();
+</script>
 <script>
   (() => {
     const LLAMADA = {{ llamada | tojson }}, EXPERTO = {{ experto | tojson }};

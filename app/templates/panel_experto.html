@@ -142,6 +142,10 @@
   </section>
 
   <aside class="ficha" aria-label="Ficha de decisión">
+    <section class="bloque preguntas" id="solicitud" hidden>
+      <div class="bloque-cabeza"><h2 class="display" id="titulo-solicitud">Siguiente paso</h2><span class="contador pendientes" id="estado-solicitud"></span></div>
+      <div id="cuerpo-solicitud"></div>
+    </section>
     <section class="bloque preguntas" id="preguntas" hidden>
       <div class="bloque-cabeza"><h2 class="display">Preguntas del cliente</h2><span class="contador pendientes" id="n-preguntas">0</span></div>
       <div id="lista-preguntas"></div>
@@ -349,8 +353,35 @@ $("lista-preguntas").addEventListener("click", async (e) => {
   if (r.ok) { cargarPreguntas.firma = ""; cargarPreguntas(); } else e.target.disabled = false;
 });
 
-cargar().then(cargarPreguntas);
-setInterval(cargarPreguntas, 4000);
+async function cargarSolicitud() {
+  let sol;
+  try { sol = await (await fetch(`/api/solicitud/${LLAMADA}`)).json(); } catch (e) { return; }
+  const firma = JSON.stringify(sol);
+  if (firma === cargarSolicitud.firma || document.activeElement?.id === "nota-solicitud") return;
+  cargarSolicitud.firma = firma;
+  $("solicitud").hidden = !sol;
+  if (!sol) return;
+  const cliente = datos?.borrador.cliente.nombre || "El cliente";
+  const pendiente = sol.estado === "pendiente";
+  $("titulo-solicitud").textContent = sol.titulo;
+  $("estado-solicitud").textContent = pendiente ? "Por confirmar" : "Confirmada";
+  $("estado-solicitud").classList.toggle("cero", !pendiente);
+  $("cuerpo-solicitud").innerHTML = `
+    <div class="pregunta"><div class="q"><small>${esc(cliente)} ha pedido</small>${esc(sol.resumen || sol.titulo)}</div>
+    ${pendiente ? `<textarea id="nota-solicitud" placeholder="Nota para ${esc(cliente)} (opcional): por ejemplo, el concesionario y qué traer"></textarea>
+                   <button type="button" class="boton pequeno" id="confirmar-solicitud">Confirmar</button>`
+               : `<div class="tuya">✓ Confirmada${sol.nota_experto ? `: ${esc(sol.nota_experto)}` : ""}</div>`}</div>`;
+}
+$("cuerpo-solicitud").addEventListener("click", async (e) => {
+  if (e.target.id !== "confirmar-solicitud") return;
+  e.target.disabled = true;
+  const r = await fetch(`/api/solicitud/${LLAMADA}/confirmar`, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                                body: JSON.stringify({ nota: $("nota-solicitud").value }) });
+  cargarSolicitud.firma = ""; $("nota-solicitud").blur(); if (r.ok) cargarSolicitud(); else e.target.disabled = false;
+});
+
+cargar().then(() => { cargarPreguntas(); cargarSolicitud(); });
+setInterval(() => { cargarPreguntas(); cargarSolicitud(); }, 4000);
 </script>
 </body>
 </html>
