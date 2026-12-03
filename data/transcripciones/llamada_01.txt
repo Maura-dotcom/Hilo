@@ -1,0 +1,72 @@
+# Llamada 01 · Aurea Motors · experta: Laura · clienta: Marta
+# Fecha: 2026-12-10 · Duración: 12:20 · Idioma: es
+# Transcripción inventada para el prototipo. Marca, personas y datos son ficticios.
+
+[00:05] Laura: Hola, Marta, buenas tardes. Soy Laura, asesora de Aurea Motors. ¿Me oyes y me ves bien?
+[00:10] Marta: Sí, perfecto. Hola, Laura.
+[00:14] Laura: Genial. Vi que reservaste la llamada desde la web del Brisa, pero no te preocupes, no tenemos por qué hablar solo de ese modelo. Cuéntame un poco qué buscas y lo ordenamos juntas.
+[00:26] Marta: Vale. Pues la verdad es que estoy un poco perdida. Llevamos dos meses mirando coches y cada vez tengo más dudas. Tenemos un diésel de 2011 que ya está pidiendo el cambio, y la idea era pasarnos a eléctrico, pero no sé si es buen momento o si me voy a arrepentir.
+[00:45] Laura: Es muy normal. Hay muchísimas opciones y cada marca te cuenta una cosa. Vamos a hacer una cosa: en vez de hablar de motores, hablemos de tu vida. ¿Para qué usáis el coche en un día normal?
+[00:57] Marta: Lo uso yo sobre todo para ir a trabajar. Vivo en Alcalá y trabajo en Getafe, así que son unos treinta kilómetros por trayecto. Ida y vuelta, unos sesenta al día, cinco días a la semana.
+[01:12] Laura: Sesenta kilómetros diarios. ¿Y los fines de semana?
+[01:16] Marta: Llevamos a los niños a natación, a casa de mis suegros… cosas cortas. Pero luego en verano y en Navidad vamos a Asturias, al pueblo de mi marido. Son unos cuatrocientos cincuenta kilómetros.
+[01:31] Laura: Vale, ese viaje es importante. ¿Cuántos vais en el coche?
+[01:35] Marta: Cuatro: mi marido, yo y los dos niños, de seis y nueve años. Bueno, y a veces mi madre, que se viene con nosotros en verano. Entonces somos cinco.
+[01:46] Laura: Entonces necesitas cinco plazas de verdad, no cinco plazas de catálogo en las que el de en medio va sufriendo.
+[01:52] Marta: Exacto. Y con dos sillitas detrás. Bueno, el mayor ya casi no lleva, pero el pequeño sí.
+[02:01] Laura: Apuntado. ¿Y el maletero? En un viaje a Asturias con cinco personas…
+[02:07] Marta: Uf, el maletero es un drama. Ahora mismo llevamos un cofre en el techo en verano. Si pudiéramos evitarlo, mejor.
+[02:16] Laura: Vale. Una pregunta clave para el eléctrico: ¿dónde duerme el coche?
+[02:22] Marta: En un garaje comunitario. Tenemos plaza propia, pero no hay ningún enchufe. Esa es una de mis dudas grandes.
+[02:31] Laura: Esa es la pregunta más importante de toda la llamada, así que luego volvemos a ella con calma. ¿Tienes algún punto de carga en el trabajo?
+[02:39] Marta: Creo que hay dos cargadores en el parking de la empresa, pero siempre están ocupados. No contaría con ellos.
+[02:47] Laura: Muy sensato. Y hablando de dinero, ¿tenéis un presupuesto en mente?
+[02:53] Marta: Nos gustaría no pasar de treinta y ocho mil euros. Si es algo menos, mejor, claro. Aunque si hay algo que de verdad merece la pena, podríamos estirarnos un poco, pero poco.
+[03:05] Laura: Entendido: treinta y ocho mil como techo, con algo de margen si compensa. Ahora, de todo lo que me has contado, ¿qué es lo que más te preocupa del eléctrico?
+[03:12] Marta: La autonomía. Me da pánico quedarme tirada en la autovía con los niños en el coche. Necesito que llegue a Asturias parando una vez como mucho. Yo diría que necesito por lo menos cuatrocientos kilómetros de autonomía.
+[03:27] Laura: Me parece una petición razonable. Te resumo lo que tengo, y me corriges: sesenta kilómetros diarios, viaje largo de cuatrocientos cincuenta kilómetros dos o tres veces al año, cinco plazas con sillitas, maletero grande, garaje comunitario sin enchufe, presupuesto de unos treinta y ocho mil euros y, sobre todo, no quieres sufrir con la autonomía.
+[03:52] Marta: Sí, es justo eso.
+[03:55] Laura: Perfecto. En nuestra gama hay tres modelos: el Nube, el Brisa Long Range y el Terra. El Nube te lo descarto ya: tiene cuatro plazas y trescientos diez kilómetros de autonomía, así que no cumple dos de tus cosas más importantes. Nos quedamos con dos finalistas: el Brisa Long Range y el Terra.
+[04:15] Marta: Vale. El Terra es el grande, ¿no? El híbrido.
+[04:19] Laura: Eso es. Te los explico solo con lo que a ti te importa. Empiezo por las plazas, que es lo más fácil.
+[04:40] Laura: El Brisa tiene cinco plazas y el Terra tiene siete, con una tercera fila que se abate y queda plana. Con el Brisa vais los cinco con dos sillitas sin problema. La tercera fila del Terra solo la vas a necesitar si algún día lleváis amigos de los niños.
+[04:58] Marta: Cinco plazas me sobran. La tercera fila no la necesito, la verdad.
+[05:03] Laura: Ahora el maletero: el Brisa tiene cuatrocientos setenta litros y el Terra quinientos sesenta con la tercera fila plegada. Los dos son bastante más que tu coche actual. Con el Brisa, para cinco personas en verano, igual tendrías que ir un poco justa; con el Terra os sobra.
+[05:22] Marta: Hmm. ¿Y lo de la autonomía? Eso es lo que más me importa.
+[05:27] Laura: Aquí cada uno funciona de una manera muy distinta, y es importante que lo entiendas bien.
+[05:40] Laura: El Brisa es eléctrico puro. Tiene cuatrocientos sesenta kilómetros de autonomía en ciclo WLTP. Eso es en condiciones de homologación; en autovía a ciento veinte y en invierno, cuenta con bastante menos, más o menos un veinte o un veinticinco por ciento menos. Lleva bomba de calor de serie, que ayuda mucho en invierno. Para ir a Asturias tendrías que parar una vez a cargar, y en un cargador rápido pasas del diez al ochenta por ciento en unos veintiocho minutos.
+[06:05] Marta: Veintiocho minutos… Bueno, con los niños vamos a parar igualmente a comer, así que eso no me preocupa tanto.
+[06:13] Laura: Exacto, mucha gente lo hace coincidir con la parada de comer. El Terra, en cambio, es híbrido enchufable: tiene setenta y ocho kilómetros en modo eléctrico y luego tira de gasolina, con una autonomía total de ochocientos veinte kilómetros. Con tus sesenta kilómetros diarios, si lo cargas cada noche, irías casi siempre en eléctrico, y a Asturias llegas sin pensar en cargadores.
+[06:38] Marta: Pero es que yo no puedo cargarlo cada noche. No tengo enchufe.
+[06:43] Laura: Ahí está la clave, y por eso te decía que era lo más importante. Si no puedes cargar en casa, un híbrido enchufable pierde casi toda su gracia: vas arrastrando una batería y gastando gasolina. Y un eléctrico sin carga en casa se vuelve incómodo, porque dependes de cargadores públicos.
+[07:02] Marta: Vaya. ¿Entonces ninguno de los dos me sirve?
+[07:06] Laura: No, no, tranquila. Lo que te digo es que la decisión depende sobre todo de si puedes poner un cargador en tu plaza de garaje. En España, si la plaza es tuya, la ley te permite instalar un punto de carga en un garaje comunitario: solo tienes que comunicarlo a la comunidad, no necesitas que lo vote. Lo pagas tú, eso sí.
+[07:28] Marta: Ah, no lo sabía. Pensaba que necesitaba el permiso de todos los vecinos.
+[07:33] Laura: Es una duda muy común. No te puedo decir cuánto te costaría porque depende de la distancia al contador y de la instalación del edificio. Eso te lo tiene que presupuestar un instalador. Lo que sí te digo es que, con el Brisa, el cargador de casa sería de siete o de once kilovatios; el coche admite hasta once en corriente alterna.
+[07:55] Marta: Vale. Esto me lo tengo que apuntar porque se me va a olvidar seguro.
+[08:01] Laura: No te preocupes, al terminar te mando todo por escrito, también esto. Déjame confirmar una cosa: tu plaza de garaje, ¿es en propiedad o alquilada?
+[08:09] Marta: En propiedad. Es nuestra.
+[08:12] Laura: Perfecto, eso facilita mucho las cosas. Entonces, mi sugerencia es que antes de decidir pidas presupuesto a un instalador.
+[08:30] Marta: Vale. Pero suponiendo que pueda poner el cargador, ¿cuál me recomendarías tú? Porque el Terra me gusta, pero se me va de precio, ¿no?
+[08:39] Laura: Te digo los precios de tarifa, sin contar ayudas ni ofertas, que cambian mucho: el Brisa Long Range cuesta treinta y siete mil novecientos euros y el Terra, cuarenta y un mil quinientos. Así que el Brisa entra en tu presupuesto y el Terra se pasa unos tres mil quinientos euros.
+[08:58] Marta: Ya. ¿Y no hay ningún descuento en el Terra?
+[09:02] Laura: Las ofertas concretas las ve el concesionario cuando hagas el presupuesto; yo no te puedo prometer ninguna cifra ahora. Lo que sí puedo hacer es que te llegue cualquier cambio de precio u oferta en los dos modelos.
+[09:15] Marta: Vale, me parece bien.
+[09:19] Laura: Mi recomendación, con todo lo que me has contado: el Brisa Long Range. Cumple tus cinco plazas, entra en presupuesto, tiene cuatrocientos sesenta kilómetros de autonomía, que te permite ir a Asturias parando una sola vez, y con un cargador en tu plaza el día a día te sale mucho más barato que el diésel. El Terra solo te lo recomendaría si al final no pudieras poner cargador y quisieras olvidarte de la autonomía, o si necesitarais siete plazas, y no es tu caso.
+[09:51] Marta: Me encaja. Lo del maletero me deja un poco preocupada, eso sí.
+[09:56] Laura: Es lógico. Para eso lo mejor es que lo veas en persona: lleva las sillitas y una maleta grande a la prueba y lo compruebas. Y el Brisa admite barras de techo, así que si en verano necesitáis más espacio, puedes seguir usando un cofre.
+[10:14] Marta: Ah, bien. ¿Y la garantía de la batería? Mi marido me ha dicho que se lo pregunte.
+[10:19] Laura: La batería tiene ocho años de garantía y el coche, cinco años. La garantía de la batería cubre que mantenga una capacidad mínima; te lo pongo con detalle en lo que te mando.
+[10:33] Marta: Vale, eso le va a tranquilizar.
+[10:37] Laura: ¿Hay algo más que te preocupe? ¿Algo de lo que no hayamos hablado?
+[10:42] Marta: Pues… que no sé si mi marido lo va a ver igual. Él no ha podido estar en la llamada y es el que va a conducir hasta Asturias.
+[10:51] Laura: Es muy normal que quien decide no esté en la llamada. Te mandaré la página con todo lo que hemos hablado y tiene un botón para enviársela a él, con los vídeos cortos donde explico la autonomía en invierno y lo del cargador. Así no tienes que contárselo tú de memoria.
+[11:08] Marta: Eso estaría genial, de verdad.
+[11:12] Laura: Y como siguiente paso, te propongo una prueba de conducción del Brisa. Si quieres, la reservamos para un día que podáis venir los dos, para que él también lo conduzca.
+[11:23] Marta: Sí, mejor un sábado. Pero antes quiero hablar con él y mirar lo del cargador.
+[11:29] Laura: Perfecto, no hay ninguna prisa. Te dejo la prueba como pendiente y la puedes reservar desde la página cuando quieras. Si después tienes cualquier duda, me la escribes allí y te contesto yo misma, sin que tengas que volver a contarme nada.
+[11:45] Marta: Muchas gracias, Laura. Me has aclarado muchísimo. Llevo semanas dándole vueltas.
+[11:51] Laura: Gracias a ti. Te resumo rápido para que lo tengas claro: tus finalistas son el Brisa Long Range y el Terra; te recomiendo el Brisa; tu duda pendiente es si puedes instalar un cargador en tu plaza de garaje; y el siguiente paso es la prueba de conducción con tu marido.
+[12:10] Marta: Perfecto. Y lo del maletero, que lo compruebo en la prueba.
+[12:14] Laura: Eso es, lo añado también. Que tengas muy buena tarde, Marta.
+[12:18] Marta: Igualmente. ¡Adiós!

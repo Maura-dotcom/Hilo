@@ -1,0 +1,32 @@
+{
+  "id": "dec_0001",
+  "cliente": {"nombre": "Marta", "idioma": "es"},
+  "experto": "laura",
+  "fecha_llamada": "2026-12-10",
+  "criterios": [
+    {"criterio": "autonomia_km", "valor": ">= 400", "importancia": "alta", "momento": "03:12",
+     "cita": "Yo diría que necesito por lo menos cuatrocientos kilómetros de autonomía."},
+    {"criterio": "plazas", "valor": 5, "importancia": "alta", "momento": "01:35"},
+    {"criterio": "presupuesto_eur", "valor": "<= 38000", "importancia": "media", "momento": "02:53",
+     "cita": "Nos gustaría no pasar de treinta y ocho mil euros."},
+    {"criterio": "carga", "valor": "garaje comunitario sin enchufe, plaza en propiedad", "importancia": "alta", "momento": "02:22"},
+    {"criterio": "maletero", "valor": "grande, evitar el cofre de techo", "importancia": "media", "momento": "02:07"},
+    {"criterio": "km_diarios", "valor": 60, "importancia": "baja", "momento": "00:57"}
+  ],
+  "finalistas": ["aurea_brisa_lr", "aurea_terra"],
+  "recomendacion": {
+    "modelo": "aurea_brisa_lr",
+    "motivo": "Cumple las cinco plazas, entra en presupuesto y llega a Asturias parando una sola vez. Con cargador en la plaza, el día a día sale mucho más barato que el diésel.",
+    "autor": "laura"
+  },
+  "dudas_pendientes": [
+    "Confirmar con un instalador si puede poner un cargador en su plaza de garaje y cuánto cuesta",
+    "Comprobar en la prueba si el maletero basta para cinco personas en verano"
+  ],
+  "clips": [
+    {"inicio": "05:40", "fin": "06:05", "tema": "Autonomía real del Brisa en autovía e invierno"},
+    {"inicio": "07:06", "fin": "07:55", "tema": "Cómo instalar un cargador en un garaje comunitario"}
+  ],
+  "siguiente_paso": {"tipo": "prueba_conduccion", "estado": "pendiente"},
+  "estado": "borrador"
+}
