@@ -1,7 +1,7 @@
-"""Lee las transcripciones de ``data/transcripciones``.
+"""Reads the transcripts in ``data/transcripciones``.
 
-Formato de cada línea:  ``[mm:ss] Nombre: lo que dice``.
-Las líneas que empiezan por ``#`` son la cabecera y se ignoran.
+Format of each line:  ``[mm:ss] Name: what they say``.
+Lines starting with ``#`` are the header and are ignored.
 """
 
 from __future__ import annotations

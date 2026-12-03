@@ -1,7 +1,7 @@
 {
   "id": "aurea_terra",
   "nombre": "Aurea Terra PHEV",
-  "carroceria": "SUV familiar",
+  "carroceria": "Family SUV",
   "motorizacion": "hibrido_enchufable",
   "precio_tarifa_eur": 41500,
   "plazas": 7,
@@ -20,8 +20,8 @@
   "garantia_anos": 5,
   "garantia_bateria_anos": 8,
   "puntos_fuertes": [
-    "Siete plazas con tercera fila abatible",
-    "Hace el día a día en eléctrico y los viajes largos sin depender de cargadores",
-    "Tracción total para nieve o caminos"
+    "Seven seats with a folding third row",
+    "Electric for everyday driving, long trips without relying on chargers",
+    "All-wheel drive for snow or dirt roads"
   ]
 }

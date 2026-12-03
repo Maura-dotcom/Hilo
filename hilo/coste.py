@@ -1,9 +1,9 @@
-"""Coste real a 5 años de cada finalista: compra + energía + seguro + mantenimiento.
+"""Real 5-year cost of each finalist: purchase + energy + insurance + maintenance.
 
-El precio de compra sale de la ficha oficial. El resto (consumo real, seguro,
-mantenimiento, precio de la luz y de la gasolina) son datos FICTICIOS de Aurea
-Motors (``data/aurea/costes.json``), así que la página lo marca como estimación.
-Sirve para comparar los finalistas entre sí, no para presupuestar.
+The purchase price comes from the official sheet. The rest (real consumption,
+insurance, maintenance, electricity and petrol prices) is FICTIONAL Aurea Motors
+data (``data/aurea/costes.json``), so the page marks it as an estimate. It is
+for comparing finalists with each other, not for budgeting.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from functools import lru_cache
 
 from hilo.catalogo import RAIZ
 from hilo.comparativa import _limite
+from hilo.idioma import _, decimal
 from hilo.modelos import FichaDecision, ModeloCoche
 
 RUTA = RAIZ / "data" / "aurea" / "costes.json"
@@ -34,7 +35,7 @@ def km_diarios(ficha: FichaDecision) -> float | None:
 
 
 def km_anuales(ficha: FichaDecision) -> int:
-    """Los km al día que dijo el cliente × días de uso; si no lo dijo, la media por defecto."""
+    """The km a day the client mentioned × days of use; if they didn't say, the default average."""
     s = supuestos()
     diarios = km_diarios(ficha)
     if diarios:
@@ -43,13 +44,13 @@ def km_anuales(ficha: FichaDecision) -> int:
 
 
 def carga_en_casa(ficha: FichaDecision) -> bool:
-    """Si contó que no tiene garaje, carga en la calle (más cara)."""
+    """If they said they have no garage, they charge on the street (more expensive)."""
     c = _criterio(ficha, "carga")
     return not (c and "sin garaje" in str(c.valor).lower())
 
 
 def fraccion_electrica(modelo: ModeloCoche, ficha: FichaDecision) -> float:
-    """Qué parte de los km se hacen en eléctrico. 1 en un eléctrico puro."""
+    """Share of the km driven on electricity. 1 for a pure electric car."""
     if modelo.motorizacion.value == "electrico":
         return 1.0
     if not modelo.autonomia_electrica_km:
@@ -59,7 +60,7 @@ def fraccion_electrica(modelo: ModeloCoche, ficha: FichaDecision) -> float:
     diarios = km_diarios(ficha)
     if not diarios:
         return 0.5
-    return round(min(1.0, modelo.autonomia_electrica_km / diarios) * 0.9, 2)  # los viajes largos van en gasolina
+    return round(min(1.0, modelo.autonomia_electrica_km / diarios) * 0.9, 2)  # long trips run on petrol
 
 
 def euros_por_km(modelo: ModeloCoche, ficha: FichaDecision) -> float:
@@ -87,13 +88,13 @@ def coste(modelo: ModeloCoche, ficha: FichaDecision, km: int | None = None) -> d
     return {
         "id": modelo.id, "nombre": modelo.nombre, **partes, "total": total,
         "uso_al_mes": round((total - partes["compra"]) / (anos * 12)),
-        # Para recalcular en la página al mover los km (misma fórmula):
+        # To recalculate on the page when the km change (same formula):
         "eur_km": eur_km, "fijo_anual": datos["seguro_anual_eur"] + datos["mantenimiento_anual_eur"],
     }
 
 
 def comparar(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> dict:
-    """Coste a 5 años de cada finalista, del más barato al más caro, con los supuestos explicados."""
+    """5-year cost of each finalist, cheapest first, with the assumptions explained."""
     s = supuestos()
     filas = sorted((coste(catalogo[m], ficha) for m in ficha.finalistas if m in s["modelos"]),
                    key=lambda c: c["total"])
@@ -102,12 +103,12 @@ def comparar(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> dict:
     return {
         "anos": s["anos"],
         "km_anuales": km_anuales(ficha),
-        "de_donde_km": (f"{int(diarios)} km al día que nos contaste × {s['dias_de_uso_al_ano']} días"
-                        if diarios else "la media de un conductor en España"),
-        "carga": ("cargando sobre todo en casa" if casa else "cargando en la calle, que es más caro"),
-        "precios": (f"luz {str(s['luz_en_casa_eur_kwh']).replace('.', ',')} €/kWh en casa, "
-                    f"{str(s['carga_publica_eur_kwh']).replace('.', ',')} €/kWh en la calle, "
-                    f"gasolina {str(s['gasolina_eur_litro']).replace('.', ',')} €/l"),
+        "de_donde_km": (_("the {km} km a day you told us × {dias} days", km=int(diarios), dias=s["dias_de_uso_al_ano"])
+                        if diarios else _("the average for a driver in Spain")),
+        "carga": _("charging mostly at home") if casa else _("charging on the street, which costs more"),
+        "precios": _("electricity €{casa}/kWh at home, €{calle}/kWh on the street, petrol €{gasolina}/l",
+                     casa=decimal(s["luz_en_casa_eur_kwh"]), calle=decimal(s["carga_publica_eur_kwh"]),
+                     gasolina=decimal(s["gasolina_eur_litro"])),
         "filas": filas,
         "diferencia": filas[-1]["total"] - filas[0]["total"] if len(filas) > 1 else 0,
     }

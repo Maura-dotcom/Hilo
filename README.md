@@ -1,58 +1,83 @@
 # Hilo
 
-**El experto ayuda a decidir. Hilo se encarga de que nada se olvide.**
+**The expert helps you decide. Hilo makes sure nothing is forgotten.**
 
-Hilo convierte la videollamada de venta con un experto en una **ficha de decisión** que el
-cliente se lleva: una página personal con lo que necesita, sus finalistas comparados con cifras
-oficiales y la recomendación del experto con sus palabras. Desde ahí puede preguntar dudas,
-reservar la prueba de conducción y consultarlo todo con su asistente de IA hasta que decide.
+Hilo turns a sales video call with an expert into a **decision page** the client takes away:
+a personal page with what they need, their finalists compared with official figures and the
+expert's recommendation in the expert's own words. From there they can ask questions, book the
+test drive and go over everything with their AI assistant until they decide.
 
-> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios. Las fotos de los
-> coches están generadas con IA (`app/fotos`). Las personas se ven con un avatar con su inicial: en Hilo
-> solo el asistente es una IA. Marta, Javier y Rubén son los clientes; Laura y Daniel, los asesores de Aurea.
-> Sin relación oficial con Onlive.ai.
+> **Personal project.** The Aurea Motors brand, the people and the data are fictional. The car photos are
+> AI-generated (`app/fotos`). People are shown with an avatar with their initial: in Hilo only the assistant
+> is an AI. Marta, Javier and Rubén are the clients; Laura and Daniel are the Aurea advisors.
+> No official relationship with Onlive.ai.
 
-![Demo de Hilo: llamada en directo, aprobación del experto, «Tu decisión», preguntas y reserva de la prueba](docs/video/demo.gif)
+![Hilo demo: live call, expert approval, “Your decision”, questions and test-drive booking](docs/video/demo.gif)
 
-▶️ **[Ver la demo completa en 2 minutos (MP4)](docs/video/demo.mp4)**
+▶️ **[Watch the full 2-minute demo (MP4)](docs/video/demo.mp4)**
 
-## El problema
+## The problem
 
-En una compra cara, como un coche, el cliente habla con un experto, sale convencido… y a los tres
-días ya no recuerda qué autonomía tenía cada modelo ni por qué le recomendaron uno. Vuelve a
-empezar, o no vuelve. La conversación, que es lo más valioso de la venta, se pierde al colgar.
+When buying something expensive, like a car, the client talks to an expert, leaves convinced… and three
+days later no longer remembers each model's range or why one was recommended. They start over, or they
+don't come back. The conversation, the most valuable part of the sale, is lost when the call ends.
 
-## Cómo funciona
+## How it works
 
-![«Tu decisión»: la página que recibe el cliente después de la llamada](docs/capturas/4_tu_decision.png)
+![“Your decision”: the page the client gets after the call](docs/capturas/4_tu_decision.png)
 
 | | |
 |---|---|
-| **1. Durante la llamada**<br>Hilo escucha, anota lo que necesita el cliente (con su frase literal y el minuto) y reduce el catálogo a 2 o 3 finalistas en directo. | ![Panel del experto en directo](docs/capturas/2_panel_en_directo.png) |
-| **2. Al colgar**<br>El experto revisa la recomendación y las dudas pendientes y lo aprueba con un clic. Nada llega al cliente sin su visto bueno. | ![Revisar y enviar](docs/capturas/3_revisar_y_enviar.png) |
-| **«Tu decisión»**<br>Un resumen en una frase, lo que el cliente pidió con sus propias palabras (y si el recomendado lo cumple), la recomendación del experto con las frases literales que dijo en la llamada, tarjetas de finalistas con lo que cumplen y lo que no, la tabla completa con cifras oficiales y **«¿Y si…?»** para probar cambios sin tocar la ficha. | ![Tu decisión](docs/capturas/4_tu_decision.png) |
-| **3. Días después**<br>El cliente pregunta en su página. Si la respuesta está en las fichas, Hilo contesta al momento. Si no, le llega al experto, que responde desde su panel. | ![Preguntar a Laura](docs/capturas/5_preguntar_a_laura.png) |
-| **4. El siguiente paso**<br>Reserva la prueba de conducción (modelo, día y hora) y el experto la confirma con una nota. | ![Reservar prueba](docs/capturas/6_reservar_prueba.png) |
-| **5. Hasta que decide**<br>**Qué ha cambiado desde tu llamada** (bajadas de precio, unidades y ofertas de sus finalistas, simuladas), **coste real a 5 años** con sus km (compra, energía, seguro y mantenimiento) y una **lista para la prueba** hecha con lo que contó: «lleva las sillitas», «que conduzca también tu marido». | ![Novedades y coste a 5 años](docs/capturas/8_novedades_y_coste.png) |
-| **6. Decidir en familia**<br>Comparte la página con un enlace: cada uno vota su favorito y deja un comentario, y el experto lo ve en su panel. Cuando lo tiene claro, pulsa **«Ya he decidido»** y el experto prepara la oferta final. | ![Decidir en familia y «Ya he decidido»](docs/capturas/9_familia_y_decidido.png) |
-| **7. Con su asistente de IA**<br>Un conector MCP deja que Claude (u otro asistente) consulte su ficha: «¿por qué me recomendó Laura el Brisa?», «¿y si fuéramos siete?». | ![En el móvil](docs/capturas/7_movil.png) |
+| **1. During the call**<br>Hilo listens, notes what the client needs (with their exact words and the minute) and narrows the catalogue down to 2 or 3 finalists live. | ![Expert panel, live](docs/capturas/2_panel_en_directo.png) |
+| **2. After hanging up**<br>The expert reviews the recommendation and the open questions and approves it with one click. Nothing reaches the client without their OK. | ![Review and send](docs/capturas/3_revisar_y_enviar.png) |
+| **“Your decision”**<br>A one-sentence summary, what the client asked for in their own words (and whether the recommended car meets it), the expert's recommendation with the exact sentences said on the call, finalist cards with what each one meets and misses, the full table with official figures and **“What if…?”** to try changes without touching the page. | ![Your decision](docs/capturas/4_tu_decision.png) |
+| **3. Days later**<br>The client asks on their page. If the answer is on the product sheets, Hilo answers right away. If not, it goes to the expert, who answers from their panel. | ![Ask Laura](docs/capturas/5_preguntar_a_laura.png) |
+| **4. The next step**<br>They book the test drive (model, day and time) and the expert confirms it with a note. | ![Book a test drive](docs/capturas/6_reservar_prueba.png) |
+| **5. Until they decide**<br>**What's changed since your call** (price drops, stock and offers on their finalists, simulated), the **real 5-year cost** with their own mileage (purchase, energy, insurance and maintenance) and a **test-drive checklist** made from what they said: “bring the car seats”, “have your husband drive it too”. | ![What's new and 5-year cost](docs/capturas/8_novedades_y_coste.png) |
+| **6. Decide as a family**<br>Share the page with a link: everyone votes for their favourite and leaves a comment, and the expert sees it in their panel. Once they're sure, they press **“I've decided”** and the expert prepares the final offer. | ![Decide as a family and “I've decided”](docs/capturas/9_familia_y_decidido.png) |
+| **7. With their AI assistant**<br>An MCP connector lets Claude (or another assistant) read their page: “why did Laura recommend the Brisa?”, “what if there were seven of us?”. | ![On a phone](docs/capturas/7_movil.png) |
 
-### Tres reglas de diseño
+### Three design rules
 
-1. **Las cifras salen siempre de las fichas de producto, nunca del modelo de lenguaje.** El modelo
-   solo extrae lo que el cliente necesita. Los finalistas, la tabla y las respuestas se calculan con
-   reglas sobre `data/fichas`, y hay tests que fallan si aparece una cifra que no está en una ficha.
-   El coste a 5 años y las novedades usan datos ficticios de Aurea (`data/aurea`) y la página los
-   marca como estimación y como simulados.
-2. **El experto aprueba todo lo que llega al cliente.** La recomendación es suya y se muestra con sus
-   palabras. El conector de IA no enseña fichas sin aprobar.
-3. **Funciona sin gastar.** Por defecto todo corre en *modo simulado*: sin clave de API y sin coste.
+1. **Figures always come from the product sheets, never from the language model.** The model only
+   extracts what the client needs. The finalists, the table and the answers are calculated with rules
+   on `data/fichas`, and there are tests that fail if a figure appears that isn't on a sheet.
+   The 5-year cost and the news use fictional Aurea data (`data/aurea`), and the page marks them as
+   an estimate and as simulated.
+2. **The expert approves everything that reaches the client.** The recommendation is theirs and is shown
+   in their words. The AI connector doesn't show unapproved pages.
+3. **It runs for free.** By default everything runs in *simulated mode*: no API key and no cost.
 
-## Probarlo en 2 minutos
+## Languages: English and Spanish
 
-### Windows (Python oficial)
+The whole interface is in **English by default**, with an **EN / ES** switch at the top of every page.
+The choice is remembered in a cookie (`hilo_lang`), and `?lang=es` or `?lang=en` in any URL changes it.
 
-Necesitas [Python 3.12 o superior](https://www.python.org/downloads/) y Git. En PowerShell:
+The demo calls happened in Spanish, so their content (transcripts, the client's words, the advisor's
+quotes) is stored in Spanish and translated when shown in English. Everything goes through one
+function, `_()`, in [`hilo/idioma.py`](hilo/idioma.py):
+
+| Catalogue | Translates | Used for |
+|---|---|---|
+| [`hilo/idiomas/es.json`](hilo/idiomas/es.json) | English → Spanish | Interface text, written in English in the code and templates |
+| [`hilo/idiomas/en.json`](hilo/idiomas/en.json) | Spanish → English | Demo content: transcripts, quotes, open questions, recommendations |
+
+Text with no entry, like a question typed by a client or a note from the advisor, is shown exactly as it
+was written. Numbers, prices, dates and quotation marks follow each language (`€37,900` / `37.900 €`).
+The MCP connector answers in English, or in Spanish with `HILO_IDIOMA=es`.
+
+To translate a new text, wrap it in `_("...")` (in Python or a template) and add its Spanish version to
+`es.json`. A test checks that every translation keeps the same `{placeholders}`.
+
+> Code names (functions, variables, files, data fields and API routes) are kept in Spanish, as the
+> project was started. Renaming them would touch every file and every saved record without changing
+> anything a user sees.
+
+## Try it in 2 minutes
+
+### Windows (official Python)
+
+You need [Python 3.12 or later](https://www.python.org/downloads/) and Git. In PowerShell:
 
 ```powershell
 git clone https://github.com/Maura-dotcom/Hilo.git hilo
@@ -62,16 +87,16 @@ py -m venv .venv
 .venv\Scripts\python -m uvicorn app.main:app
 ```
 
-Abre **http://127.0.0.1:8000**. Para parar el servidor, pulsa `Ctrl + C`.
+Open **http://127.0.0.1:8000** (or **http://127.0.0.1:8000/?lang=es** in Spanish). To stop the server, press `Ctrl + C`.
 
-Para pasar los tests:
+To run the tests:
 
 ```powershell
 .venv\Scripts\python -m pip install pytest httpx
 .venv\Scripts\python -m pytest
 ```
 
-### Mac o Linux (con [uv](https://docs.astral.sh/uv/))
+### Mac or Linux (with [uv](https://docs.astral.sh/uv/))
 
 ```bash
 uv sync
@@ -79,90 +104,91 @@ uv run uvicorn app.main:app --reload   # http://127.0.0.1:8000
 uv run pytest
 ```
 
-### Recorrido de la demo
+### Demo walkthrough
 
-1. **Inicio**: elige la llamada de Marta y abre el **Panel del experto**.
-2. Pulsa **Empezar** (en «Rápida» va más deprisa). La llamada avanza como si fuera en directo, Hilo anota
-   y los finalistas cambian. Pulsa un criterio para saltar al momento en que el cliente lo dijo.
-3. Al terminar, revisa la recomendación y pulsa **Aprobar y enviar «Tu decisión»**.
-4. Abre **Tu decisión** en otra pestaña. Pregunta *«¿Cabe el carrito en el maletero?»* (contesta Hilo)
-   y *«¿Me ayudáis con el seguro?»* (contesta Laura desde el panel).
-5. Pulsa **Reservar prueba**, elige día y hora y confírmalo desde el panel.
-6. **Repetir la demo** (en el panel) lo deja todo como al principio.
+1. **Home**: pick Marta's call and open the **Expert panel**.
+2. Press **Start** (“Fast” goes quicker). The call plays as if it were live, Hilo takes notes and the
+   finalists change. Click a criterion to jump to the moment the client said it.
+3. When it ends, review the recommendation and press **Approve and send “Your decision”**.
+4. Open **Your decision** in another tab. Ask *“Will the pushchair fit in the boot?”* (Hilo answers)
+   and *“Can you help me with insurance?”* (Laura answers from the panel).
+5. Press **Book a test drive**, pick a day and time and confirm it from the panel.
+6. **Replay the demo** (in the panel) puts everything back as it was.
 
-Hay tres llamadas, con casos distintos: Marta (dudas entre eléctrico e híbrido), Javier (cambia de
-opinión a mitad de llamada) y Rubén (pide algo que no existe e intenta sacar un descuento).
+There are three calls with different cases: Marta (torn between electric and hybrid), Javier (changes
+his mind halfway through the call) and Rubén (asks for something that doesn't exist and tries to get a discount).
 
-## Conector para el asistente de IA (MCP)
+## Connector for the AI assistant (MCP)
 
-`conector_mcp/servidor.py` usa el SDK oficial de MCP para Python y da al asistente cuatro
-herramientas de solo lectura:
+`conector_mcp/servidor.py` uses the official MCP Python SDK and gives the assistant four read-only tools:
 
-| Herramienta | Qué hace |
+| Tool | What it does |
 |---|---|
-| `mi_decision` | Lo que necesita el cliente, finalistas, recomendación del experto, dudas y siguiente paso |
-| `comparar_finalistas` | La tabla comparativa con las cifras de las fichas oficiales |
-| `ficha_modelo` | Todos los datos oficiales de un modelo («Terra», «Aurea Nube»…) |
-| `y_si_cambio` | Recalcula los finalistas si cambia una necesidad, sin tocar la ficha ni la recomendación |
+| `mi_decision` | What the client needs, finalists, the expert's recommendation, open questions and next step |
+| `comparar_finalistas` | The comparison table with the figures from the official sheets |
+| `ficha_modelo` | All the official figures of a model (“Terra”, “Aurea Nube”…) |
+| `y_si_cambio` | Recalculates the finalists if a need changes, without touching the page or the recommendation |
 
-Cada conector es de **un solo cliente** (`HILO_LLAMADA`) y solo enseña fichas aprobadas
-(`HILO_MCP_VISTA_PREVIA=1` permite probar con borradores).
+Each connector belongs to **a single client** (`HILO_LLAMADA`) and only shows approved pages
+(`HILO_MCP_VISTA_PREVIA=1` lets you try it with drafts).
 
-**En Claude escritorio (Windows)**: abre Configuración → Desarrollador → Editar configuración y añade
-esto a `claude_desktop_config.json`, con la ruta de tu carpeta y las barras duplicadas:
+**In Claude desktop (Windows)**: open Settings → Developer → Edit config and add this to
+`claude_desktop_config.json`, with your folder's path and doubled backslashes:
 
 ```json
 {
   "mcpServers": {
     "hilo": {
-      "command": "C:\\ruta\\a\\hilo\\.venv\\Scripts\\python.exe",
-      "args": ["C:\\ruta\\a\\hilo\\conector_mcp\\servidor.py"],
-      "env": { "HILO_LLAMADA": "llamada_01", "HILO_MCP_VISTA_PREVIA": "1" }
+      "command": "C:\\path\\to\\hilo\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\hilo\\conector_mcp\\servidor.py"],
+      "env": { "HILO_LLAMADA": "llamada_01", "HILO_MCP_VISTA_PREVIA": "1", "HILO_IDIOMA": "en" }
     }
   }
 }
 ```
 
-Cierra Claude del todo (también desde el icono junto al reloj), ábrelo y pregunta:
-*«¿Qué coche me recomendó Laura y por qué?»* o *«¿Y si fuéramos siete en casa?»*.
+Quit Claude completely (also from the icon next to the clock), open it again and ask:
+*“Which car did Laura recommend and why?”* or *“What if there were seven of us at home?”*.
 
-## Cómo está hecho
+## How it's built
 
-- **Python 3.12**, **FastAPI**, **Pydantic v2**, **Jinja2** y **SQLite**: sin base de datos que instalar.
-- **Extracción con el modelo de lenguaje** (SDK de Anthropic) con salida estructurada y validada
-  con Pydantic, más un reintento. En modo simulado, las respuestas salen de `data/evaluacion`.
-  Con `HILO_MODO=real` usa la API.
-- **Comparativa por reglas** (`hilo/comparativa.py`): descarta lo que no cumple un imprescindible,
-  puntúa el resto y explica por qué cada modelo queda fuera.
-- **MCP** con el SDK oficial de Python (`MCPServer`, transporte stdio).
-- **Pruebas**: más de 100 tests con pytest en GitHub Actions. Incluyen tests de «cero cifras
-  inventadas» y una evaluación de la extracción contra fichas escritas a mano
-  (`python -m hilo.evaluacion`).
+- **Python 3.12**, **FastAPI**, **Pydantic v2**, **Jinja2** and **SQLite**: no database to install.
+- **Extraction with the language model** (Anthropic SDK) with structured output validated with
+  Pydantic, plus one retry. In simulated mode the answers come from `data/evaluacion`.
+  With `HILO_MODO=real` it uses the API.
+- **Rule-based comparison** (`hilo/comparativa.py`): rules out what misses a must-have, scores the
+  rest and explains why each model is out.
+- **MCP** with the official Python SDK (`MCPServer`, stdio transport).
+- **Languages**: English by default and Spanish, with one translation function and two catalogues (see above).
+- **Tests**: over 140 pytest tests on GitHub Actions. They include “zero made-up figures” tests, both
+  languages, and an evaluation of the extraction against hand-written records (`python -m hilo.evaluacion`).
 
 ```
-data/fichas/           3 modelos inventados de Aurea Motors (la única fuente de cifras)
-data/transcripciones/  3 llamadas inventadas, con casos «trampa»
-data/evaluacion/       la ficha de decisión correcta de cada llamada, escrita a mano
-hilo/                  extracción, comparativa, ficha, preguntas, reservas y almacén (SQLite)
-app/                   web: inicio, panel del experto y «Tu decisión» (FastAPI + Jinja2)
-conector_mcp/          conector MCP para el asistente de IA del cliente
+data/fichas/           3 made-up Aurea Motors models (the only source of figures)
+data/transcripciones/  3 made-up calls (in Spanish), with “trap” cases
+data/evaluacion/       the correct decision record for each call, written by hand
+hilo/                  extraction, comparison, page, questions, bookings, storage (SQLite) and languages
+hilo/idiomas/          translation catalogues (es.json, en.json)
+app/                   web: home, expert panel and “Your decision” (FastAPI + Jinja2)
+conector_mcp/          MCP connector for the client's AI assistant
 tests/                 pytest
-docs/                  capturas, vídeo de la demo y el script que lo graba
+docs/                  screenshots, the demo video and the script that records it
 ```
 
-## Estado
+## Status
 
-- [x] Panel del experto con la llamada «en directo», criterios y finalistas
-- [x] Aprobación del experto y página «Tu decisión»
-- [x] Preguntar al experto, con respuesta al momento desde las fichas
-- [x] Reservar la prueba de conducción y confirmarla desde el panel
-- [x] Conector MCP para el asistente de IA
-- [x] Decidir en familia, novedades, coste a 5 años, lista para la prueba y «Ya he decidido»
-- [ ] Clips reales de la llamada en «Momentos clave» (ahora son simulados)
-- [ ] Probar la extracción con el modelo real (`HILO_MODO=real`)
+- [x] Expert panel with the “live” call, criteria and finalists
+- [x] Expert approval and the “Your decision” page
+- [x] Ask the expert, with instant answers from the product sheets
+- [x] Book the test drive and confirm it from the panel
+- [x] MCP connector for the AI assistant
+- [x] Decide as a family, what's new, 5-year cost, test-drive checklist and “I've decided”
+- [x] English by default, with a Spanish switch
+- [ ] Real clips from the call in “Key moments” (simulated for now)
+- [ ] Try the extraction with the real model (`HILO_MODO=real`)
 
-El vídeo se graba solo con Playwright: [docs/video](docs/video/README.md).
+The video is recorded automatically with Playwright: [docs/video](docs/video/README.md).
 
 ---
 
-Proyecto personal de Maura. Marca, personas y datos ficticios. Sin relación oficial con Onlive.ai.
+Maura's personal project. Fictional brand, people and data. No official relationship with Onlive.ai.

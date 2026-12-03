@@ -1,4 +1,4 @@
-"""Reglas de la ficha de decisión."""
+"""Rules of the decision record."""
 
 import copy
 
@@ -46,13 +46,13 @@ def test_entre_uno_y_tres_finalistas_sin_repetir(finalistas):
 
 def test_recomendacion_debe_ser_finalista():
     rec = {"modelo": "aurea_nube", "motivo": "x", "autor": "laura"}
-    with pytest.raises(ValidationError, match="finalistas"):
+    with pytest.raises(ValidationError, match="finalists"):
         FichaDecision.model_validate(ficha(recomendacion=rec))
 
 
 def test_recomendacion_debe_ser_del_experto():
     rec = {"modelo": "aurea_brisa_lr", "motivo": "x", "autor": "otra_persona"}
-    with pytest.raises(ValidationError, match="experto"):
+    with pytest.raises(ValidationError, match="expert"):
         FichaDecision.model_validate(ficha(recomendacion=rec))
 
 
@@ -74,15 +74,15 @@ def test_ciclo_de_vida_borrador_aprobada_enviada():
     aprobada = f.aprobar()
     assert aprobada.estado == EstadoFicha.APROBADA
     assert aprobada.enviar().estado == EstadoFicha.ENVIADA
-    assert f.estado == EstadoFicha.BORRADOR  # el original no cambia
+    assert f.estado == EstadoFicha.BORRADOR  # the original does not change
 
 
 def test_no_se_envia_sin_aprobar():
-    with pytest.raises(ValueError, match="aprobada"):
+    with pytest.raises(ValueError, match="approved"):
         FichaDecision.model_validate(ficha()).enviar()
 
 
 def test_no_se_aprueba_sin_recomendacion():
     f = FichaDecision.model_validate(ficha(recomendacion=None))
-    with pytest.raises(ValidationError, match="recomendación"):
+    with pytest.raises(ValidationError, match="recommendation"):
         f.aprobar()

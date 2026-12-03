@@ -1,0 +1,2 @@
+{# Language switch: English by default, Spanish as an option. Keeps the guest link (?invitado=1). #}
+<nav class="idiomas" aria-label="{{ _('Language') }}">{% for codigo in IDIOMAS %}<a href="?lang={{ codigo }}{% if invitado %}&amp;invitado=1{% endif %}" lang="{{ codigo }}" hreflang="{{ codigo }}"{% if codigo == idioma() %} aria-current="true"{% endif %}>{{ codigo | upper }}</a>{% endfor %}</nav>

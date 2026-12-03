@@ -1,9 +1,9 @@
-"""Crea el borrador de la ficha de decisión que el experto revisa en el panel.
+"""Creates the draft decision record the expert reviews in the panel.
 
-- Criterios: los extrae el modelo de lenguaje (en modo simulado, sin API).
-- Finalistas: las reglas de ``hilo.comparativa``.
-- Recomendación, dudas, clips y siguiente paso: en el prototipo salen de las
-  notas del experto (``data/evaluacion``); en el panel el experto las edita.
+- Criteria: extracted by the language model (in simulated mode, without the API).
+- Finalists: the rules in ``hilo.comparativa``.
+- Recommendation, questions, clips and next step: in the prototype they come from
+  the expert's notes (``data/evaluacion``); in the panel the expert edits them.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def crear_borrador(llamada: str, *, cliente: ClienteLLM | None = None) -> FichaD
     notas = notas_del_experto(llamada)
     recomendacion = notas.get("recomendacion")
     if recomendacion and recomendacion["modelo"] not in finalistas:
-        recomendacion = None  # el experto tendrá que elegir en el panel
+        recomendacion = None  # the expert will have to choose in the panel
     return FichaDecision.model_validate(
         {
             **{k: notas[k] for k in ("id", "cliente", "experto", "fecha_llamada", "dudas_pendientes", "clips", "siguiente_paso")},
@@ -45,14 +45,14 @@ def crear_borrador(llamada: str, *, cliente: ClienteLLM | None = None) -> FichaD
 
 
 def ficha_actual(llamada: str) -> FichaDecision:
-    """La ficha guardada si existe; si no, un borrador nuevo."""
+    """The saved record if there is one; otherwise a new draft."""
     return almacen.cargar(llamada) or crear_borrador(llamada)
 
 
 def finalistas_por_momento(criterios: list[Criterio]) -> list[dict]:
-    """Cómo cambian los finalistas a medida que avanza la llamada.
+    """How the finalists change as the call goes on.
 
-    Para el panel: cada vez que aparece un criterio nuevo se recalculan.
+    For the panel: they are recalculated each time a new criterion appears.
     """
     catalogo = cargar_catalogo()
     ordenados = sorted(criterios, key=lambda c: segundos(c.momento))
@@ -61,7 +61,7 @@ def finalistas_por_momento(criterios: list[Criterio]) -> list[dict]:
         vistos = ordenados[:i]
         finalistas = elegir_finalistas(vistos, catalogo)
         if not pasos or pasos[-1]["finalistas"] != finalistas:
-            # Por qué se queda fuera cada descartado (criterios que no cumple).
+            # Why each discarded model is out (criteria it fails).
             motivos = {m.id: puntuar(m, vistos).falla for m in catalogo.values() if m.id not in finalistas}
             pasos.append({"momento": c.momento, "finalistas": finalistas, "motivos": motivos})
     return pasos

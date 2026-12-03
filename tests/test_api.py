@@ -24,7 +24,7 @@ def test_modelo_inexistente_da_404():
 def test_pagina_tu_decision():
     r = cliente.get("/decision/llamada_01")
     assert r.status_code == 200
-    assert "Hola, Marta" in r.text
+    assert "Hi, Marta" in r.text
 
 
 def test_pagina_tu_decision_inexistente():

@@ -1,4 +1,4 @@
-"""«Preguntar a Laura»: respuestas al momento con la ficha y respuesta del experto."""
+"""“Ask Laura”: instant answers from the record, and the expert's answer."""
 
 import re
 
@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from hilo.borrador import crear_borrador
 from hilo.catalogo import cargar_catalogo
+from hilo.idioma import _, en_idioma
 from hilo.preguntas import responder_desde_ficha
 
 cliente = TestClient(app)
@@ -15,32 +16,35 @@ catalogo = cargar_catalogo()
 
 def test_contesta_con_las_cifras_de_los_finalistas():
     ficha = crear_borrador("llamada_01")
-    r = responder_desde_ficha("¿Cabe el carrito en el maletero?", ficha, catalogo)
-    for mid in ficha.finalistas:
-        m = catalogo[mid]
-        assert f"{m.nombre}: {m.maletero_litros} l de maletero" in r
+    for pregunta in ("Will the pushchair fit in the boot?", "¿Cabe el carrito en el maletero?"):
+        r = responder_desde_ficha(pregunta, ficha, catalogo)
+        for mid in ficha.finalistas:
+            m = catalogo[mid]
+            assert f"{m.nombre}: {m.maletero_litros} l boot" in r
+    with en_idioma("es"):
+        r = responder_desde_ficha("¿Cabe el carrito en el maletero?", ficha, catalogo)
+        assert f"{catalogo[ficha.finalistas[0]].nombre}: {catalogo[ficha.finalistas[0]].maletero_litros} l de maletero" in r
 
 
 def test_cero_cifras_inventadas():
     ficha = crear_borrador("llamada_02")
-    r = responder_desde_ficha("¿Cuánto cuesta, cuánta autonomía tiene y cuánto tarda en cargar?", ficha, catalogo)
+    r = responder_desde_ficha("How much is it, what range does it have and how long does it take to charge?", ficha, catalogo)
     permitidas = set()
     for mid in ficha.finalistas:
         for v in catalogo[mid].model_dump().values():
             if isinstance(v, float) and v.is_integer():
                 v = int(v)
             if isinstance(v, (int, float)) and not isinstance(v, bool):
-                permitidas.add(str(v).replace(".", ","))
-                permitidas.add(f"{v:,}".replace(",", ".") if isinstance(v, int) else str(v))
-    permitidas |= {"10", "80"}  # «del 10 al 80 %»
+                permitidas.add(f"{v:,}" if isinstance(v, int) else str(v))
+    permitidas |= {"10", "80"}  # "from 10 to 80%"
     for cifra in re.findall(r"\d[\d.,]*\d|\d", r):
         assert cifra in permitidas, cifra
 
 
 def test_el_por_que_es_el_del_experto():
     ficha = crear_borrador("llamada_01")
-    r = responder_desde_ficha("¿Por qué me recomendaste ese?", ficha, catalogo)
-    assert ficha.recomendacion.motivo in r and r.startswith("Laura")
+    r = responder_desde_ficha("Why did you recommend that one?", ficha, catalogo)
+    assert _(ficha.recomendacion.motivo) in r and r.startswith("Laura")
 
 
 def test_sin_datos_no_contesta():
@@ -64,9 +68,9 @@ def test_ida_y_vuelta_cliente_experto():
 def test_la_pagina_trae_el_formulario_y_las_preguntas():
     cliente.post("/api/preguntas/llamada_01", json={"texto": "¿Cuánto cuesta?"})
     html = cliente.get("/decision/llamada_01").text
-    assert 'id="form-pregunta"' in html and "Preguntar a Laura" in html
-    assert "cuesta?" in html  # datos iniciales de la conversación (JSON)
-    assert "disabled title=\"Disponible en la siguiente fase\">Preguntar" not in html
+    assert 'id="form-pregunta"' in html and "Ask Laura" in html
+    assert "cuesta?" in html  # the conversation's initial data (JSON)
+    assert "disabled" not in html.split('id="enviar-pregunta"')[1][:40]
 
 
 def test_errores():

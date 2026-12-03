@@ -1,11 +1,11 @@
-"""Cliente del modelo de lenguaje (API de Claude).
+"""Language model client (Claude API).
 
-Todo el proyecto habla con el modelo a través de ``pedir_estructurado``:
-siempre con salida estructurada (un modelo Pydantic), nunca con texto libre.
+The whole project talks to the model through ``pedir_estructurado``:
+always with structured output (a Pydantic model), never free text.
 
-Por defecto funciona en modo simulado (``HILO_MODO=simulado``): no llama a la API,
-no necesita clave y no gasta nada. Con ``HILO_MODO=real`` usa la API de verdad;
-credenciales: ``ant auth login`` en tu máquina, o ``ANTHROPIC_API_KEY`` en ``.env``.
+By default it runs in simulated mode (``HILO_MODO=simulado``): it doesn't call the API,
+needs no key and costs nothing. With ``HILO_MODO=real`` it uses the real API;
+credentials: ``ant auth login`` on your machine, or ``ANTHROPIC_API_KEY`` in ``.env``.
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from pydantic import BaseModel
 
 MODELO_POR_DEFECTO = "claude-opus-5-5"
 
-# Modelos que admiten el reenvío automático a otro modelo si el primero
-# rechaza la petición (beta "server-side fallback").
+# Models that support automatic retry on another model if the first one
+# refuses the request ("server-side fallback" beta).
 _ADMITEN_FALLBACK = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"}
 _BETA_FALLBACK = "server-side-fallback-2026-07-01"
 
@@ -27,11 +27,11 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class ErrorLLM(RuntimeError):
-    """El modelo no devolvió una respuesta utilizable."""
+    """The model did not return a usable answer."""
 
 
 class ClienteLLM(Protocol):
-    """Lo mínimo que usamos del SDK. En los tests se sustituye por un falso."""
+    """The minimum we use from the SDK. Tests replace it with a fake."""
 
     beta: Any
 
@@ -42,11 +42,11 @@ def modelo_configurado() -> str:
 
 
 def modo() -> str:
-    """«simulado» (por defecto, gratis) o «real» (llama a la API y gasta tokens)."""
+    """\"simulado\" (default, free) or \"real\" (calls the API and spends tokens)."""
     load_dotenv()
     valor = (os.environ.get("HILO_MODO") or "simulado").strip().lower()
     if valor not in ("simulado", "real"):
-        raise ValueError(f"HILO_MODO debe ser «simulado» o «real», no «{valor}»")
+        raise ValueError(f"HILO_MODO must be \"simulado\" or \"real\", not \"{valor}\"")
     return valor
 
 
@@ -70,7 +70,7 @@ def pedir_estructurado(
     modelo: str | None = None,
     max_tokens: int = 16000,
 ) -> T:
-    """Pide al modelo una respuesta con el formato ``formato`` y la devuelve validada."""
+    """Asks the model for an answer in the ``formato`` format and returns it validated."""
     modelo = modelo or modelo_configurado()
     extra: dict[str, Any] = {}
     if modelo in _ADMITEN_FALLBACK:
@@ -86,9 +86,9 @@ def pedir_estructurado(
     )
 
     if respuesta.stop_reason == "refusal":
-        raise ErrorLLM("el modelo rechazó la petición")
+        raise ErrorLLM("the model refused the request")
     if respuesta.stop_reason == "max_tokens":
-        raise ErrorLLM("la respuesta se cortó por max_tokens")
+        raise ErrorLLM("the answer was cut off by max_tokens")
     if respuesta.parsed_output is None:
-        raise ErrorLLM("la respuesta no trae el formato pedido")
+        raise ErrorLLM("the answer does not have the requested format")
     return respuesta.parsed_output

@@ -1,9 +1,11 @@
-// Graba el vídeo de la demo de Hilo (historia de Marta) con Playwright, sin voz y con rótulos.
+// Records Hilo's demo video (Marta's story) with Playwright, with no voice and with captions.
 //
-//   1. Arranca la web con una base de datos vacía:
+//   1. Start the web app with an empty database:
 //        HILO_DB=/tmp/demo.sqlite3 uv run uvicorn app.main:app --port 8000
-//   2. node docs/video/grabar_demo.js [carpeta_salida] [url_base]
-//   3. ffmpeg convierte el .webm en MP4 y GIF (ver docs/video/README.md).
+//   2. node docs/video/grabar_demo.js [output_folder] [base_url]
+//   3. ffmpeg turns the .webm into MP4 and GIF (see docs/video/README.md).
+//
+// The pages are recorded in English (the default). Add ?lang=es to the URLs for a Spanish version.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
@@ -13,7 +15,7 @@ const BASE = process.argv[3] || "http://127.0.0.1:8000";
 const ANCHO = 1280, ALTO = 720;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Rótulo inferior y puntero falso (Playwright no graba el ratón).
+// Bottom caption and a fake pointer (Playwright doesn't record the mouse).
 const CAPA = `
   if (!document.getElementById("rotulo-demo")) {
     const s = document.createElement("style");
@@ -72,7 +74,7 @@ async function bajar(pagina, selector, bloque = "center") {
 }
 
 function cartela(titulo, subtitulo, pie) {
-  return `<!doctype html><html><head><meta charset="utf-8">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
   <style>body{margin:0;height:100vh;display:grid;place-items:center;background:#242930;color:#fff;font-family:Manrope,system-ui,sans-serif;text-align:center}
   .logo{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:34px;letter-spacing:.04em}
@@ -92,104 +94,104 @@ function cartela(titulo, subtitulo, pie) {
     recordVideo: { dir: SALIDA, size: { width: ANCHO, height: ALTO } },
   });
   const p = await contexto.newPage();
-  const AVISO = "Proyecto personal · Marca, personas y datos ficticios · Sin relación oficial con Onlive.ai";
+  const AVISO = "Personal project · Fictional brand, people and data · No official relationship with Onlive.ai";
 
-  // 0 · Cartela
-  await p.setContent(cartela("El experto ayuda a decidir. <em>Hilo se encarga de que nada se olvide.</em>",
-    "La videollamada de venta, convertida en una ficha de decisión que el cliente se lleva.", AVISO));
+  // 0 · Title card
+  await p.setContent(cartela("The expert helps you decide. <em>Hilo makes sure nothing is forgotten.</em>",
+    "The sales video call, turned into a decision page the client takes away.", AVISO));
   await espera(4500);
 
-  // Inicio
+  // Home
   await p.goto(`${BASE}/`); await espera(3200);
   await bajar(p, "#llamadas", "start"); await espera(1600);
   await pulsar(p, '.llamada a[href="/panel/llamada_01"]'); await espera(300);
 
-  // 1 · Panel del experto en directo
+  // 1 · Expert panel, live
   await p.waitForURL(`${BASE}/panel/llamada_01`); await espera(800);
-  await rotulo(p, "1", "Durante la videollamada, Hilo anota lo que necesita Marta");
+  await rotulo(p, "1", "During the video call, Hilo notes what Marta needs");
   await pulsar(p, '.velocidad button[data-ms="250"]');
   await pulsar(p, "#reproducir");
   await espera(6000);
-  await rotulo(p, "1", "…con sus palabras, y reduce el catálogo a los finalistas que de verdad le sirven");
+  await rotulo(p, "1", "…in her own words, and narrows the range down to the finalists that really suit her");
   await espera(7000);
 
-  // 2 · Aprobar
+  // 2 · Approve
   await pulsar(p, "#final"); await espera(1200);
-  await rotulo(p, "2", "Al colgar, Laura revisa su recomendación y la aprueba con un clic");
+  await rotulo(p, "2", "After the call, Laura reviews her recommendation and approves it with one click");
   await apuntar(p, "#motivo"); await espera(1500);
   await pulsar(p, "#aprobar"); await espera(2200);
 
-  // 3 · Tu decisión
+  // 3 · Your decision
   await p.goto(`${BASE}/decision/llamada_01`); await espera(800);
-  await rotulo(p, "3", "Marta recibe «Tu decisión»: la recomendación de Laura, con sus palabras");
+  await rotulo(p, "3", "Marta gets “Your decision”: Laura's recommendation, in Laura's own words");
   await espera(3500);
   await bajar(p, "#titulo-finalistas");
-  await rotulo(p, "3", "Sus finalistas, comparados con lo que pidió. Las cifras salen de las fichas, nunca de la IA");
+  await rotulo(p, "3", "Her finalists, compared with what she asked for. Figures come from the sheets, never from the AI");
   await espera(4500);
   await bajar(p, "#titulo-ysi", "start");
-  await rotulo(p, "3", "¿Y si un día fueran siete? Hilo lo recalcula con las mismas reglas, sin tocar la ficha");
+  await rotulo(p, "3", "What if there were seven of them one day? Hilo recalculates with the same rules, without touching the page");
   await pulsar(p, ".opciones-ysi .boton"); await espera(3800);
   await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await espera(900);
 
-  // 4 · Preguntar a Laura
-  await rotulo(p, "4", "¿Una duda días después? Si está en las fichas, Hilo responde al momento");
-  await escribir(p, "#texto-pregunta", "¿Cabe el carrito del bebé en el maletero?");
+  // 4 · Ask Laura
+  await rotulo(p, "4", "A question days later? If it's on the sheets, Hilo answers right away");
+  await escribir(p, "#texto-pregunta", "Will the baby's pushchair fit in the boot?");
   await pulsar(p, "#enviar-pregunta"); await espera(3000);
-  await rotulo(p, "4", "Si no, se la pasa a Laura");
-  await escribir(p, "#texto-pregunta", "¿Me podéis ayudar con el seguro?");
+  await rotulo(p, "4", "If not, it passes it on to Laura");
+  await escribir(p, "#texto-pregunta", "Can you help me with the insurance?");
   await pulsar(p, "#enviar-pregunta"); await espera(2000);
 
   await p.goto(`${BASE}/panel/llamada_01`); await espera(1800);
-  await rotulo(p, "4", "Laura la ve en su panel y contesta");
-  await escribir(p, ".pregunta textarea", "Claro. Mañana te mando tres presupuestos de seguro para el Brisa.");
+  await rotulo(p, "4", "Laura sees it in her panel and answers");
+  await escribir(p, ".pregunta textarea", "Of course. Tomorrow I'll send you three insurance quotes for the Brisa.");
   await pulsar(p, "[data-responder]"); await espera(1500);
 
   await p.goto(`${BASE}/decision/llamada_01`); await espera(800);
-  await rotulo(p, "4", "…y Marta lo tiene en su página, sin volver a contar nada");
+  await rotulo(p, "4", "…and Marta has it on her page, without explaining anything again");
   await bajar(p, ".burbuja.experto"); await espera(3000);
 
-  // 5 · Reservar prueba
-  await rotulo(p, "5", "Reserva la prueba de conducción");
+  // 5 · Book a test drive
+  await rotulo(p, "5", "She books the test drive");
   await pulsar(p, ".tarjeta.paso .js-reservar"); await espera(800);
   await pulsar(p, "label.opcion:has(input[name=fecha]) >> nth=1");
   await pulsar(p, 'label.opcion:has(input[value="17:00"])');
   await pulsar(p, "#enviar-reserva"); await espera(1500);
-  await rotulo(p, "5", "Solicitada: los pasos de arriba avanzan solos"); await espera(2500);
+  await rotulo(p, "5", "Requested: the steps at the top move forward by themselves"); await espera(2500);
 
   await p.goto(`${BASE}/panel/llamada_01`); await espera(1800);
-  await rotulo(p, "5", "Laura la confirma desde su panel");
-  await escribir(p, "#nota-solicitud", "Te espero en el concesionario. Trae el carné.");
+  await rotulo(p, "5", "Laura confirms it from her panel");
+  await escribir(p, "#nota-solicitud", "See you at the dealership. Bring your driving licence.");
   await pulsar(p, "#confirmar-solicitud"); await espera(1500);
 
   await p.goto(`${BASE}/decision/llamada_01`); await espera(800);
-  await rotulo(p, "✓", "Prueba confirmada por Laura. Marta solo tiene que decidir");
+  await rotulo(p, "✓", "Test drive confirmed by Laura. All Marta has to do is decide");
   await apuntar(p, ".pasos li:nth-child(3)"); await espera(2500);
 
-  // 6 · Hasta que decide: novedades, coste, familia y «Ya he decidido»
+  // 6 · Until she decides: what's new, cost, family and “I've decided”
   await bajar(p, "#titulo-novedades", "start");
-  await rotulo(p, "6", "Hilo vigila sus finalistas: si baja un precio, se lo cuenta (avisos simulados)"); await espera(3200);
+  await rotulo(p, "6", "Hilo keeps an eye on her finalists: if a price drops, it tells her (simulated alerts)"); await espera(3200);
   await bajar(p, "#titulo-coste", "start");
-  await rotulo(p, "6", "Lo que le costaría de verdad en 5 años, con sus kilómetros");
+  await rotulo(p, "6", "What it would really cost her over 5 years, with her own mileage");
   await p.fill("#km-coste", "25000"); await p.dispatchEvent("#km-coste", "input"); await espera(3200);
   await fetch(`${BASE}/api/familia/llamada_01`, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nombre: "Andrés", modelo: "aurea_terra", comentario: "Voy a conducir yo hasta Asturias: quiero probar los dos." }) });
+    body: JSON.stringify({ nombre: "Andrés", modelo: "aurea_terra", comentario: "I'm the one driving to Asturias: I want to try both." }) });
   await bajar(p, "#titulo-familia", "start");
-  await rotulo(p, "6", "Lo deciden en familia: su marido no estuvo en la llamada y vota desde su móvil"); await espera(1800);
-  await escribir(p, "#voto-comentario", "Entra en presupuesto y el día a día sale más barato.");
+  await rotulo(p, "6", "They decide as a family: her husband wasn't on the call and votes from his phone"); await espera(1800);
+  await escribir(p, "#voto-comentario", "It fits the budget and day-to-day driving is cheaper.");
   await pulsar(p, '#form-voto label.opcion:has(input[value="aurea_brisa_lr"])');
   await pulsar(p, "#enviar-voto"); await espera(2400);
   await bajar(p, "#titulo-prueba", "start");
-  await rotulo(p, "6", "Y una lista para la prueba, hecha con lo que contó"); await espera(3000);
+  await rotulo(p, "6", "And a test-drive checklist, made from what she told Laura"); await espera(3000);
   await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await espera(900);
-  await rotulo(p, "✓", "Cuando lo tiene claro: «Ya he decidido»");
+  await rotulo(p, "✓", "Once she's sure: “I've decided”");
   await pulsar(p, "#decidir .js-decidir"); await espera(700);
   await pulsar(p, "#confirmar-decidir"); await espera(3200);
-  await rotulo(p, "✓", "Laura lo ve en su panel y prepara la oferta. Y su asistente de IA puede consultar la ficha con un conector MCP");
+  await rotulo(p, "✓", "Laura sees it in her panel and prepares the offer. And her AI assistant can read the page through an MCP connector");
   await espera(3500);
 
-  // Cartela final
-  await p.setContent(cartela("El experto ayuda a decidir. <em>Hilo se encarga de que nada se olvide.</em>",
-    "Python · FastAPI · Pydantic · SQLite · MCP · más de 100 tests", AVISO));
+  // Closing card
+  await p.setContent(cartela("The expert helps you decide. <em>Hilo makes sure nothing is forgotten.</em>",
+    "Python · FastAPI · Pydantic · SQLite · MCP · English & Spanish · 140+ tests", AVISO));
   await espera(4500);
 
   const video = p.video();

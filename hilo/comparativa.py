@@ -1,8 +1,8 @@
-"""Elige finalistas y construye la tabla comparativa.
+"""Picks the finalists and builds the comparison table.
 
-Aquí no interviene el modelo de lenguaje: todo son reglas y todas las cifras
-se copian de las fichas de producto (``data/fichas``). Así es imposible que
-aparezca una autonomía o un precio inventados.
+No language model here: everything is rules, and every figure is copied from
+the product sheets (``data/fichas``). That way a made-up range or price can't
+appear.
 """
 
 from __future__ import annotations
@@ -11,13 +11,14 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from hilo.idioma import _, decimal, euros, miles
 from hilo.modelos import Criterio, Importancia, ModeloCoche
 
 PESO = {Importancia.ALTA: 3, Importancia.MEDIA: 2, Importancia.BAJA: 1}
 
 
 def _limite(valor: Any) -> tuple[str, float] | None:
-    """">= 400" -> (">=", 400.0); 5 -> ("=", 5.0); texto libre -> None."""
+    """">= 400" -> (">=", 400.0); 5 -> ("=", 5.0); free text -> None."""
     if isinstance(valor, (int, float)):
         return "=", float(valor)
     m = re.fullmatch(r"\s*(>=|<=|>|<|=)?\s*(\d+(?:[.,]\d+)?)\s*", str(valor))
@@ -38,32 +39,32 @@ def _comparar(dato: float, valor: Any, por_defecto: str) -> bool | None:
 
 @dataclass(frozen=True)
 class Regla:
-    """Cómo se relaciona un criterio del cliente con la ficha de producto."""
+    """How a client's criterion relates to the product sheet."""
 
     etiqueta: str
-    campos: tuple[str, ...]  # campos de ModeloCoche que se muestran en la tabla
+    campos: tuple[str, ...]  # ModeloCoche fields shown in the table
     unidades: tuple[str, ...]
-    # Devuelve True/False si se puede comprobar, None si es subjetivo.
+    # Returns True/False if it can be checked, None if it is subjective.
     cumple: Callable[[ModeloCoche, Any], bool | None] = lambda m, v: None
 
 
 REGLAS: dict[str, Regla] = {
-    "presupuesto_eur": Regla("Precio de tarifa", ("precio_tarifa_eur",), ("€",),
+    "presupuesto_eur": Regla("List price", ("precio_tarifa_eur",), ("€",),
                              lambda m, v: _comparar(m.precio_tarifa_eur, v, "<=")),
-    "plazas": Regla("Plazas", ("plazas",), ("",),
+    "plazas": Regla("Seats", ("plazas",), ("",),
                     lambda m, v: _comparar(m.plazas, v, ">=")),
-    "autonomia_km": Regla("Autonomía WLTP", ("autonomia_wltp_km",), ("km",),
+    "autonomia_km": Regla("WLTP range", ("autonomia_wltp_km",), ("km",),
                           lambda m, v: _comparar(m.autonomia_wltp_km, v, ">=")),
-    "etiqueta_dgt": Regla("Etiqueta DGT", ("etiqueta_dgt",), ("",),
+    "etiqueta_dgt": Regla("DGT label", ("etiqueta_dgt",), ("",),
                           lambda m, v: m.etiqueta_dgt == str(v).strip().upper()),
-    "traccion": Regla("Tracción", ("traccion",), ("",),
+    "traccion": Regla("Drive", ("traccion",), ("",),
                       lambda m, v: (m.traccion == "total") if "total" in str(v).lower() else None),
-    "maletero": Regla("Maletero", ("maletero_litros",), ("l",)),
-    "carga": Regla("Carga en casa / rápida 10-80%", ("carga_ac_kw", "carga_dc_10_80_min"), ("kW", "min")),
-    "km_diarios": Regla("Autonomía en eléctrico", ("autonomia_electrica_km",), ("km",),
+    "maletero": Regla("Boot", ("maletero_litros",), ("l",)),
+    "carga": Regla("Home charging / fast 10-80%", ("carga_ac_kw", "carga_dc_10_80_min"), ("kW", "min")),
+    "km_diarios": Regla("Electric range", ("autonomia_electrica_km",), ("km",),
                         lambda m, v: _comparar(m.autonomia_electrica_km or 0, v, ">=")),
-    "facil_de_aparcar": Regla("Longitud", ("longitud_mm",), ("mm",)),
-    "posicion_conduccion": Regla("Carrocería", ("carroceria",), ("",)),
+    "facil_de_aparcar": Regla("Length", ("longitud_mm",), ("mm",)),
+    "posicion_conduccion": Regla("Body type", ("carroceria",), ("",)),
 }
 
 
@@ -98,12 +99,12 @@ def puntuar(modelo: ModeloCoche, criterios: list[Criterio]) -> Candidato:
 def elegir_finalistas(
     criterios: list[Criterio], catalogo: dict[str, ModeloCoche], maximo: int = 3
 ) -> list[str]:
-    """Propone finalistas para el experto (que tiene la última palabra).
+    """Proposes finalists to the advisor (who has the last word).
 
-    1. Descarta los modelos que no cumplen algún criterio de importancia alta.
-    2. Ordena el resto por puntos (alta 3, media 2, baja 1) y, a igualdad, por precio.
-    3. Si queda solo uno, añade como alternativa el mejor modelo que solo
-       falla en el presupuesto: el dinero a veces se estira; las plazas, no.
+    1. Drops the models that fail any high-importance criterion.
+    2. Sorts the rest by points (high 3, medium 2, low 1) and, on a tie, by price.
+    3. If only one is left, adds as an alternative the best model that only
+       fails on budget: money can sometimes stretch; seats can't.
     """
     candidatos = [puntuar(m, criterios) for m in catalogo.values()]
     orden = lambda c: (-c.puntos, c.modelo.precio_tarifa_eur)  # noqa: E731
@@ -113,30 +114,30 @@ def elegir_finalistas(
             (c for c in candidatos if c.falla_alta and set(c.falla) == {"presupuesto_eur"}), key=orden
         )
         validos += solo_presupuesto[: 2 - len(validos)]
-    if not validos:  # nada encaja: se enseñan los que menos fallan
+    if not validos:  # nothing fits: show the ones that fail least
         validos = sorted(candidatos, key=lambda c: (len(c.falla_alta), *orden(c)))[:1]
     return [c.modelo.id for c in validos[:maximo]]
 
 
 def describir_deseo(criterio: Criterio) -> str:
-    """Lo que pidió el cliente, en palabras: ">= 400" -> "al menos 400 km"."""
-    unidades = {"presupuesto_eur": "€", "autonomia_km": "km", "km_diarios": "km al día", "plazas": "plazas"}
+    """What the client asked for, in words: ">= 400" -> "at least 400 km"."""
+    unidades = {"presupuesto_eur": "€", "autonomia_km": "km", "km_diarios": _("km a day"), "plazas": _("seats")}
     limite = _limite(criterio.valor)
     if limite is None or criterio.criterio not in unidades:
-        return str(criterio.valor)
+        return _(str(criterio.valor))
     op, n = limite
     cifra = _formatear(n, unidades[criterio.criterio])
-    return {">=": f"al menos {cifra}", ">": f"más de {cifra}", "<=": f"hasta {cifra}",
-            "<": f"menos de {cifra}", "=": cifra}[op]
+    return {">=": _("at least {cifra}", cifra=cifra), ">": _("more than {cifra}", cifra=cifra),
+            "<=": _("up to {cifra}", cifra=cifra), "<": _("less than {cifra}", cifra=cifra), "=": cifra}[op]
 
 
 @dataclass
 class Fila:
     criterio: str
     etiqueta: str
-    deseo: str  # lo que pidió el cliente, en sus términos
+    deseo: str  # what the client asked for, in their terms
     importancia: Importancia
-    valores: dict[str, str]  # modelo -> texto mostrado (cifras copiadas de la ficha)
+    valores: dict[str, str]  # model -> text shown (figures copied from the sheet)
     cumple: dict[str, bool | None]
 
 
@@ -145,23 +146,25 @@ def _formatear(valor: Any, unidad: str) -> str:
         return "—"
     if isinstance(valor, float) and valor.is_integer():
         valor = int(valor)
+    if isinstance(valor, int) and unidad == "€":
+        return euros(valor)
     if isinstance(valor, int):
-        texto = f"{valor:,}".replace(",", ".")
+        texto = miles(valor)
     elif isinstance(valor, float):
-        texto = str(valor).replace(".", ",")
+        texto = decimal(valor)
     else:
-        texto = str(valor)
+        texto = _(str(valor))
     return f"{texto} {unidad}".strip()
 
 
 def tabla_comparativa(
     criterios: list[Criterio], finalistas: list[str], catalogo: dict[str, ModeloCoche]
 ) -> list[Fila]:
-    """Una fila por criterio del cliente que se puede mirar en la ficha.
+    """One row per client criterion that can be looked up on the sheet.
 
-    Ordenadas por importancia. Los criterios sin regla (por ejemplo, uno nuevo
-    que invente el modelo) no generan fila: mejor no mostrar nada que mostrar
-    un dato que no viene de la ficha.
+    Sorted by importance. Criteria without a rule (for example, a new one the
+    model invents) get no row: better to show nothing than a figure that does
+    not come from the sheet.
     """
     filas = []
     for crit in sorted(criterios, key=lambda c: -PESO[c.importancia]):
@@ -174,5 +177,5 @@ def tabla_comparativa(
             partes = [_formatear(getattr(m, campo), u) for campo, u in zip(regla.campos, regla.unidades)]
             valores[mid] = " · ".join(partes)
             cumple[mid] = evaluar(m, crit)
-        filas.append(Fila(crit.criterio, regla.etiqueta, describir_deseo(crit), crit.importancia, valores, cumple))
+        filas.append(Fila(crit.criterio, _(regla.etiqueta), describir_deseo(crit), crit.importancia, valores, cumple))
     return filas

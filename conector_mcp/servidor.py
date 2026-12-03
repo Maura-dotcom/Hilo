@@ -1,19 +1,20 @@
-"""Conector MCP de Hilo: el asistente de IA del cliente consulta «Tu decisión».
+"""Hilo's MCP connector: the client's AI assistant reads their "Your decision" page.
 
-Cada conector es personal: sirve la ficha de UNA llamada (``HILO_LLAMADA``,
-por defecto ``llamada_01``), igual que la página «Tu decisión» es de un solo
-cliente. El asistente no puede ver las fichas de otras personas.
+Each connector is personal: it serves the record of ONE call (``HILO_LLAMADA``,
+``llamada_01`` by default), just as the "Your decision" page belongs to a single
+client. The assistant cannot see other people's records.
 
-Reglas de Hilo que el conector respeta:
+Hilo rules the connector follows:
 
-- Solo enseña fichas que el experto ya aprobó. Para probar antes de aprobar,
-  pon ``HILO_MCP_VISTA_PREVIA=1``: el borrador se marca como tal.
-- Todas las cifras salen de las fichas de producto (``data/fichas``). Ninguna
-  herramienta llama a un modelo de lenguaje, así que tampoco gasta API.
-- La recomendación es del experto. «¿Y si cambio…?» recalcula los finalistas
-  con las mismas reglas, pero no cambia la recomendación.
+- It only shows records the expert has approved. To try it before approving,
+  set ``HILO_MCP_VISTA_PREVIA=1``: the draft is marked as such.
+- Every figure comes from the product sheets (``data/fichas``). No tool calls a
+  language model, so it doesn't spend API credit either.
+- The recommendation is the expert's. "What if I change…?" recalculates the
+  finalists with the same rules, but does not change the recommendation.
+- Answers are in English by default; set ``HILO_IDIOMA=es`` for Spanish.
 
-Arranque (stdio, para Claude escritorio):  python conector_mcp/servidor.py
+Start (stdio, for Claude desktop):  python conector_mcp/servidor.py
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-if __package__ in (None, ""):  # ejecutado como script: añade la raíz del repo
+if __package__ in (None, ""):  # run as a script: add the repo root
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server import MCPServer
@@ -39,6 +40,7 @@ from hilo.comparativa import (
     tabla_comparativa,
 )
 from hilo.escenarios import CriterioDesconocido, simular
+from hilo.idioma import _, comillas, usar
 from hilo.modelos import EstadoFicha, FichaDecision, Importancia, ModeloCoche
 from hilo.pagina import (
     IMPORTANCIA,
@@ -50,36 +52,39 @@ from hilo.pagina import (
 from hilo.transcripcion import llamadas_disponibles
 
 INSTRUCCIONES = """\
-Eres el asistente personal de un cliente que está decidiendo qué coche comprar después
-de una videollamada con un experto de Aurea Motors (marca ficticia de un prototipo).
-Estas herramientas leen su ficha de decisión, revisada por el experto.
+You are the personal assistant of a client who is deciding which car to buy after
+a video call with an expert from Aurea Motors (the fictional brand of a prototype).
+These tools read their decision record, reviewed by the expert.
 
-- Usa solo las cifras que devuelven las herramientas. Si un dato no está, dilo; no lo estimes.
-- La recomendación es del experto. Puedes explicarla, pero no la cambies por tu cuenta.
-- Si el cliente cambia de idea sobre lo que necesita, usa `y_si_cambio` y sugiérele
-  comentarlo con su experto.
-- Responde en el idioma del cliente, con frases cortas.
+- Only use the figures the tools return. If a figure is missing, say so; don't estimate it.
+- The recommendation is the expert's. You can explain it, but don't change it on your own.
+- If the client changes their mind about what they need, use `y_si_cambio` and suggest
+  they talk it over with their expert.
+- Answer in the client's language, in short sentences.
 """
+
+IDIOMA = os.environ.get("HILO_IDIOMA", "en")  # "en" (default) or "es"
+usar(IDIOMA)
 
 LECTURA = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 
-servidor = MCPServer(name="hilo", title="Hilo · Tu decisión", instructions=INSTRUCCIONES, version="0.1.0")
+servidor = MCPServer(name="hilo", title="Hilo · Your decision", instructions=INSTRUCCIONES, version="0.1.0")
 catalogo = cargar_catalogo()
 
 
 class FichaNoDisponible(ToolError):
-    """Error previsto: el asistente recibe el mensaje tal cual y se lo explica al cliente."""
+    """Expected error: the assistant gets the message as is and explains it to the client."""
 
 
 # ---------------------------------------------------------------------------
-# Qué ficha ve este conector
+# Which record this connector sees
 # ---------------------------------------------------------------------------
 
 
 def llamada_configurada() -> str:
     llamada = os.environ.get("HILO_LLAMADA", "llamada_01")
     if llamada not in llamadas_disponibles():
-        raise FichaNoDisponible(f"La llamada «{llamada}» no existe. Revisa HILO_LLAMADA.")
+        raise FichaNoDisponible(_("The call {llamada} does not exist. Check HILO_LLAMADA.", llamada=comillas(llamada)))
     return llamada
 
 
@@ -88,17 +93,18 @@ def vista_previa() -> bool:
 
 
 def ficha_del_cliente() -> FichaDecision:
-    """La ficha aprobada por el experto (o el borrador, solo en vista previa)."""
+    """The record approved by the expert (or the draft, only in preview)."""
+    usar(IDIOMA)  # every tool starts here, so every answer is in the connector's language
     llamada = llamada_configurada()
     ficha = almacen.cargar(llamada)
     if ficha is not None and ficha.estado != EstadoFicha.BORRADOR:
         return ficha
     if vista_previa():
         return ficha or crear_borrador(llamada)
-    raise FichaNoDisponible(
-        "Tu experto todavía no ha revisado tu ficha de decisión, así que aún no puedo enseñártela. "
-        "En la demo: abre el panel del experto, termina la llamada y pulsa «Aprobar y enviar»."
-    )
+    raise FichaNoDisponible(_(
+        "Your expert hasn't reviewed your decision record yet, so I can't show it to you. "
+        "In the demo: open the expert panel, finish the call and press “Approve and send”."
+    ))
 
 
 def _experto(ficha: FichaDecision) -> str:
@@ -111,23 +117,23 @@ def _buscar_modelo(texto: str) -> ModeloCoche:
         if clave in (m.id, m.nombre.lower(), m.nombre.lower().removeprefix("aurea ")):
             return m
     parecidos = [m for m in catalogo.values() if clave and clave in m.nombre.lower()]
-    if len(parecidos) == 1:  # «Terra» -> Aurea Terra PHEV
+    if len(parecidos) == 1:  # "Terra" -> Aurea Terra PHEV
         return parecidos[0]
     nombres = ", ".join(m.nombre for m in catalogo.values())
-    raise FichaNoDisponible(f"No conozco el modelo «{texto}». Los modelos son: {nombres}.")
+    raise FichaNoDisponible(_("I don't know the model {modelo}. The models are: {nombres}.", modelo=comillas(texto), nombres=nombres))
 
 
 # ---------------------------------------------------------------------------
-# Respuestas (con esquema, para que el asistente las lea sin adivinar)
+# Answers (with a schema, so the assistant reads them without guessing)
 # ---------------------------------------------------------------------------
 
 
 class Necesidad(BaseModel):
-    criterio: str = Field(description="Identificador del criterio, para usarlo en y_si_cambio")
-    nombre: str
-    lo_que_pediste: str
-    importancia: str = Field(description="Imprescindible, Importante o A tener en cuenta")
-    tus_palabras: str | None = Field(None, description="Frase literal del cliente en la llamada")
+    criterio: str = Field(description="Criterion id, to use in y_si_cambio")
+    nombre: str = Field(description="Name of the need")
+    lo_que_pediste: str = Field(description="What the client asked for")
+    importancia: str = Field(description="Must-have, Important or Nice to have")
+    tus_palabras: str | None = Field(None, description="The client's own words on the call")
 
 
 class Finalista(BaseModel):
@@ -136,19 +142,19 @@ class Finalista(BaseModel):
     carroceria: str
     motorizacion: str
     precio_tarifa: str
-    cumple: str = Field(description="Cuántas de tus necesidades comprobables cumple, p. ej. «3 de 4»")
-    no_cumple: list[str]
+    cumple: str = Field(description="How many of the checkable needs it meets, e.g. “3 of 4”")
+    no_cumple: list[str] = Field(description="The needs it misses, with the figures")
 
 
 class Recomendacion(BaseModel):
     modelo: str
     nombre: str
-    por_que: str = Field(description="El motivo con las palabras del experto")
-    de: str
+    por_que: str = Field(description="The reason, in the expert's words")
+    de: str = Field(description="Who recommends it")
 
 
 class MiDecision(BaseModel):
-    estado: str = Field(description="«Revisada por el experto» o «Borrador (vista previa)»")
+    estado: str = Field(description="“Reviewed by the expert” or “Draft (preview)”")
     cliente: str
     experto: str
     fecha_llamada: str
@@ -157,15 +163,15 @@ class MiDecision(BaseModel):
     recomendacion: Recomendacion | None
     dudas_pendientes: list[str]
     siguiente_paso: str
-    pagina: str = Field(description="Enlace a la página «Tu decisión» (en la demo, en local)")
+    pagina: str = Field(description="Link to the “Your decision” page (local in the demo)")
 
 
 class FilaComparativa(BaseModel):
-    que: str
-    lo_que_pediste: str
+    que: str = Field(description="What is compared")
+    lo_que_pediste: str = Field(description="What the client asked for")
     importancia: str
-    valores: dict[str, str] = Field(description="Nombre del modelo -> dato de la ficha oficial")
-    cumple: dict[str, bool | None] = Field(description="None si depende de gustos y no se puede comprobar")
+    valores: dict[str, str] = Field(description="Model name -> figure from the official sheet")
+    cumple: dict[str, bool | None] = Field(description="None if it is a matter of taste and cannot be checked")
 
 
 class Comparativa(BaseModel):
@@ -193,7 +199,7 @@ class Escenario(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Herramientas
+# Tools
 # ---------------------------------------------------------------------------
 
 
@@ -203,107 +209,110 @@ def _finalista(m: ModeloCoche, ficha: FichaDecision) -> Finalista:
     return Finalista(
         id=m.id,
         nombre=m.nombre,
-        carroceria=m.carroceria,
-        motorizacion=MOTORIZACION[m.motorizacion.value],
+        carroceria=_(m.carroceria),
+        motorizacion=_(MOTORIZACION[m.motorizacion.value]),
         precio_tarifa=_formatear(m.precio_tarifa_eur, "€"),
-        cumple=f"{sum(f.cumple[m.id] is True for f in comprobables)} de {len(comprobables)}",
-        no_cumple=[f"{nombre_criterio(f.criterio)}: pediste {f.deseo}, tiene {f.valores[m.id]}"
+        cumple=_("{n} of {total}", n=sum(f.cumple[m.id] is True for f in comprobables), total=len(comprobables)),
+        no_cumple=[_("{nombre}: you asked for {deseo}, it has {valor}", nombre=nombre_criterio(f.criterio), deseo=f.deseo,
+                     valor=f.valores[m.id])
                    for f in comprobables if f.cumple[m.id] is False],
     )
 
 
-@servidor.tool(title="Mi decisión", annotations=LECTURA)
+@servidor.tool(title="My decision", annotations=LECTURA)
 def mi_decision() -> MiDecision:
-    """Resumen de la ficha de decisión del cliente: lo que necesita, sus finalistas,
-    la recomendación del experto, las dudas pendientes y el siguiente paso.
-    Úsala primero, antes de responder cualquier pregunta sobre su compra."""
+    """Summary of the client's decision record: what they need, their finalists,
+    the expert's recommendation, the open questions and the next step.
+    Use it first, before answering any question about their purchase."""
     ficha = ficha_del_cliente()
     rec = ficha.recomendacion
-    texto_paso, _ = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
+    texto_paso = _(SIGUIENTE_PASO[ficha.siguiente_paso.tipo][0])
     return MiDecision(
-        estado="Revisada por el experto" if ficha.estado != EstadoFicha.BORRADOR else "Borrador (vista previa)",
+        estado=_("Reviewed by the expert") if ficha.estado != EstadoFicha.BORRADOR else _("Draft (preview)"),
         cliente=ficha.cliente.nombre,
         experto=_experto(ficha),
         fecha_llamada=ficha.fecha_llamada.isoformat(),
         necesidades=[
             Necesidad(criterio=c.criterio, nombre=nombre_criterio(c.criterio), lo_que_pediste=describir_deseo(c),
-                      importancia=IMPORTANCIA[c.importancia.value], tus_palabras=c.cita)
+                      importancia=_(IMPORTANCIA[c.importancia.value]), tus_palabras=_(c.cita))
             for c in sorted(ficha.criterios, key=lambda c: ORDEN_IMPORTANCIA[c.importancia.value])
         ],
         finalistas=[_finalista(catalogo[m], ficha) for m in ficha.finalistas],
         recomendacion=Recomendacion(modelo=rec.modelo, nombre=catalogo[rec.modelo].nombre,
-                                    por_que=rec.motivo, de=_experto(ficha)) if rec else None,
-        dudas_pendientes=ficha.dudas_pendientes,
+                                    por_que=_(rec.motivo), de=_experto(ficha)) if rec else None,
+        dudas_pendientes=[_(d) for d in ficha.dudas_pendientes],
         siguiente_paso=texto_paso,
         pagina=f"http://127.0.0.1:8000/decision/{llamada_configurada()}",
     )
 
 
-@servidor.tool(title="Comparar finalistas", annotations=LECTURA)
+@servidor.tool(title="Compare finalists", annotations=LECTURA)
 def comparar_finalistas() -> Comparativa:
-    """Tabla de los finalistas frente a lo que pidió el cliente, con los datos de las
-    fichas oficiales y si cumple cada necesidad."""
+    """Table of the finalists against what the client asked for, with the figures from
+    the official sheets and whether each need is met."""
     ficha = ficha_del_cliente()
     nombres = {m: catalogo[m].nombre for m in ficha.finalistas}
     filas = [
-        FilaComparativa(que=f.etiqueta, lo_que_pediste=f.deseo, importancia=IMPORTANCIA[f.importancia.value],
+        FilaComparativa(que=f.etiqueta, lo_que_pediste=f.deseo, importancia=_(IMPORTANCIA[f.importancia.value]),
                         valores={nombres[m]: v for m, v in f.valores.items()},
                         cumple={nombres[m]: v for m, v in f.cumple.items()})
         for f in tabla_comparativa(ficha.criterios, ficha.finalistas, catalogo)
     ]
     return Comparativa(modelos=list(nombres.values()), filas=filas,
-                       fuente="Fichas oficiales de Aurea Motors (data/fichas).")
+                       fuente=_("Official Aurea Motors sheets (data/fichas)."))
 
 
 CAMPOS_FICHA = {
-    "precio_tarifa_eur": ("Precio de tarifa", "€"),
-    "carroceria": ("Carrocería", ""),
-    "plazas": ("Plazas", ""),
-    "maletero_litros": ("Maletero", "l"),
-    "longitud_mm": ("Longitud", "mm"),
-    "potencia_cv": ("Potencia", "CV"),
+    "precio_tarifa_eur": ("List price", "€"),
+    "carroceria": ("Body type", ""),
+    "plazas": ("Seats", ""),
+    "maletero_litros": ("Boot", "l"),
+    "longitud_mm": ("Length", "mm"),
+    "potencia_cv": ("Power", "hp"),
     "aceleracion_0_100_s": ("0-100 km/h", "s"),
-    "traccion": ("Tracción", ""),
-    "etiqueta_dgt": ("Etiqueta DGT", ""),
-    "autonomia_wltp_km": ("Autonomía WLTP", "km"),
-    "autonomia_electrica_km": ("Autonomía en eléctrico", "km"),
-    "bateria_kwh": ("Batería", "kWh"),
-    "carga_ac_kw": ("Carga en casa (AC)", "kW"),
-    "carga_dc_kw": ("Carga rápida (DC)", "kW"),
-    "carga_dc_10_80_min": ("Carga rápida 10-80%", "min"),
-    "garantia_anos": ("Garantía", "años"),
-    "garantia_bateria_anos": ("Garantía de la batería", "años"),
+    "traccion": ("Drive", ""),
+    "etiqueta_dgt": ("DGT label", ""),
+    "autonomia_wltp_km": ("WLTP range", "km"),
+    "autonomia_electrica_km": ("Electric range", "km"),
+    "bateria_kwh": ("Battery", "kWh"),
+    "carga_ac_kw": ("Home charging (AC)", "kW"),
+    "carga_dc_kw": ("Fast charging (DC)", "kW"),
+    "carga_dc_10_80_min": ("Fast charging 10-80%", "min"),
+    "garantia_anos": ("Warranty", "years"),
+    "garantia_bateria_anos": ("Battery warranty", "years"),
 }
 
 
-@servidor.tool(title="Ficha de un modelo", annotations=LECTURA)
+@servidor.tool(title="Model sheet", annotations=LECTURA)
 def ficha_modelo(modelo: str) -> FichaModelo:
-    """Todos los datos oficiales de un modelo de Aurea Motors.
+    """All the official figures of an Aurea Motors model.
 
     Args:
-        modelo: nombre o identificador, p. ej. «Terra», «Aurea Nube» o «aurea_brisa_lr».
+        modelo: name or id, e.g. "Terra", "Aurea Nube" or "aurea_brisa_lr".
     """
     ficha = ficha_del_cliente()
     m = _buscar_modelo(modelo)
     datos = {
-        "Motorización": MOTORIZACION[m.motorizacion.value],
-        **{etiqueta: _formatear(getattr(m, campo), unidad)
+        _("Powertrain"): _(MOTORIZACION[m.motorizacion.value]),
+        **{_(etiqueta): _formatear(getattr(m, campo), _(unidad))
            for campo, (etiqueta, unidad) in CAMPOS_FICHA.items() if getattr(m, campo) is not None},
     }
     return FichaModelo(id=m.id, nombre=m.nombre, es_finalista=m.id in ficha.finalistas, datos=datos,
-                       puntos_fuertes=m.puntos_fuertes, fuente=f"Ficha oficial data/fichas/{m.id}.json")
+                       puntos_fuertes=[_(p) for p in m.puntos_fuertes],
+                       fuente=_("Official sheet data/fichas/{id}.json", id=m.id))
 
 
-@servidor.tool(title="¿Y si cambio lo que necesito?", annotations=LECTURA)
+@servidor.tool(title="What if I change what I need?", annotations=LECTURA)
 def y_si_cambio(criterio: str, valor: str, importancia: Importancia | None = None) -> Escenario:
-    """Recalcula los finalistas si el cliente cambia una necesidad, con las mismas reglas
-    que usó Hilo en la llamada. No guarda nada ni cambia la recomendación del experto.
+    """Recalculates the finalists if the client changes a need, with the same rules
+    Hilo used on the call. It saves nothing and doesn't change the expert's recommendation.
 
     Args:
-        criterio: el identificador de `mi_decision` (p. ej. «presupuesto_eur», «plazas»,
-            «autonomia_km», «etiqueta_dgt») o uno nuevo de esa lista.
-        valor: lo que necesita ahora, p. ej. «<= 40000», «>= 7», «>= 500» o «0».
-        importancia: alta, media o baja. Si no se indica, se mantiene la que tenía (o media).
+        criterio: the id from `mi_decision` (e.g. "presupuesto_eur", "plazas",
+            "autonomia_km", "etiqueta_dgt") or a new one from that list.
+        valor: what they need now, e.g. "<= 40000", ">= 7", ">= 500" or "0".
+        importancia: alta (must-have), media (important) or baja (nice to have).
+            If not given, it keeps the one it had (or media).
     """
     ficha = ficha_del_cliente()
     try:

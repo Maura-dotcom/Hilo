@@ -1,5 +1,5 @@
 {
-  "_nota": "Datos FICTICIOS de Aurea Motors para estimar el coste de uso. No son cifras oficiales: sirven para comparar finalistas entre sí.",
+  "_nota": "FICTIONAL Aurea Motors data to estimate running costs. Not official figures: they are only for comparing finalists with each other.",
   "anos": 5,
   "dias_de_uso_al_ano": 300,
   "km_anuales_por_defecto": 15000,

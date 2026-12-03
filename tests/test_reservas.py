@@ -1,4 +1,4 @@
-"""«Reservar prueba»: el cliente solicita el siguiente paso y el experto lo confirma."""
+"""“Book a test drive”: the client requests the next step and the expert confirms it."""
 
 from datetime import date
 
@@ -32,12 +32,12 @@ def test_reserva_de_prueba_ida_y_vuelta():
     assert s["resumen"].startswith("Aurea Brisa Long Range · ") and s["resumen"].endswith("· 17:00")
 
     html = cliente.get("/decision/llamada_01").text
-    assert "Solicitada · esperando a Laura" in html
+    assert "Requested · waiting for Laura" in html
 
     r = cliente.post("/api/solicitud/llamada_01/confirmar", json={"nota": "Te espero en el concesionario de Chamartín."})
     assert r.json()["estado"] == "confirmada"
     html = cliente.get("/decision/llamada_01").text
-    assert "✓ Confirmada por Laura" in html and "Chamartín" in html
+    assert "✓ Confirmed by Laura" in html and "Chamartín" in html
 
 
 def test_cambiar_la_reserva_la_deja_pendiente_otra_vez():
@@ -49,7 +49,7 @@ def test_cambiar_la_reserva_la_deja_pendiente_otra_vez():
 
 
 @pytest.mark.parametrize("datos", [
-    {"modelo": "aurea_nube", "hora": "17:00"},                     # no es finalista de Marta
+    {"modelo": "aurea_nube", "hora": "17:00"},                     # not one of Marta's finalists
     {"modelo": "aurea_brisa_lr", "fecha": "2020-01-01", "hora": "17:00"},
     {"modelo": "aurea_brisa_lr", "hora": "03:00"},
 ])
@@ -75,7 +75,7 @@ def test_confirmar_sin_solicitud_da_404_y_repetir_la_demo_la_borra():
 
 def test_la_pagina_tiene_el_boton_activo_y_el_formulario():
     html = cliente.get("/decision/llamada_01").text
-    assert 'class="boton  js-reservar">Reservar prueba' in html
+    assert 'class="boton  js-reservar">Book a test drive' in html
     assert 'id="dialogo-reserva"' in html and 'name="fecha"' in html and 'name="modelo"' in html
     html3 = cliente.get("/decision/llamada_03").text
     assert 'name="modelo"' in html3 and 'name="fecha"' not in html3

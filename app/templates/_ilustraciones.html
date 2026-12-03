@@ -1,23 +1,24 @@
-{# Imágenes de Hilo: fotos generadas con IA de los coches ficticios (la marca Aurea Motors es inventada) y avatares de las personas.
-   Las fotos están en app/fotos y cada página las carga una sola vez con fotos_css() (ver _cabeza.html).
-   Uso:  {% import "_ilustraciones.html" as ilu %}  …  {{ ilu.coche("aurea_terra") }}  {{ ilu.retrato("Laura") }} #}
+{# Hilo's images: AI-generated photos of the fictional cars (the Aurea Motors brand is made up) and avatars for people.
+   The photos live in app/fotos and each page loads them once with fotos_css() (see _cabeza.html).
+   Usage:  {% import "_ilustraciones.html" as ilu %}  …  {{ ilu.coche("aurea_terra") }}  {{ ilu.retrato("Laura") }} #}
 
 {% set PINTURAS = {
-  "aurea_brisa_lr": {"foto": "coche_brisa", "nombre": "arena"},
-  "aurea_terra":    {"foto": "coche_terra", "nombre": "gris pizarra"},
+  "aurea_brisa_lr": {"foto": "coche_brisa", "nombre": "sand"},
+  "aurea_terra":    {"foto": "coche_terra", "nombre": "slate grey"},
   "aurea_nube":     {"foto": "coche_nube",  "nombre": "coral"},
 } %}
 
 {% macro coche(modelo, clase="", titulo=none) -%}
 {%- set p = PINTURAS.get(modelo, PINTURAS["aurea_terra"]) -%}
-<span class="foto foto-coche foto-{{ p.foto }} {{ clase }}" role="img" aria-label="{{ titulo or ('Foto de un coche de Aurea Motors en color ' ~ p.nombre) }}" data-modelo="{{ modelo }}"></span>
+<span class="foto foto-coche foto-{{ p.foto }} {{ clase }}" role="img" aria-label="{{ titulo or _('Photo of an Aurea Motors car in {color}', color=_(p.nombre)) }}" data-modelo="{{ modelo }}"></span>
 {%- endmacro %}
 
-{# Las personas no llevan foto: solo Hilo (el asistente) se ve como IA. Avatar con la inicial y el color de su papel. #}
+{# People have no photo: only Hilo (the assistant) looks like AI. An avatar with their initial and the colour of their role. #}
 {% set PERSONAS = {"Laura": "asesor", "Daniel": "asesor", "Marta": "cliente", "Javier": "cliente", "Rubén": "cliente"} %}
 
-{# Cómo se nombra el papel de cada asesor en la interfaz. #}
+{# How each advisor's role is named in Spanish (in English it is always "advisor"). #}
 {% set ROLES = {"Laura": "asesora", "Daniel": "asesor"} %}
+{% macro rol(nombre) -%}{{ _("advisor") if idioma() == "en" else ROLES.get(nombre, "asesora") }}{%- endmacro %}
 
 {% macro retrato(nombre, clase="") -%}
 <span class="retrato avatar-persona rol-{{ PERSONAS.get(nombre, 'cliente') }} {{ clase }}" role="img" aria-label="{{ nombre }}"><span>{{ nombre[:1] }}</span></span>

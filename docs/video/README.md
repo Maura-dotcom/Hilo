@@ -1,12 +1,13 @@
-# Vídeo de la demo
+# Demo video
 
-- `demo.mp4`: la demo completa en 90 segundos, sin voz y con rótulos (historia de Marta).
-- `demo.gif`: la misma historia acelerada (unos 30 segundos), para el README.
+- `demo.mp4`: the full demo in about 2 minutes, with no voice and with captions (Marta's story).
+- `demo.gif`: the same story sped up (about 30 seconds), for the README.
 
-Empieza en la página de inicio y sigue la historia de Marta. Las fotos de coches y personas están generadas con IA (ficticias).
+It starts on the home page and follows Marta's story, in English (the default language). The car photos
+are AI-generated; people are shown with an avatar.
 
-Se graba sola con Playwright siguiendo [el guion](../guion_video.md). Para volver a grabarla
-después de cambiar algo (necesita Node.js con Playwright y ffmpeg):
+It is recorded automatically with Playwright, following [the script](../guion_video.md). To record it
+again after changing something (you need Node.js with Playwright, and ffmpeg):
 
 ```bash
 HILO_DB=/tmp/demo.sqlite3 uv run uvicorn app.main:app --port 8000 &
@@ -15,4 +16,4 @@ ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/1.12" -an -c:v libx264 -crf 26 -p
 ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/3.3,fps=6,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/video/demo.gif
 ```
 
-Usa una base de datos aparte (`HILO_DB`) para no tocar tus datos, y deja la llamada 1 como al principio.
+Use a separate database (`HILO_DB`) so your own data isn't touched, and leave call 1 as it was at the start.

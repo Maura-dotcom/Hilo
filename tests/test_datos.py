@@ -1,4 +1,4 @@
-"""Coherencia de los datos inventados: catálogo, transcripciones y evaluación."""
+"""Consistency of the made-up data: catalogue, transcripts and evaluation."""
 
 import json
 import re
@@ -36,7 +36,7 @@ def test_evaluacion_es_ficha_valida(ruta):
 
 @pytest.mark.parametrize("ruta", EVALUACIONES, ids=lambda p: p.stem)
 def test_momentos_existen_en_la_transcripcion(ruta):
-    """Cada criterio y cada clip apunta a un momento real de la llamada."""
+    """Every criterion and every clip points to a real moment of the call."""
     ficha = FichaDecision.model_validate(json.loads(ruta.read_text(encoding="utf-8")))
     momentos = momentos_de(DIR_TRANSCRIPCIONES / f"{ruta.stem}.txt")
     usados = {c.momento for c in ficha.criterios}

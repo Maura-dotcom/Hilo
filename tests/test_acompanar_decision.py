@@ -1,4 +1,4 @@
-"""Después de la llamada: decidir en familia, novedades, coste a 5 años, lista para la prueba y «Ya he decidido»."""
+"""After the call: decide as a family, what's new, 5-year cost, test-drive checklist and "I've decided"."""
 
 from fastapi.testclient import TestClient
 
@@ -14,16 +14,16 @@ cliente = TestClient(app)
 CATALOGO = cargar_catalogo()
 
 
-# --- Decidir en familia ---------------------------------------------------------
+# --- Decide as a family -------------------------------------------------------
 
 def test_la_familia_vota_y_cada_persona_tiene_un_voto():
     r = cliente.post("/api/familia/llamada_01", json={"nombre": "Andrés", "modelo": "aurea_terra", "comentario": "Quiero probar los dos"})
     assert r.status_code == 201
-    cliente.post("/api/familia/llamada_01", json={"nombre": "andrés", "modelo": "aurea_brisa_lr"})  # cambia su voto
+    cliente.post("/api/familia/llamada_01", json={"nombre": "andrés", "modelo": "aurea_brisa_lr"})  # changes their vote
     votos = cliente.get("/api/familia/llamada_01").json()
     assert len(votos) == 1 and votos[0]["modelo"] == "aurea_brisa_lr"
     html = cliente.get("/decision/llamada_01").text
-    assert "Decidir en familia" in html and 'aria-label="andrés"' in html
+    assert "Decide as a family" in html and 'aria-label="andrés"' in html
 
 
 def test_solo_se_vota_a_los_finalistas_y_con_nombre():
@@ -33,29 +33,29 @@ def test_solo_se_vota_a_los_finalistas_y_con_nombre():
 
 def test_enlace_para_la_familia():
     html = cliente.get("/decision/llamada_01?invitado=1").text
-    assert "La decisión de Marta" in html and "Marta ha compartido contigo su ficha" in html
-    assert 'id="decidir"' not in html            # quien vota no cierra la ficha por Marta
+    assert "Marta&#39;s decision" in html and "Marta has shared their page with you" in html
+    assert 'id="decidir"' not in html            # whoever votes doesn't close the page for Marta
     assert '"?invitado=1"' in cliente.get("/decision/llamada_01").text
 
 
-# --- Qué ha cambiado desde tu llamada ---------------------------------------------
+# --- What's changed since your call ----------------------------------------------
 
 def test_novedades_solo_de_sus_finalistas_y_recalcula_el_presupuesto():
     ficha = crear_borrador("llamada_01")
     avisos = novedades(ficha, CATALOGO)
     assert avisos and {a["modelo"] for a in avisos} <= set(ficha.finalistas)
     baja = next(a for a in avisos if a["tipo"] == "precio")
-    assert baja["precio_ahora"] == "36.700 €" and baja["ahorro"] == "1.200 €"
-    assert baja["efecto"] == "Sigue dentro de tu presupuesto, con más margen."
+    assert baja["precio_ahora"] == "€36,700" and baja["ahorro"] == "€1,200"
+    assert baja["efecto"] == "Still within your budget, with more room to spare."
     html = cliente.get("/decision/llamada_01").text
-    assert "Qué ha cambiado desde tu llamada" in html and "Simulado" in html
+    assert "What&#39;s changed since your call" in html and "Simulated" in html
 
 
-# --- Coste real a 5 años ------------------------------------------------------------
+# --- Real 5-year cost -------------------------------------------------------------
 
 def test_coste_usa_sus_km_y_el_precio_oficial():
     ficha = crear_borrador("llamada_01")
-    assert km_anuales(ficha) == 18000            # 60 km al día × 300 días
+    assert km_anuales(ficha) == 18000            # 60 km a day × 300 days
     c = comparar(ficha, CATALOGO)
     brisa = next(f for f in c["filas"] if f["id"] == "aurea_brisa_lr")
     assert brisa["compra"] == CATALOGO["aurea_brisa_lr"].precio_tarifa_eur
@@ -73,18 +73,18 @@ def test_sin_garaje_la_energia_sale_mas_cara():
 
 def test_la_pagina_marca_el_coste_como_estimacion():
     html = cliente.get("/decision/llamada_01").text
-    assert "Lo que te costaría de verdad en 5 años" in html and "Estimación" in html
-    assert "datos ficticios de Aurea Motors" in html
+    assert "What it would really cost you over 5 years" in html and "Estimate" in html
+    assert "fictional Aurea Motors data" in html
 
 
-# --- Lista para la prueba -------------------------------------------------------------
+# --- Test-drive checklist -------------------------------------------------------------
 
 def test_lista_de_la_prueba_sale_de_lo_que_conto():
     ficha = crear_borrador("llamada_01")
     items = checklist_prueba(ficha, CATALOGO["aurea_brisa_lr"], parsear(leer("llamada_01")))
     textos = " ".join(i["texto"] for i in items)
-    assert "sillitas" in textos                       # viajan con niños
-    assert "Que conduzca también tu marido" in textos  # no estuvo en la llamada
+    assert "car seats" in textos                      # they travel with children
+    assert "Have your husband drive it too" in textos  # he wasn't on the call
     assert all(i["porque"] for i in items)
 
 
@@ -92,20 +92,20 @@ def test_lista_sin_garaje_no_habla_de_cargar_en_casa():
     ficha = crear_borrador("llamada_02")
     items = checklist_prueba(ficha, CATALOGO["aurea_nube"], parsear(leer("llamada_02")))
     textos = " ".join(i["texto"] for i in items)
-    assert "cargador de la calle" in textos and "en casa" not in textos and "sillitas" not in textos
+    assert "street charger" in textos and "at home" not in textos and "car seats" not in textos
 
 
-# --- «Ya he decidido» -------------------------------------------------------------------
+# --- "I've decided" -------------------------------------------------------------------
 
 def test_ya_he_decidido_cierra_la_ficha_y_se_puede_deshacer():
     r = cliente.post("/api/decision/llamada_01", json={"modelo": "aurea_brisa_lr", "comentario": "Nos quedamos con el Brisa"})
     assert r.status_code == 201
     html = cliente.get("/decision/llamada_01").text
-    assert "Has elegido el Aurea Brisa Long Range" in html and "Cambiar de opinión" in html
-    assert "★ Ha decidido" in cliente.get("/").text
+    assert "You chose the Aurea Brisa Long Range" in html and "Change my mind" in html
+    assert "★ Decided" in cliente.get("/").text
     assert cliente.get("/api/decision/llamada_01").json()["modelo"] == "aurea_brisa_lr"
     assert cliente.delete("/api/decision/llamada_01").status_code == 204
-    assert "Ya he decidido" in cliente.get("/decision/llamada_01").text
+    assert "I&#39;ve decided" in cliente.get("/decision/llamada_01").text
 
 
 def test_solo_se_decide_entre_finalistas():

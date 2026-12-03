@@ -1,7 +1,7 @@
 {
   "id": "aurea_nube",
   "nombre": "Aurea Nube",
-  "carroceria": "Urbano",
+  "carroceria": "City car",
   "motorizacion": "electrico",
   "precio_tarifa_eur": 26400,
   "plazas": 4,
@@ -20,8 +20,8 @@
   "garantia_anos": 5,
   "garantia_bateria_anos": 8,
   "puntos_fuertes": [
-    "El más barato de la gama",
-    "Fácil de aparcar en ciudad",
-    "Bajo consumo en trayectos urbanos"
+    "The cheapest in the range",
+    "Easy to park in town",
+    "Low consumption on city trips"
   ]
 }

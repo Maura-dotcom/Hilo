@@ -3,7 +3,7 @@
 <head>
 {% include "_cabeza.html" %}
 {% import "_ilustraciones.html" as ilu %}
-<title>Panel del experto · Hilo</title>
+<title>{{ _("Expert panel") }} · Hilo</title>
 <style>
   body { height: 100vh; display: flex; flex-direction: column; }
   .superior { position: sticky; top: 0; z-index: 3; }
@@ -27,14 +27,14 @@
   .progreso { height: 3px; background: rgba(255, 255, 255, .1); }
   .progreso div { height: 100%; width: 0; background: var(--acento); transition: width .3s; }
 
-  /* Videollamada: el cliente en grande, el experto en miniatura, subtítulos en directo y avisos de Hilo. */
+  /* Video call: the client large, the advisor small, live subtitles and Hilo's notices. */
   .escenario { position: relative; flex: none; padding: 20px clamp(16px, 3vw, 36px) 0; }
   .ventana { position: relative; overflow: hidden; border-radius: 22px; background: #242930; transition: box-shadow .35s; }
   .ventana.principal { aspect-ratio: 16 / 9; max-height: 46vh; width: 100%; }
   .ventana.pip { position: absolute; right: calc(clamp(16px, 3vw, 36px) + 16px); bottom: 16px; width: 22%; min-width: 130px; aspect-ratio: 4 / 3;
     border-radius: 16px; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 14px 30px rgba(0,0,0,.35); z-index: 3; }
   .ventana.habla { box-shadow: 0 0 0 3px var(--acento), 0 18px 36px rgba(246,76,63,.25); }
-  /* Cámara apagada: avatar con la inicial en el centro, como en cualquier videollamada. Solo Hilo se ve como IA. */
+  /* Camera off: an avatar with the initial in the middle, like any video call. Only Hilo looks like AI. */
   .ventana .cara { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
     background: radial-gradient(circle at 50% 42%, #3b434e, #1d2127 72%); }
   .ventana#ventana-cliente .cara { background: radial-gradient(circle at 50% 42%, #5a3d33, #241c19 72%); }
@@ -173,77 +173,78 @@
     <span class="separador"></span>
     <div class="llamada-info">
       <span class="avatar ilustrado" id="avatar-cliente"></span>
-      <div><div class="titulo" id="titulo">Cargando…</div><div class="sub" id="sub-titulo">Videollamada · Aurea Motors</div></div>
+      <div><div class="titulo" id="titulo">{{ _("Loading…") }}</div><div class="sub" id="sub-titulo">{{ _("Video call · Aurea Motors") }}</div></div>
     </div>
     <div class="derecha">
-      <span class="estado" id="estado">Preparada</span>
+      <span class="estado" id="estado">{{ _("Ready") }}</span>
       <span class="reloj" id="reloj">00:00</span>
-      <div class="velocidad" role="group" aria-label="Velocidad">
-        <button type="button" data-ms="1500" aria-pressed="false">Lenta</button>
-        <button type="button" data-ms="700" aria-pressed="true">Normal</button>
-        <button type="button" data-ms="250" aria-pressed="false">Rápida</button>
+      <div class="velocidad" role="group" aria-label="{{ _("Speed") }}">
+        <button type="button" data-ms="1500" aria-pressed="false">{{ _("Slow") }}</button>
+        <button type="button" data-ms="700" aria-pressed="true">{{ _("Normal") }}</button>
+        <button type="button" data-ms="250" aria-pressed="false">{{ _("Fast") }}</button>
       </div>
-      <button type="button" class="boton pequeno" id="reproducir">▶ Empezar</button>
-      <button type="button" class="boton pequeno fantasma" id="final">Saltar al final</button>
+      <button type="button" class="boton pequeno" id="reproducir">▶ {{ _("Start") }}</button>
+      <button type="button" class="boton pequeno fantasma" id="final">{{ _("Skip to the end") }}</button>
+      {% include "_idioma.html" %}
     </div>
   </div>
   <div class="progreso" aria-hidden="true"><div id="barra"></div></div>
 </header>
 
 <div class="rejilla">
-  <section class="llamada" aria-label="Videollamada">
+  <section class="llamada" aria-label="{{ _("Video call") }}">
     <div class="escenario" aria-hidden="true">
       <div class="ventana principal" id="ventana-cliente">
-        <span class="cara"></span><span class="nombre-v"></span><span class="rec">Grabando</span>
+        <span class="cara"></span><span class="nombre-v"></span><span class="rec">{{ _("Recording") }}</span>
         <span class="onda activa">{% for i in range(9) %}<i></i>{% endfor %}</span>
-        <div class="aviso-hilo" id="aviso-hilo"><span class="marca">{% include "_logo_hilo.html" %}</span><span><small>Hilo anotó</small><b id="aviso-hilo-texto"></b></span></div>
-        <div class="subtitulo" id="subtitulo"><span>Pulsa «Empezar» y la llamada avanzará como si fuera en directo.</span></div>
+        <div class="aviso-hilo" id="aviso-hilo"><span class="marca">{% include "_logo_hilo.html" %}</span><span><small>{{ _("Hilo noted") }}</small><b id="aviso-hilo-texto"></b></span></div>
+        <div class="subtitulo" id="subtitulo"><span>{{ _("Press “Start” and the call will play as if it were live.") }}</span></div>
       </div>
       <div class="ventana pip" id="ventana-experto"><span class="cara"></span><span class="nombre-v"></span><span class="onda activa">{% for i in range(7) %}<i></i>{% endfor %}</span></div>
     </div>
-    <div class="cabeza-transcripcion"><span class="etiqueta-seccion">Transcripción</span><small>Pulsa un criterio de la ficha para ir al momento en que lo dijo</small></div>
-    <div class="transcripcion" id="transcripcion" aria-live="polite" aria-label="Transcripción de la llamada">
+    <div class="cabeza-transcripcion"><span class="etiqueta-seccion">{{ _("Transcript") }}</span><small>{{ _("Click a criterion on the page to jump to the moment it was said") }}</small></div>
+    <div class="transcripcion" id="transcripcion" aria-live="polite" aria-label="{{ _("Call transcript") }}">
     <div class="vacio-llamada" id="aviso-vacio">
       <span class="icono">{% include "_logo_hilo.html" %}</span>
-      <h2 class="display">La llamada está a punto de empezar</h2>
-      <p>Pulsa «Empezar». La conversación avanza como si fuera en directo y Hilo anota lo que necesita el cliente mientras hablas.</p>
+      <h2 class="display">{{ _("The call is about to start") }}</h2>
+      <p>{{ _("Press “Start”. The conversation plays as if it were live and Hilo notes what the client needs while you talk.") }}</p>
     </div>
     </div>
   </section>
 
-  <aside class="ficha" aria-label="Ficha de decisión">
+  <aside class="ficha" aria-label="{{ _("Decision page") }}">
     <section class="bloque preguntas" id="actividad" hidden>
-      <div class="bloque-cabeza"><h2 class="display">Cómo va su decisión</h2><span class="contador pendientes" id="estado-actividad"></span></div>
+      <div class="bloque-cabeza"><h2 class="display">{{ _("How their decision is going") }}</h2><span class="contador pendientes" id="estado-actividad"></span></div>
       <div id="cuerpo-actividad"></div>
     </section>
     <section class="bloque preguntas" id="solicitud" hidden>
-      <div class="bloque-cabeza"><h2 class="display" id="titulo-solicitud">Siguiente paso</h2><span class="contador pendientes" id="estado-solicitud"></span></div>
+      <div class="bloque-cabeza"><h2 class="display" id="titulo-solicitud">{{ _("Next step") }}</h2><span class="contador pendientes" id="estado-solicitud"></span></div>
       <div id="cuerpo-solicitud"></div>
     </section>
     <section class="bloque preguntas" id="preguntas" hidden>
-      <div class="bloque-cabeza"><h2 class="display">Preguntas del cliente</h2><span class="contador pendientes" id="n-preguntas">0</span></div>
+      <div class="bloque-cabeza"><h2 class="display">{{ _("Client questions") }}</h2><span class="contador pendientes" id="n-preguntas">0</span></div>
       <div id="lista-preguntas"></div>
     </section>
-    <div class="etiqueta-seccion">Ficha de decisión</div>
+    <div class="etiqueta-seccion">{{ _("Decision page") }}</div>
     <section class="bloque">
-      <div class="bloque-cabeza"><h2 class="display">Lo que necesita el cliente</h2><span class="contador" id="n-criterios">0</span></div>
-      <div id="criterios"><p class="vacio">Aún no ha dicho nada que anotar.</p></div>
+      <div class="bloque-cabeza"><h2 class="display">{{ _("What the client needs") }}</h2><span class="contador" id="n-criterios">0</span></div>
+      <div id="criterios"><p class="vacio">{{ _("Nothing worth noting yet.") }}</p></div>
     </section>
     <section class="bloque">
-      <div class="bloque-cabeza"><h2 class="display">Finalistas</h2><span class="contador" id="n-finalistas">–</span></div>
-      <div id="finalistas"><p class="vacio">Aparecerán en cuanto haya criterios.</p></div>
+      <div class="bloque-cabeza"><h2 class="display">{{ _("Finalists") }}</h2><span class="contador" id="n-finalistas">–</span></div>
+      <div id="finalistas"><p class="vacio">{{ _("They'll appear as soon as there are criteria.") }}</p></div>
     </section>
     <section class="bloque" id="revision" hidden>
-      <div class="bloque-cabeza"><h2 class="display">Revisar y enviar al cliente</h2></div>
-      <label for="recomendado">Tu recomendación</label>
+      <div class="bloque-cabeza"><h2 class="display">{{ _("Review and send to the client") }}</h2></div>
+      <label for="recomendado">{{ _("Your recommendation") }}</label>
       <select id="recomendado"></select>
-      <label for="motivo">Por qué, con tus palabras</label>
+      <label for="motivo">{{ _("Why, in your own words") }}</label>
       <textarea id="motivo"></textarea>
-      <div class="ayuda">El cliente lo verá tal cual, firmado por ti.</div>
-      <label for="dudas">Dudas pendientes</label>
+      <div class="ayuda">{{ _("The client will see it as written, signed by you.") }}</div>
+      <label for="dudas">{{ _("Open questions") }}</label>
       <textarea id="dudas"></textarea>
-      <div class="ayuda">Una por línea.</div>
-      <button type="button" class="boton enviar" id="aprobar">Aprobar y enviar «Tu decisión»</button>
+      <div class="ayuda">{{ _("One per line.") }}</div>
+      <button type="button" class="boton enviar" id="aprobar">{{ _("Approve and send “Your decision”") }}</button>
       <div id="mensaje" role="status"></div>
     </section>
   </aside>
@@ -253,30 +254,87 @@
   {% for m in ilu.PINTURAS %}<template data-coche="{{ m }}">{{ ilu.coche(m) }}</template>{% endfor %}
   {% for n in ilu.PERSONAS %}<template data-retrato="{{ n }}">{{ ilu.retrato(n) }}</template>{% endfor %}
 </div>
+{% set TEXTOS = {
+  "importancia_alta": _("Must-have"),
+  "importancia_media": _("Important"),
+  "importancia_baja": _("Nice to have"),
+  "titulo": _("Call with {cliente} (client)"),
+  "sub": _("You are {experto}, Aurea Motors {rol}"),
+  "tu_rol": _("You, {rol}"),
+  "Cliente": _("Client"),
+  "cliente": _("client"),
+  "anoto": _("✦ Hilo noted: {que}"),
+  "ir_al_momento": _("Go to minute {momento}"),
+  "nada": _("Nothing worth noting yet."),
+  "specs": _("{precio} · {plazas} seats · {km} km"),
+  "no_cumple": _("Fails: {que}"),
+  "en_juego": _("In play"),
+  "descartado": _("Ruled out"),
+  "x_de_y": _("{n} of {total}"),
+  "terminada": _("Call ended"),
+  "finalizada": _("Finished"),
+  "enviada_cliente": _("✓ Sent to the client"),
+  "enviada": _("Sent"),
+  "ya_tiene": _("{cliente} now has their page."),
+  "ver_decision": _("See “Your decision” →"),
+  "repetir": _("Replay the demo"),
+  "seguir": _("▶ Continue"),
+  "en_pausa": _("Paused"),
+  "pausa": _("❚❚ Pause"),
+  "en_directo": _("Live"),
+  "no_se_pudo": _("Couldn't send: {detalle}"),
+  "revisa": _("check the fields"),
+  "sin_respuesta": _("{n} unanswered"),
+  "al_dia": _("Up to date"),
+  "pregunto": _("{cliente} asked"),
+  "hilo_contesto": _("✦ Hilo already answered"),
+  "tu_respuesta": _("✓ Your answer: {texto}"),
+  "anade": _("Add something if you like…"),
+  "respuesta_ph": _("Your answer…"),
+  "responder": _("Reply"),
+  "el_cliente": _("The client"),
+  "ha_pedido": _("{cliente} requested"),
+  "nota_ph": _("Note for {cliente} (optional): for example, the dealership and what to bring"),
+  "confirmar": _("Confirm"),
+  "confirmada": _("✓ Confirmed"),
+  "por_confirmar": _("To confirm"),
+  "confirmada_estado": _("Confirmed"),
+  "ha_decidido": _("Decided"),
+  "votos_familia": _("{n} family votes"),
+  "voto_familia": _("1 family vote"),
+  "ha_elegido": _("{cliente} chose"),
+  "te_dice": _("Their message"),
+  "siguiente_oferta": _("Next step: prepare their final offer."),
+  "prefiere": _("{nombre} prefers the {modelo}")
+} %}
 <script>
 const LLAMADA = {{ llamada | tojson }};
+const T = {{ TEXTOS | tojson }}, IDIOMA = {{ idioma() | tojson }};
+const comillas = (x) => IDIOMA === "en" ? `“${x}”` : `«${x}»`;
+const t = (clave, v = {}) => T[clave].replace(/\{(\w+)\}/g, (_, k) => v[k]);
 const $ = (id) => document.getElementById(id);
 const seg = (m) => { const [a, b] = m.split(":").map(Number); return a * 60 + b; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const IMPORTANCIA = { alta: "Imprescindible", media: "Importante", baja: "A tener en cuenta" };
-const euros = (n) => n.toLocaleString("es-ES") + " €";
+const IMPORTANCIA = { alta: T.importancia_alta, media: T.importancia_media, baja: T.importancia_baja };
+const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, IDIOMA === "en" ? "," : ".");
+const euros = (n) => IDIOMA === "en" ? "€" + miles(n) : miles(n) + " €";
 
 const ilustracion = (tipo, clave) => document.querySelector(`#ilustraciones template[data-${tipo}="${clave}"]`)?.innerHTML || "";
 const retrato = (nombre) => ilustracion("retrato", nombre) || `<span class="avatar cliente">${esc(nombre[0])}</span>`;
 let datos, paso = 0, temporizador = null, experto = "", ms = 700, duracion = 1;
 let pintados = 0, ultimosFinalistas = "";
 const nombreCriterio = {};
-const ROL = { laura: "asesora", daniel: "asesor" };
+const ROL = IDIOMA === "en" ? { laura: "advisor", daniel: "advisor" } : { laura: "asesora", daniel: "asesor" };
 
 async function cargar() {
   datos = await (await fetch(`/api/panel/${LLAMADA}`)).json();
   const b = datos.borrador;
   experto = b.experto;
   const nombreExperto = experto[0].toUpperCase() + experto.slice(1);
-  $("titulo").textContent = `Llamada con ${b.cliente.nombre} (cliente)`;
-  $("sub-titulo").textContent = `Tú eres ${nombreExperto}, ${ROL[experto] || "asesora"} de Aurea Motors`;
+  $("titulo").textContent = t("titulo", { cliente: b.cliente.nombre });
+  $("sub-titulo").textContent = t("sub", { experto: nombreExperto, rol: ROL[experto] || ROL.laura });
   $("avatar-cliente").innerHTML = retrato(b.cliente.nombre);
-  for (const [id, nombre, rol] of [["ventana-experto", nombreExperto, `Tú, ${ROL[experto] || "asesora"}`], ["ventana-cliente", b.cliente.nombre, "Cliente"]]) {
+  for (const [id, nombre, rol] of [["ventana-experto", nombreExperto, t("tu_rol", { rol: ROL[experto] || ROL.laura })], ["ventana-cliente", b.cliente.nombre, T.Cliente]]) {
     $(id).querySelector(".cara").innerHTML = retrato(nombre);
     $(id).querySelector(".nombre-v").textContent = `${nombre} · ${rol}`;
   }
@@ -309,9 +367,9 @@ function mostrarLinea(linea) {
   $("ventana-experto").classList.toggle("habla", esExperto);
   $("ventana-cliente").classList.toggle("habla", !esExperto);
   div.innerHTML = `<span class="avatar ilustrado">${retrato(linea.hablante)}</span>
-    <div class="cuerpo"><div class="quien">${esc(linea.hablante)}<span class="papel ${esExperto ? "asesor" : "cliente"}">${esExperto ? (ROL[experto] || "asesora") : "cliente"}</span><time>${linea.momento}</time></div>
+    <div class="cuerpo"><div class="quien">${esc(linea.hablante)}<span class="papel ${esExperto ? "asesor" : "cliente"}">${esExperto ? (ROL[experto] || ROL.laura) : T.cliente}</span><time>${linea.momento}</time></div>
     <div class="texto">${esc(linea.texto)}</div>
-    ${anotados.map((c) => `<div class="anotado">✦ Hilo anotó: ${esc(c.nombre)}</div>`).join(" ")}</div>`;
+    ${anotados.map((c) => `<div class="anotado">${esc(t("anoto", { que: c.nombre }))}</div>`).join(" ")}</div>`;
   $("transcripcion").appendChild(div);
   $("transcripcion").scrollTop = $("transcripcion").scrollHeight;
   $("reloj").textContent = linea.momento;
@@ -319,19 +377,19 @@ function mostrarLinea(linea) {
 }
 
 function pintarHasta(momento) {
-  const t = seg(momento);
-  const criterios = datos.criterios.filter((c) => seg(c.momento) <= t);
+  const ahora = seg(momento);
+  const criterios = datos.criterios.filter((c) => seg(c.momento) <= ahora);
   if (criterios.length !== pintados) {
     $("criterios").innerHTML = criterios.map((c, i) => `
-      <button type="button" class="criterio ${i >= pintados ? "nueva" : ""}" data-momento="${c.momento}" title="Ir al momento ${c.momento}">
+      <button type="button" class="criterio ${i >= pintados ? "nueva" : ""}" data-momento="${c.momento}" title="${esc(t("ir_al_momento", { momento: c.momento }))}">
         <div class="linea1"><div><div class="que">${esc(c.nombre)}</div><div class="cuanto">${esc(c.deseo)}</div></div>
         <span class="chip ${c.importancia}">${IMPORTANCIA[c.importancia]}</span></div>
-        ${c.cita ? `<div class="cita">«${esc(c.cita)}» · ${c.momento}</div>` : ""}
-      </button>`).join("") || `<p class="vacio">Aún no ha dicho nada que anotar.</p>`;
+        ${c.cita ? `<div class="cita">${esc(comillas(c.cita))} · ${c.momento}</div>` : ""}
+      </button>`).join("") || `<p class="vacio">${T.nada}</p>`;
     $("n-criterios").textContent = criterios.length;
     pintados = criterios.length;
   }
-  const pasos = datos.finalistas_por_momento.filter((p) => seg(p.momento) <= t);
+  const pasos = datos.finalistas_por_momento.filter((p) => seg(p.momento) <= ahora);
   if (!pasos.length) return;
   const actual = pasos[pasos.length - 1];
   if (actual.finalistas.join() === ultimosFinalistas) return;
@@ -347,12 +405,12 @@ function pintarHasta(momento) {
     return `<div class="coche ${dentro ? "" : "fuera"} ${entra ? "entra-juego" : ""}" data-id="${id}">
       <span class="marca-coche">${ilustracion("coche", id)}</span>
       <div><div class="nombre">${esc(m.nombre)}</div>
-        <div class="specs">${euros(m.precio)} · ${m.plazas} plazas · ${m.autonomia} km</div>
-        ${!dentro && motivo ? `<div class="motivo">No cumple: ${esc(motivo)}</div>` : ""}</div>
-      <span class="estado-coche chip ${dentro ? "ok" : ""}">${dentro ? "En juego" : "Descartado"}</span></div>`;
+        <div class="specs">${esc(t("specs", { precio: euros(m.precio), plazas: m.plazas, km: miles(m.autonomia) }))}</div>
+        ${!dentro && motivo ? `<div class="motivo">${esc(t("no_cumple", { que: motivo }))}</div>` : ""}</div>
+      <span class="estado-coche chip ${dentro ? "ok" : ""}">${dentro ? T.en_juego : T.descartado}</span></div>`;
   }).join("");
-  $("n-finalistas").textContent = `${actual.finalistas.length} de ${Object.keys(datos.modelos).length}`;
-  // Animación FLIP: cada coche se desliza desde donde estaba a su nuevo puesto.
+  $("n-finalistas").textContent = t("x_de_y", { n: actual.finalistas.length, total: Object.keys(datos.modelos).length });
+  // FLIP animation: each car slides from where it was to its new place.
   document.querySelectorAll("#finalistas .coche").forEach((e) => {
     if (!(e.dataset.id in antes)) return;
     const dy = antes[e.dataset.id] - e.getBoundingClientRect().top;
@@ -369,8 +427,8 @@ function avanzar() {
 
 function terminar() {
   clearInterval(temporizador); temporizador = null;
-  $("reproducir").textContent = "Llamada terminada"; $("reproducir").disabled = true; $("final").disabled = true;
-  ponerEstado("Finalizada", "fin");
+  $("reproducir").textContent = T.terminada; $("reproducir").disabled = true; $("final").disabled = true;
+  ponerEstado(T.finalizada, "fin");
   prepararRevision();
 }
 
@@ -394,19 +452,19 @@ function prepararRevision() {
 
 function yaEnviada() {
   for (const id of ["recomendado", "motivo", "dudas", "aprobar"]) $(id).disabled = true;
-  $("aprobar").textContent = "✓ Enviada al cliente";
+  $("aprobar").textContent = T.enviada_cliente;
   $("aprobar").classList.add("hecho");
-  ponerEstado("Enviada", "enviada");
+  ponerEstado(T.enviada, "enviada");
   $("mensaje").className = "resultado ok";
-  $("mensaje").innerHTML = `${esc(datos.borrador.cliente.nombre)} ya tiene su página. <a href="/decision/${LLAMADA}">Ver «Tu decisión» →</a>
-    <div class="acciones-fin"><form method="post" action="/api/fichas/${LLAMADA}/reiniciar"><button class="boton pequeno secundario">Repetir la demo</button></form></div>`;
+  $("mensaje").innerHTML = `${esc(t("ya_tiene", { cliente: datos.borrador.cliente.nombre }))} <a href="/decision/${LLAMADA}">${esc(T.ver_decision)}</a>
+    <div class="acciones-fin"><form method="post" action="/api/fichas/${LLAMADA}/reiniciar"><button class="boton pequeno secundario">${esc(T.repetir)}</button></form></div>`;
   $("mensaje").scrollIntoView({ block: "nearest" });
 }
 
 $("reproducir").addEventListener("click", () => {
-  if (temporizador) { clearInterval(temporizador); temporizador = null; $("reproducir").textContent = "▶ Seguir"; ponerEstado("En pausa"); return; }
+  if (temporizador) { clearInterval(temporizador); temporizador = null; $("reproducir").textContent = T.seguir; ponerEstado(T.en_pausa); return; }
   temporizador = setInterval(avanzar, ms);
-  $("reproducir").textContent = "❚❚ Pausa"; ponerEstado("En directo", "directo");
+  $("reproducir").textContent = T.pausa; ponerEstado(T.en_directo, "directo");
 });
 document.querySelectorAll(".velocidad button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".velocidad button").forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -428,7 +486,7 @@ $("aprobar").addEventListener("click", async () => {
                            dudas_pendientes: $("dudas").value.split("\n") }),
   });
   if (respuesta.ok) { datos.estado = "enviada"; yaEnviada(); }
-  else { const e = await respuesta.json(); $("mensaje").className = "resultado error"; $("mensaje").textContent = "No se pudo enviar: " + (typeof e.detail === "string" ? e.detail : "revisa los campos"); }
+  else { const e = await respuesta.json(); $("mensaje").className = "resultado error"; $("mensaje").textContent = t("no_se_pudo", { detalle: typeof e.detail === "string" ? e.detail : T.revisa }); }
 });
 
 async function cargarPreguntas() {
@@ -438,18 +496,18 @@ async function cargarPreguntas() {
   if (firma === cargarPreguntas.firma) return;
   cargarPreguntas.firma = firma;
   const abiertas = new Set([...document.querySelectorAll(".pregunta textarea")].filter((t) => t.value).map((t) => t.dataset.id));
-  if (abiertas.size) { cargarPreguntas.firma = ""; return; }  // no borrar lo que el experto está escribiendo
+  if (abiertas.size) { cargarPreguntas.firma = ""; return; }  // don't wipe what the advisor is typing
   $("preguntas").hidden = !lista.length;
   const pendientes = lista.filter((p) => !p.respuesta_experto && !p.respuesta_hilo).length;
-  $("n-preguntas").textContent = pendientes ? `${pendientes} sin respuesta` : "Al día";
+  $("n-preguntas").textContent = pendientes ? t("sin_respuesta", { n: pendientes }) : T.al_dia;
   $("n-preguntas").classList.toggle("cero", !pendientes);
   $("lista-preguntas").innerHTML = lista.slice().reverse().map((p) => `
     <div class="pregunta">
-      <div class="q"><small>${esc(datos?.borrador.cliente.nombre || "Cliente")} preguntó</small>${esc(p.texto)}</div>
-      ${p.respuesta_hilo ? `<div class="auto"><b>✦ Hilo ya le contestó</b>${esc(p.respuesta_hilo)}</div>` : ""}
-      ${p.respuesta_experto ? `<div class="tuya">✓ Tu respuesta: ${esc(p.respuesta_experto)}</div>`
-        : `<textarea data-id="${p.id}" placeholder="${p.respuesta_hilo ? "Añade algo si quieres…" : "Tu respuesta…"}"></textarea>
-           <button type="button" class="boton pequeno" data-responder="${p.id}">Responder</button>`}
+      <div class="q"><small>${esc(t("pregunto", { cliente: datos?.borrador.cliente.nombre || T.el_cliente }))}</small>${esc(p.texto)}</div>
+      ${p.respuesta_hilo ? `<div class="auto"><b>${esc(T.hilo_contesto)}</b>${esc(p.respuesta_hilo)}</div>` : ""}
+      ${p.respuesta_experto ? `<div class="tuya">${esc(t("tu_respuesta", { texto: p.respuesta_experto }))}</div>`
+        : `<textarea data-id="${p.id}" placeholder="${esc(p.respuesta_hilo ? T.anade : T.respuesta_ph)}"></textarea>
+           <button type="button" class="boton pequeno" data-responder="${p.id}">${esc(T.responder)}</button>`}
     </div>`).join("");
 }
 $("lista-preguntas").addEventListener("click", async (e) => {
@@ -470,16 +528,16 @@ async function cargarSolicitud() {
   cargarSolicitud.firma = firma;
   $("solicitud").hidden = !sol;
   if (!sol) return;
-  const cliente = datos?.borrador.cliente.nombre || "El cliente";
+  const cliente = datos?.borrador.cliente.nombre || T.el_cliente;
   const pendiente = sol.estado === "pendiente";
   $("titulo-solicitud").textContent = sol.titulo;
-  $("estado-solicitud").textContent = pendiente ? "Por confirmar" : "Confirmada";
+  $("estado-solicitud").textContent = pendiente ? T.por_confirmar : T.confirmada_estado;
   $("estado-solicitud").classList.toggle("cero", !pendiente);
   $("cuerpo-solicitud").innerHTML = `
-    <div class="pregunta"><div class="q"><small>${esc(cliente)} ha pedido</small>${esc(sol.resumen || sol.titulo)}</div>
-    ${pendiente ? `<textarea id="nota-solicitud" placeholder="Nota para ${esc(cliente)} (opcional): por ejemplo, el concesionario y qué traer"></textarea>
-                   <button type="button" class="boton pequeno" id="confirmar-solicitud">Confirmar</button>`
-               : `<div class="tuya">✓ Confirmada${sol.nota_experto ? `: ${esc(sol.nota_experto)}` : ""}</div>`}</div>`;
+    <div class="pregunta"><div class="q"><small>${esc(t("ha_pedido", { cliente }))}</small>${esc(sol.resumen || sol.titulo)}</div>
+    ${pendiente ? `<textarea id="nota-solicitud" placeholder="${esc(t("nota_ph", { cliente }))}"></textarea>
+                   <button type="button" class="boton pequeno" id="confirmar-solicitud">${esc(T.confirmar)}</button>`
+               : `<div class="tuya">${T.confirmada}${sol.nota_experto ? `: ${esc(sol.nota_experto)}` : ""}</div>`}</div>`;
 }
 $("cuerpo-solicitud").addEventListener("click", async (e) => {
   if (e.target.id !== "confirmar-solicitud") return;
@@ -489,7 +547,7 @@ $("cuerpo-solicitud").addEventListener("click", async (e) => {
   cargarSolicitud.firma = ""; $("nota-solicitud").blur(); if (r.ok) cargarSolicitud(); else e.target.disabled = false;
 });
 
-/* Lo que pasa en «Tu decisión» después de la llamada: votos de la familia y si ya ha decidido. */
+/* What happens on "Your decision" after the call: family votes and whether they have decided. */
 async function cargarActividad() {
   let decision, votos;
   try {
@@ -499,14 +557,14 @@ async function cargarActividad() {
   if (firma === cargarActividad.firma) return;
   cargarActividad.firma = firma;
   $("actividad").hidden = !decision && !votos.length;
-  const cliente = datos?.borrador.cliente.nombre || "El cliente", nombre = (id) => datos?.modelos[id]?.nombre || id;
-  $("estado-actividad").textContent = decision ? "Ha decidido" : `${votos.length} ${votos.length === 1 ? "voto" : "votos"} en familia`;
+  const cliente = datos?.borrador.cliente.nombre || T.el_cliente, nombre = (id) => datos?.modelos[id]?.nombre || id;
+  $("estado-actividad").textContent = decision ? T.ha_decidido : (votos.length === 1 ? T.voto_familia : t("votos_familia", { n: votos.length }));
   $("estado-actividad").classList.toggle("cero", !decision);
   $("cuerpo-actividad").innerHTML = `
-    ${decision ? `<div class="pregunta"><div class="q"><small>${esc(cliente)} ha elegido</small>★ ${esc(nombre(decision.modelo))}</div>
-      ${decision.comentario ? `<div class="auto"><b>Te dice</b>${esc(decision.comentario)}</div>` : ""}
-      <div class="tuya">Siguiente paso: prepara su oferta final.</div></div>` : ""}
-    ${votos.map((v) => `<div class="voto-panel"><b>${esc(v.nombre)}</b> prefiere el ${esc(nombre(v.modelo))}${v.comentario ? `: «${esc(v.comentario)}»` : ""}</div>`).join("")}`;
+    ${decision ? `<div class="pregunta"><div class="q"><small>${esc(t("ha_elegido", { cliente }))}</small>★ ${esc(nombre(decision.modelo))}</div>
+      ${decision.comentario ? `<div class="auto"><b>${esc(T.te_dice)}</b>${esc(decision.comentario)}</div>` : ""}
+      <div class="tuya">${esc(T.siguiente_oferta)}</div></div>` : ""}
+    ${votos.map((v) => `<div class="voto-panel">${esc(t("prefiere", { nombre: v.nombre, modelo: nombre(v.modelo) }))}${v.comentario ? `: ${esc(comillas(v.comentario))}` : ""}</div>`).join("")}`;
 }
 
 cargar().then(() => { cargarPreguntas(); cargarSolicitud(); cargarActividad(); });

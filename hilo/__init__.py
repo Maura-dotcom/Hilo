@@ -1,1 +1,1 @@
-"""Hilo: la videollamada con un experto convertida en una ficha de decisión."""
+"""Hilo: a video call with an expert turned into a decision record."""

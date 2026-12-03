@@ -1,7 +1,7 @@
 [project]
 name = "hilo"
 version = "0.1.0"
-description = "Convierte la videollamada con un experto en una ficha de decisión que el cliente y su asistente de IA pueden consultar."
+description = "Turns a video call with an expert into a decision page the client and their AI assistant can go over."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
