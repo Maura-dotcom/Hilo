@@ -33,7 +33,17 @@ uv run pytest                            # ejecuta las pruebas
 uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000/docs
 ```
 
-Copia `.env.example` como `.env` y añade tu clave cuando empieces a usar el modelo de lenguaje.
+Por defecto Hilo funciona en **modo simulado**: no llama a la API, no necesita clave y no
+gasta nada (las respuestas del modelo salen de `data/evaluacion`). Así puedes ver todo el
+sistema funcionando:
+
+```bash
+uv run python -m hilo.evaluacion             # extrae criterios de todas las llamadas y los compara
+```
+
+Para usar el modelo de verdad, pon `HILO_MODO=real` en `.env` e inicia sesión con
+`ant auth login` (o pon tu `ANTHROPIC_API_KEY`). Lo extraído se guarda en `data/extraidos/` (fuera de Git).
+Los tests no llaman a la API.
 
 ## Estructura
 
@@ -43,6 +53,10 @@ data/transcripciones/  llamadas inventadas (incluye casos «trampa»)
 data/evaluacion/       la ficha de decisión correcta de cada llamada, escrita a mano
 hilo/modelos.py        FichaDecision, ModeloCoche… (Pydantic)
 hilo/catalogo.py       carga y valida las fichas de producto
+hilo/llm.py            cliente del modelo de lenguaje (siempre con salida estructurada)
+hilo/extraccion.py     criterios del cliente desde la transcripción, validados y con un reintento
+hilo/evaluacion.py     compara lo extraído con data/evaluacion
+hilo/simulado.py       modo simulado: respuestas guardadas, sin API ni gasto
 app/main.py            API web (FastAPI)
 conector_mcp/          servidor MCP (fase 4)
 tests/                 pytest
@@ -51,7 +65,7 @@ tests/                 pytest
 ## Estado
 
 - [x] Fase 0 · Preparación: entorno, catálogo, 3 transcripciones y ficha de decisión
-- [ ] Fase 1 · El cerebro: extracción de criterios y comparativa
+- [ ] Fase 1 · El cerebro: extracción de criterios (hecha) y comparativa
 - [ ] Fase 2 · Panel del experto
 - [ ] Fase 3 · «Tu decisión»
 - [ ] Fase 4 · Conector MCP
