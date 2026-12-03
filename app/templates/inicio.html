@@ -2,33 +2,86 @@
 <html lang="es">
 <head>
 {% include "_cabeza.html" %}
+{% import "_ilustraciones.html" as ilu %}
 <title>Hilo · Demo</title>
 <style>
-  .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  .cabecera { padding-bottom: 24px; }
-  .barra { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
-  .hero { padding: 48px 0 36px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .hero h1 { font-size: clamp(34px, 4.8vw, 54px); }
+  .contenedor { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .cabecera { padding-bottom: 56px; overflow: hidden; }
+  .barra { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .hero { padding: 36px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 32px; align-items: center; }
+  .hero h1 { font-size: clamp(36px, 5vw, 60px); margin-top: 14px; }
   .hero h1 em { font-style: normal; color: var(--acento); }
-  .hero p { font-size: 18px; color: var(--tinta-2); margin: 16px 0 0; max-width: 52ch; }
-  .momentos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .momentos li { display: flex; gap: 14px; align-items: flex-start; background: var(--superficie); border: 1px solid var(--linea); border-radius: 16px; padding: 14px 16px; }
-  .momentos .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--acento); color: #fff; }
-  .momentos b { display: block; }
+  .hero p { font-size: 18px; color: var(--tinta-2); margin: 18px 0 0; max-width: 46ch; }
+  .hero .acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+  .hero > div:first-child > * { animation: aparece .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero > div:first-child > :nth-child(2) { animation-delay: .08s; } .hero > div:first-child > :nth-child(3) { animation-delay: .16s; } .hero > div:first-child > :nth-child(4) { animation-delay: .24s; }
+
+  /* Escena: el coche dentro de una forma orgánica, una órbita de puntos y tarjetas de cristal. */
+  .escena { position: relative; aspect-ratio: 1 / .86; animation: aparece 1s .15s cubic-bezier(.2,.7,.2,1) both; }
+  .escena .forma { position: absolute; inset: 10% 4% 12% 4%; border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
+    background: radial-gradient(120% 90% at 30% 20%, #4a525d 0%, #323941 55%, #2a3037 100%); }
+  .escena .orbita { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .escena .orbita ellipse { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.5; stroke-dasharray: 3 9; stroke-linecap: round; animation: orbita 18s linear infinite; }
+  .escena .forma { overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .escena .forma .foto-coche { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; background-position: 48% 60%;
+    animation: acerca 14s ease-in-out infinite alternate; }
+  @keyframes acerca { from { transform: scale(1.06); } to { transform: scale(1.14) translateX(-2%); } }
+  .escena .video { position: absolute; right: 2%; top: 0; width: 34%; aspect-ratio: 1; border-radius: 50%; padding: 8px;
+    background: #2f353e; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+  .escena .video .retrato { border-radius: 50%; height: 100%; }
+  .escena .video .en-directo { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); }
+  .flotante { position: absolute; padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.3; animation: flota 6s ease-in-out infinite; }
+  .flotante small { display: block; color: rgba(255,255,255,.65); font-size: 12px; }
+  .flotante .icono { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); flex: none; }
+  .f-voz { left: 0; top: 12%; animation-delay: -1s; }
+  .f-voz .onda { color: #fff; }
+  .f-criterio { left: 4%; bottom: 4%; max-width: 270px; animation-delay: -3s; }
+  .f-criterio .cita { font-weight: 700; }
+  .f-ficha { right: 0; bottom: 14%; animation-delay: -4.5s; }
+  .f-ficha .ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #1f7a4d; color: #fff; font-weight: 800; flex: none; }
+  .en-directo { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--acento); color: #fff; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+  .en-directo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: latido 1.4s infinite; }
+
+  /* Los tres momentos */
+  .momentos { list-style: none; margin: -30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; }
+  .momentos li { padding: 22px; display: flex; gap: 14px; align-items: flex-start; }
+  .momentos .n { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--acento-tinte); color: var(--acento-texto); }
+  .momentos b { display: block; font-size: 16px; margin-bottom: 2px; }
   .momentos span { color: var(--suave); font-size: 14px; }
 
-  h2.titulo { font-size: 28px; margin: 44px 0 20px; }
-  .llamadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding-bottom: 12px; }
-  .llamada { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-  .llamada .cabeza { display: flex; gap: 12px; align-items: center; }
-  .llamada .nombre { font-weight: 700; font-size: 18px; }
+  .titulo-seccion { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 64px 0 22px; flex-wrap: wrap; }
+  .titulo-seccion h2 { font-size: clamp(26px, 3vw, 34px); }
+  .titulo-seccion p { margin: 0; color: var(--suave); max-width: 44ch; }
+  .llamadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding-bottom: 12px; }
+  .llamada { display: flex; flex-direction: column; overflow: hidden; }
+  .llamada .visual { position: relative; height: 180px; background: radial-gradient(90% 120% at 30% 10%, #3f4752, #242930); overflow: hidden; }
+  .llamada .visual .foto-coche { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .llamada:hover .visual .foto-coche { transform: scale(1.06); }
+  .llamada .visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 40%); pointer-events: none; }
+  .llamada .visual .persona, .llamada .visual .chip { z-index: 1; }
+  .llamada .visual .persona { position: absolute; right: 16px; top: 16px; width: 58px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 8px 18px rgba(0,0,0,.3); }
+  .llamada .visual .persona .retrato { border-radius: 50%; }
+  .llamada .visual .chip { position: absolute; left: 14px; top: 14px; }
+  .llamada .cuerpo { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .llamada .nombre { font-weight: 800; font-size: 19px; }
   .llamada .con { color: var(--suave); font-size: 13.5px; }
   .llamada .caso { color: var(--tinta-2); margin: 0; flex: 1; }
-  .llamada .finalistas { font-size: 13px; color: var(--suave); }
-  .llamada .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .llamada .finalistas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .llamada .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
   .llamada .botones .boton { font-size: 14px; padding: 11px 10px; white-space: nowrap; }
-  @media (max-width: 800px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; } }
-  @media (max-width: 560px) { .contenedor { padding: 0 16px; } }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 12px; padding-top: 16px; }
+    .escena { max-width: 560px; width: 100%; margin: 0 auto; }
+    .momentos { grid-template-columns: 1fr; margin-top: -20px; }
+  }
+  @media (max-width: 560px) {
+    .contenedor { padding: 0 16px; }
+    .flotante { font-size: 12.5px; padding: 9px 11px; }
+    .f-criterio { display: none; }
+    .flotante .icono { width: 28px; height: 28px; }
+  }
 </style>
 </head>
 <body>
@@ -41,37 +94,67 @@
   <section class="hero">
     <div>
       <div class="etiqueta-seccion">Venta consultiva por videollamada</div>
-      <h1 class="display" style="margin-top:12px">El experto ayuda a decidir. <em>Hilo se encarga de que nada se olvide.</em></h1>
+      <h1 class="display">El experto ayuda a decidir. <em>Hilo se encarga de que nada se olvide.</em></h1>
       <p>Convierte la videollamada con un experto en una ficha de decisión que el cliente se lleva, puede compartir y consultar con su asistente de IA hasta que decide.</p>
+      <div class="acciones">
+        <a class="boton" href="/panel/llamada_01">Ver una llamada en directo</a>
+        <a class="boton secundario" href="#llamadas">Elegir otra llamada</a>
+      </div>
     </div>
-    <ol class="momentos">
-      <li><span class="n">1</span><div><b>Durante la llamada</b><span>Hilo anota lo que necesita el cliente y reduce las opciones a 2 o 3 finalistas.</span></div></li>
-      <li><span class="n">2</span><div><b>Al colgar</b><span>El experto revisa y aprueba la ficha con un clic.</span></div></li>
-      <li><span class="n">3</span><div><b>Días después</b><span>El cliente tiene su página «Tu decisión», con las cifras de las fichas oficiales.</span></div></li>
-    </ol>
+
+    <div class="escena" aria-hidden="true">
+      <div class="forma">{{ ilu.coche("aurea_brisa_lr") }}</div>
+      <svg class="orbita" viewBox="0 0 500 430"><ellipse cx="250" cy="236" rx="238" ry="172"/></svg>
+      <div class="video">{{ ilu.retrato("Laura") }}<span class="en-directo">En directo</span></div>
+      <div class="cristal flotante f-voz">
+        <span class="icono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <span class="onda activa">{% for i in range(14) %}<i{% if i in [2,3,4,8,9] %} class="coral"{% endif %}></i>{% endfor %}</span>
+      </div>
+      <div class="cristal flotante f-criterio">
+        <span class="icono"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+        <span><small>Hilo anota · minuto 03:12</small><span class="cita">«Que quepa el carrito del bebé»</span></span>
+      </div>
+      <div class="cristal claro flotante f-ficha">
+        <span class="ok">✓</span>
+        <span><b>Ficha aprobada</b><small style="color:var(--suave)">Laura · enviada a Marta</small></span>
+      </div>
+    </div>
   </section>
 </div></div>
 
 <div class="contenedor">
-  <h2 class="titulo display">Prueba la demo con una llamada</h2>
+  <ol class="momentos">
+    <li class="tarjeta revela"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></span><div><b>Durante la llamada</b><span>Hilo anota lo que necesita el cliente y reduce las opciones a 2 o 3 finalistas.</span></div></li>
+    <li class="tarjeta revela" style="--retraso:.08s"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Al colgar</b><span>El experto revisa y aprueba la ficha con un clic.</span></div></li>
+    <li class="tarjeta revela" style="--retraso:.16s"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><div><b>Días después</b><span>El cliente tiene su página «Tu decisión», con las cifras de las fichas oficiales.</span></div></li>
+  </ol>
+
+  <div class="titulo-seccion" id="llamadas">
+    <h2 class="display">Prueba la demo con una llamada</h2>
+    <p>Tres clientes inventados con casos distintos. Abre el panel del experto y mira cómo Hilo toma nota.</p>
+  </div>
   <div class="llamadas">
     {% for l in llamadas %}
-    <article class="tarjeta llamada">
-      <div class="cabeza">
-        <span class="avatar cliente grande">{{ l.cliente[0] }}</span>
-        <div><div class="nombre">{{ l.cliente }}</div><div class="con">con {{ l.experto }} · {{ l.fecha.day }}/{{ l.fecha.month }}</div></div>
-        {% if l.enviada %}<span class="chip ok" style="margin-left:auto">✓ Enviada</span>{% endif %}
+    <article class="tarjeta llamada interactiva revela" style="--retraso:{{ loop.index0 * 0.08 }}s">
+      <div class="visual">
+        {{ ilu.coche(l.finalistas_ids[0]) }}
+        <span class="persona">{{ ilu.retrato(l.cliente) }}</span>
+        {% if l.enviada %}<span class="chip ok">✓ Enviada</span>{% endif %}
       </div>
-      <p class="caso">{{ l.caso[:1].upper() ~ l.caso[1:] }}</p>
-      <div class="finalistas">Finalistas: {{ l.finalistas | join(" · ") }}</div>
-      <div class="botones">
-        <a class="boton" href="/panel/{{ l.llamada }}">Panel del experto</a>
-        <a class="boton secundario" href="/decision/{{ l.llamada }}">Tu decisión</a>
+      <div class="cuerpo">
+        <div><div class="nombre">{{ l.cliente }}</div><div class="con">con {{ l.experto }} · {{ l.fecha.day }}/{{ l.fecha.month }}</div></div>
+        <p class="caso">{{ l.caso[:1].upper() ~ l.caso[1:] }}</p>
+        <div class="finalistas">{% for f in l.finalistas %}<span class="chip">{{ f }}</span>{% endfor %}</div>
+        <div class="botones">
+          <a class="boton" href="/panel/{{ l.llamada }}">Panel del experto</a>
+          <a class="boton secundario" href="/decision/{{ l.llamada }}">Tu decisión</a>
+        </div>
       </div>
     </article>
     {% endfor %}
   </div>
 </div>
-<footer class="pie">Proyecto personal. Marca, personas y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+<footer class="pie">Proyecto personal. Marca, personas y coches ficticios; fotos generadas con IA. Sin relación oficial con Onlive.ai.</footer>
+{% include "_movimiento.html" %}
 </body>
 </html>

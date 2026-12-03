@@ -1,0 +1,11 @@
+<script>
+/* Aparición suave al hacer scroll. Si el navegador no tiene IntersectionObserver, todo se ve sin más. */
+(function () {
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".revela").forEach((e) => e.classList.add("visible")); return; }
+  const obs = new IntersectionObserver((entradas) => entradas.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
+  }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  window.revelar = (raiz) => (raiz || document).querySelectorAll(".revela:not(.visible)").forEach((e) => obs.observe(e));
+  window.revelar();
+})();
+</script>
