@@ -41,7 +41,7 @@ SIGUIENTE_PASO = {
     "ninguno": ("Tómate tu tiempo. Si te surge algo, escríbenos.", "Hablar con mi experto"),
 }
 
-_entorno = Environment(loader=FileSystemLoader(DIR_PLANTILLAS), autoescape=select_autoescape(["html"]))
+entorno = Environment(loader=FileSystemLoader(DIR_PLANTILLAS), autoescape=select_autoescape(["html"]))
 
 
 def cargar_ficha(nombre: str) -> FichaDecision:
@@ -54,7 +54,7 @@ def generar_html(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> str:
     experto = ficha.experto.replace("_", " ").title()
     texto_paso, boton = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
     recomendado = ficha.recomendacion.modelo if ficha.recomendacion else None
-    return _entorno.get_template("tu_decision.html").render(
+    return entorno.get_template("tu_decision.html").render(
         ficha=ficha,
         experto=experto,
         fecha=f"{ficha.fecha_llamada.day} de {MESES[ficha.fecha_llamada.month - 1]}",
