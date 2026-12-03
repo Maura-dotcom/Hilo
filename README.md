@@ -37,7 +37,17 @@ Con el servidor en marcha, la página «Tu decisión» de cada llamada está en
 http://127.0.0.1:8000/decision/llamada_01 (prueba también `llamada_02` y `llamada_03`).
 También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
 
-Copia `.env.example` como `.env` y añade tu clave cuando empieces a usar el modelo de lenguaje.
+Por defecto Hilo funciona en **modo simulado**: no llama a la API, no necesita clave y no
+gasta nada (las respuestas del modelo salen de `data/evaluacion`). Así puedes ver todo el
+sistema funcionando:
+
+```bash
+uv run python -m hilo.evaluacion             # extrae criterios de todas las llamadas y los compara
+```
+
+Para usar el modelo de verdad, pon `HILO_MODO=real` en `.env` e inicia sesión con
+`ant auth login` (o pon tu `ANTHROPIC_API_KEY`). Lo extraído se guarda en `data/extraidos/` (fuera de Git).
+Los tests no llaman a la API.
 
 ## Estructura
 
@@ -47,6 +57,10 @@ data/transcripciones/  llamadas inventadas (incluye casos «trampa»)
 data/evaluacion/       la ficha de decisión correcta de cada llamada, escrita a mano
 hilo/modelos.py        FichaDecision, ModeloCoche… (Pydantic)
 hilo/catalogo.py       carga y valida las fichas de producto
+hilo/llm.py            cliente del modelo de lenguaje (siempre con salida estructurada)
+hilo/simulado.py       modo simulado: respuestas guardadas, sin API ni gasto
+hilo/extraccion.py     criterios del cliente desde la transcripción, validados y con un reintento
+hilo/evaluacion.py     compara lo extraído con data/evaluacion
 hilo/comparativa.py    finalistas y tabla con reglas: las cifras se copian de las fichas
 hilo/pagina.py         genera la página «Tu decisión»
 app/main.py            API web (FastAPI)
@@ -58,7 +72,7 @@ tests/                 pytest
 ## Estado
 
 - [x] Fase 0 · Preparación: entorno, catálogo, 3 transcripciones y ficha de decisión
-- [ ] Fase 1 · El cerebro: extracción de criterios y comparativa
+- [x] Fase 1 · El cerebro: extracción de criterios, comparativa y página «Tu decisión» (con modo simulado)
 - [ ] Fase 2 · Panel del experto
 - [ ] Fase 3 · «Tu decisión»
 - [ ] Fase 4 · Conector MCP
