@@ -56,6 +56,61 @@ Para usar el modelo de verdad, pon `HILO_MODO=real` en `.env` e inicia sesión c
 `ant auth login` (o pon tu `ANTHROPIC_API_KEY`). Lo extraído se guarda en `data/extraidos/` (fuera de Git).
 Los tests no llaman a la API.
 
+## Conector para el asistente de IA (MCP)
+
+El cliente puede preguntar a su asistente de IA (Claude escritorio, por ejemplo) por su
+decisión días después de la llamada: «¿por qué me recomendó Laura el Brisa?», «¿y si
+fuéramos siete?». El conector (`conector_mcp/servidor.py`) le da cuatro herramientas,
+todas de solo lectura y sin llamadas a la API:
+
+| Herramienta | Qué hace |
+|---|---|
+| `mi_decision` | Lo que necesita el cliente, finalistas, recomendación del experto, dudas y siguiente paso |
+| `comparar_finalistas` | La tabla comparativa con las cifras de las fichas oficiales |
+| `ficha_modelo` | Todos los datos oficiales de un modelo («Terra», «Aurea Nube»…) |
+| `y_si_cambio` | Recalcula los finalistas si cambia una necesidad, sin tocar la ficha ni la recomendación |
+
+Las reglas de Hilo se mantienen: **solo enseña fichas que el experto ya aprobó** y cada
+conector es de **un solo cliente** (`HILO_LLAMADA`, por defecto `llamada_01`).
+
+### Conectarlo a Claude escritorio en Windows
+
+1. Instala Hilo en tu entorno virtual (una vez), desde la carpeta del repositorio:
+
+   ```powershell
+   .venv\Scripts\python -m pip install -e .
+   ```
+
+2. Aprueba una ficha: arranca la web (`.venv\Scripts\python -m uvicorn app.main:app`),
+   abre `http://127.0.0.1:8000/panel/llamada_01`, pulsa «Saltar al final» y «Aprobar y enviar».
+
+3. En Claude escritorio ve a **Configuración → Desarrollador → Editar configuración**. Se abre
+   `claude_desktop_config.json`; añade esto (cambia la ruta por la de tu repositorio y usa
+   barras dobles `\\`):
+
+   ```json
+   {
+     "mcpServers": {
+       "hilo": {
+         "command": "C:\\Users\\TU_USUARIO\\hilo\\.venv\\Scripts\\python.exe",
+         "args": ["C:\\Users\\TU_USUARIO\\hilo\\conector_mcp\\servidor.py"],
+         "env": { "HILO_LLAMADA": "llamada_01" }
+       }
+     }
+   }
+   ```
+
+4. Cierra Claude escritorio del todo (también desde el icono de la bandeja) y ábrelo otra vez.
+   En el chat, el conector «hilo» aparece en el menú de herramientas. Prueba:
+   *«¿Qué coche me recomendó Laura y por qué?»* o *«¿Y si necesitáramos siete plazas?»*.
+
+Para probarlo sin aprobar la ficha, añade `"HILO_MCP_VISTA_PREVIA": "1"` en `env`: el
+asistente verá el borrador marcado como «vista previa». Con `"HILO_LLAMADA": "llamada_02"`
+eres Javier en vez de Marta.
+
+En Mac o Linux es igual con `.venv/bin/python`. También puedes inspeccionarlo con
+`npx @modelcontextprotocol/inspector .venv/bin/python conector_mcp/servidor.py`.
+
 ## Estructura
 
 ```
@@ -75,7 +130,7 @@ hilo/borrador.py       borrador de la ficha que revisa el experto
 hilo/almacen.py        guarda las fichas en SQLite
 app/main.py            API web (FastAPI)
 app/templates/         inicio, panel del experto y «Tu decisión» (Jinja2)
-conector_mcp/          servidor MCP (fase 4)
+conector_mcp/          conector MCP: el asistente de IA del cliente consulta su ficha
 tests/                 pytest
 ```
 
