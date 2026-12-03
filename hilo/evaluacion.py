@@ -1,6 +1,6 @@
 """Mide la extracción de criterios contra las fichas escritas a mano.
 
-Uso (necesita credenciales de la API; gasta tokens):
+Uso (en modo simulado no gasta nada; con HILO_MODO=real necesita credenciales y gasta tokens):
 
     uv run python -m hilo.evaluacion            # todas las llamadas
     uv run python -m hilo.evaluacion llamada_01 # solo una
@@ -61,8 +61,11 @@ def esperados_de(llamada: str) -> list[Criterio]:
 
 def main(argv: list[str]) -> int:
     from hilo.extraccion import extraer_de_archivo
-    from hilo.llm import crear_cliente
+    from hilo.llm import crear_cliente, modo
 
+    if modo() == "simulado":
+        print("Modo simulado: las respuestas salen de data/evaluacion, así que el resultado")
+        print("siempre es perfecto. Sirve para probar el sistema, no el modelo.\n")
     llamadas = argv or sorted(p.stem for p in DIR_TRANSCRIPCIONES.glob("*.txt"))
     cliente = crear_cliente()
     DIR_EXTRAIDOS.mkdir(exist_ok=True)

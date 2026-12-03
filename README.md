@@ -33,15 +33,17 @@ uv run pytest                            # ejecuta las pruebas
 uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000/docs
 ```
 
-Para usar el modelo de lenguaje, inicia sesión con `ant auth login` o copia `.env.example`
-como `.env` y pon tu `ANTHROPIC_API_KEY`. Después:
+Por defecto Hilo funciona en **modo simulado**: no llama a la API, no necesita clave y no
+gasta nada (las respuestas del modelo salen de `data/evaluacion`). Así puedes ver todo el
+sistema funcionando:
 
 ```bash
 uv run python -m hilo.evaluacion             # extrae criterios de todas las llamadas y los compara
-uv run python -m hilo.evaluacion llamada_01  # solo una (gasta menos)
 ```
 
-Lo extraído se guarda en `data/extraidos/` (fuera de Git). Los tests no llaman a la API.
+Para usar el modelo de verdad, pon `HILO_MODO=real` en `.env` e inicia sesión con
+`ant auth login` (o pon tu `ANTHROPIC_API_KEY`). Lo extraído se guarda en `data/extraidos/` (fuera de Git).
+Los tests no llaman a la API.
 
 ## Estructura
 
@@ -54,6 +56,7 @@ hilo/catalogo.py       carga y valida las fichas de producto
 hilo/llm.py            cliente del modelo de lenguaje (siempre con salida estructurada)
 hilo/extraccion.py     criterios del cliente desde la transcripción, validados y con un reintento
 hilo/evaluacion.py     compara lo extraído con data/evaluacion
+hilo/simulado.py       modo simulado: respuestas guardadas, sin API ni gasto
 app/main.py            API web (FastAPI)
 conector_mcp/          servidor MCP (fase 4)
 tests/                 pytest

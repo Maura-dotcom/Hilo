@@ -3,7 +3,9 @@
 Todo el proyecto habla con el modelo a través de ``pedir_estructurado``:
 siempre con salida estructurada (un modelo Pydantic), nunca con texto libre.
 
-Credenciales: ``ant auth login`` en tu máquina, o ``ANTHROPIC_API_KEY`` en ``.env``.
+Por defecto funciona en modo simulado (``HILO_MODO=simulado``): no llama a la API,
+no necesita clave y no gasta nada. Con ``HILO_MODO=real`` usa la API de verdad;
+credenciales: ``ant auth login`` en tu máquina, o ``ANTHROPIC_API_KEY`` en ``.env``.
 """
 
 from __future__ import annotations
@@ -39,10 +41,23 @@ def modelo_configurado() -> str:
     return os.environ.get("HILO_MODELO_LLM") or MODELO_POR_DEFECTO
 
 
+def modo() -> str:
+    """«simulado» (por defecto, gratis) o «real» (llama a la API y gasta tokens)."""
+    load_dotenv()
+    valor = (os.environ.get("HILO_MODO") or "simulado").strip().lower()
+    if valor not in ("simulado", "real"):
+        raise ValueError(f"HILO_MODO debe ser «simulado» o «real», no «{valor}»")
+    return valor
+
+
 def crear_cliente() -> ClienteLLM:
+    if modo() == "simulado":
+        from hilo.simulado import ClienteSimulado
+
+        return ClienteSimulado()
+
     import anthropic
 
-    load_dotenv()
     return anthropic.Anthropic()
 
 
