@@ -87,11 +87,17 @@ def generar_html(
     solicitud: dict | None = None,
     dias: list | None = None,
     lineas: list | None = None,
+    votos: list[dict] | None = None,
+    decision: dict | None = None,
+    invitado: bool = False,
 ) -> str:
     """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas.
     Con ``lineas`` (la transcripción) se citan las palabras literales del experto en los momentos clave."""
+    from hilo.checklist import checklist_prueba
     from hilo.comparativa import evaluar, puntuar
+    from hilo.coste import comparar
     from hilo.escenarios import propuestas
+    from hilo.novedades import novedades
 
     comprobar_contra_catalogo(ficha, catalogo)
     experto = ficha.experto.replace("_", " ").title()
@@ -153,7 +159,26 @@ def generar_html(
         ("Dudas pendientes: " + "; ".join(ficha.dudas_pendientes) + "." if ficha.dudas_pendientes else ""),
         "Las cifras son las de las fichas oficiales. Ayúdame a decidir sin inventar datos.",
     ]).replace("\n\n", "\n").strip()
+    # Para la prueba: el coche que pidió probar, si no el recomendado.
+    modelo_prueba = catalogo[(solicitud or {}).get("modelo") or recomendado or ficha.finalistas[0]]
+    votos = votos or []
+    recuento = {m: [v for v in votos if v["modelo"] == m] for m in ficha.finalistas}
+    if decision and decision.get("modelo") in catalogo:
+        decision = {**decision, "nombre": catalogo[decision["modelo"]].nombre,
+                    "es_rec": decision["modelo"] == recomendado}
+    else:
+        decision = None
+    if decision:
+        texto_asistente += f"\nYa he decidido: me quedo con el {decision['nombre']}."
     return entorno.get_template("tu_decision.html").render(
+        coste=comparar(ficha, catalogo),
+        novedades=novedades(ficha, catalogo),
+        checklist=checklist_prueba(ficha, modelo_prueba, lineas),
+        modelo_prueba=modelo_prueba,
+        votos=votos,
+        recuento=recuento,
+        decision=decision,
+        invitado=invitado,
         necesidades=necesidades,
         tarjetas=tarjetas,
         citas=citas,

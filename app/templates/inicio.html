@@ -139,7 +139,7 @@
       <div class="visual">
         {{ ilu.coche(l.finalistas_ids[0]) }}
         <span class="persona">{{ ilu.retrato(l.cliente) }}</span>
-        {% if l.enviada %}<span class="chip ok">✓ Enviada</span>{% endif %}
+        {% if l.decidido %}<span class="chip ok">★ Ha decidido</span>{% elif l.enviada %}<span class="chip ok">✓ Enviada</span>{% endif %}
       </div>
       <div class="cuerpo">
         <div><div class="nombre">{{ l.cliente }} <span class="papel cliente">cliente</span></div><div class="con">con {{ l.experto }}, {{ ilu.ROLES.get(l.experto, "asesora") }} de Aurea · {{ l.fecha.day }}/{{ l.fecha.month }}</div></div>

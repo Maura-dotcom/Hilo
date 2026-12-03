@@ -135,6 +135,8 @@
   .resultado.error { color: var(--no); }
   .acciones-fin { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .preguntas { border-color: var(--acento); }
+  .voto-panel { font-size: 13.5px; color: var(--tinta-2); padding: 8px 0; border-top: 1px solid var(--linea); }
+  .voto-panel b { color: var(--tinta); }
   .contador.pendientes { background: var(--acento); border-color: var(--acento); color: #fff; }
   .contador.pendientes.cero { background: var(--superficie-2); border-color: var(--linea); color: var(--suave); }
   .pregunta { padding: 12px 0; border-top: 1px solid var(--linea); }
@@ -210,6 +212,10 @@
   </section>
 
   <aside class="ficha" aria-label="Ficha de decisión">
+    <section class="bloque preguntas" id="actividad" hidden>
+      <div class="bloque-cabeza"><h2 class="display">Cómo va su decisión</h2><span class="contador pendientes" id="estado-actividad"></span></div>
+      <div id="cuerpo-actividad"></div>
+    </section>
     <section class="bloque preguntas" id="solicitud" hidden>
       <div class="bloque-cabeza"><h2 class="display" id="titulo-solicitud">Siguiente paso</h2><span class="contador pendientes" id="estado-solicitud"></span></div>
       <div id="cuerpo-solicitud"></div>
@@ -483,8 +489,28 @@ $("cuerpo-solicitud").addEventListener("click", async (e) => {
   cargarSolicitud.firma = ""; $("nota-solicitud").blur(); if (r.ok) cargarSolicitud(); else e.target.disabled = false;
 });
 
-cargar().then(() => { cargarPreguntas(); cargarSolicitud(); });
-setInterval(() => { cargarPreguntas(); cargarSolicitud(); }, 4000);
+/* Lo que pasa en «Tu decisión» después de la llamada: votos de la familia y si ya ha decidido. */
+async function cargarActividad() {
+  let decision, votos;
+  try {
+    [decision, votos] = await Promise.all([fetch(`/api/decision/${LLAMADA}`).then((r) => r.json()), fetch(`/api/familia/${LLAMADA}`).then((r) => r.json())]);
+  } catch (e) { return; }
+  const firma = JSON.stringify([decision, votos]);
+  if (firma === cargarActividad.firma) return;
+  cargarActividad.firma = firma;
+  $("actividad").hidden = !decision && !votos.length;
+  const cliente = datos?.borrador.cliente.nombre || "El cliente", nombre = (id) => datos?.modelos[id]?.nombre || id;
+  $("estado-actividad").textContent = decision ? "Ha decidido" : `${votos.length} ${votos.length === 1 ? "voto" : "votos"} en familia`;
+  $("estado-actividad").classList.toggle("cero", !decision);
+  $("cuerpo-actividad").innerHTML = `
+    ${decision ? `<div class="pregunta"><div class="q"><small>${esc(cliente)} ha elegido</small>★ ${esc(nombre(decision.modelo))}</div>
+      ${decision.comentario ? `<div class="auto"><b>Te dice</b>${esc(decision.comentario)}</div>` : ""}
+      <div class="tuya">Siguiente paso: prepara su oferta final.</div></div>` : ""}
+    ${votos.map((v) => `<div class="voto-panel"><b>${esc(v.nombre)}</b> prefiere el ${esc(nombre(v.modelo))}${v.comentario ? `: «${esc(v.comentario)}»` : ""}</div>`).join("")}`;
+}
+
+cargar().then(() => { cargarPreguntas(); cargarSolicitud(); cargarActividad(); });
+setInterval(() => { cargarPreguntas(); cargarSolicitud(); cargarActividad(); }, 4000);
 </script>
 {% include "_movimiento.html" %}
 </body>

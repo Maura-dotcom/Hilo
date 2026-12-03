@@ -42,7 +42,7 @@
 
   .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; padding: 28px 0 24px;
              grid-template-areas: "rec lateral" "principal lateral"; }
-  .rec { grid-area: rec; } .principal { grid-area: principal; display: grid; gap: 20px; }
+  .rec { grid-area: rec; } .principal { grid-area: principal; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .lateral { grid-area: lateral; display: grid; gap: 16px; position: sticky; top: 16px; }
   section.tarjeta { padding: 24px; }
   section h2 { font-size: 18px; margin-bottom: 16px; }
@@ -277,7 +277,7 @@
   }
 
   @media (max-width: 900px) {
-    .rejilla { grid-template-columns: 1fr; grid-template-areas: "rec" "lateral" "principal"; }
+    .rejilla { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rec" "lateral" "principal"; }
     .lateral { position: static; }
     .lateral .paso:not(.con-solicitud) { display: none; }
     .barra-movil { display: flex; gap: 10px; position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -302,6 +302,107 @@
     table { font-size: 13.5px; }
     th[scope=row] small { display: none; }
   }
+  /* Cabecera de sección con etiqueta a la derecha */
+  .cabeza-sec { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .cabeza-sec h2 { margin: 0; }
+
+  /* Qué ha cambiado desde tu llamada */
+  .avisos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .aviso-n { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--superficie-2); border: 1px solid var(--linea); }
+  .aviso-n .icono-n { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; background: var(--info-tinte); }
+  .aviso-n.precio .icono-n { background: var(--ok-tinte); color: var(--ok); }
+  .aviso-n.oferta .icono-n { background: var(--acento-tinte); color: var(--acento-texto); }
+  .aviso-n.stock .icono-n { background: var(--aviso-tinte); color: var(--aviso); }
+  .aviso-n small { display: block; color: var(--suave); font-size: 12.5px; }
+  .aviso-n b.t { display: block; font-size: 15px; margin: 1px 0 2px; }
+  .aviso-n p { margin: 0; color: var(--tinta-2); font-size: 14px; }
+  .aviso-n s { color: var(--suave); }
+  .aviso-n .efecto { margin-top: 6px; color: var(--ok); font-weight: 700; font-size: 13.5px; }
+  .aviso-n.nuevo { border-color: color-mix(in srgb, var(--ok) 35%, var(--linea)); }
+
+  /* Coste real a 5 años */
+  .control-km { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--superficie-2); margin-bottom: 18px; }
+  .control-km label { font-weight: 700; font-size: 14px; }
+  .control-km output { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 9ch; text-align: right; }
+  .control-km input { width: 100%; accent-color: var(--acento); }
+  .costes { display: grid; gap: 16px; }
+  .coste-fila .arriba { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .coste-fila .arriba b { font-size: 15px; }
+  .coste-fila .total { font-size: 20px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .coste-fila .arriba > span:last-child { text-align: right; flex: none; }
+  .coste-fila .mes { display: block; color: var(--suave); font-size: 12.5px; font-weight: 500; }
+  .pila { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: var(--superficie-2); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .pila i { display: block; height: 100%; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .pila .compra, .leyenda .compra::before { background: #3a414b; }
+  .pila .energia, .leyenda .energia::before { background: var(--acento); }
+  .pila .seguro, .leyenda .seguro::before { background: #f4a38d; }
+  .pila .mantenimiento, .leyenda .mantenimiento::before { background: #c9b8a6; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 0; font-size: 12.5px; color: var(--tinta-2); }
+  .leyenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .desglose { font-size: 12.5px; color: var(--suave); margin-top: 5px; font-variant-numeric: tabular-nums; }
+  .conclusion { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--ok-tinte); color: var(--ok); font-weight: 700; font-size: 14.5px; }
+
+  /* Decidir en familia */
+  .votacion { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .voto-coche { border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; background: var(--superficie); }
+  .voto-coche .foto-coche { aspect-ratio: 16 / 7; background-position: center 62%; }
+  .voto-coche .dentro { padding: 12px 14px 14px; }
+  .voto-coche .cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .voto-coche h3 { font-size: 15px; margin: 0; }
+  .voto-coche .cuenta { font-weight: 800; font-size: 13px; color: var(--suave); white-space: nowrap; }
+  .voto-coche.gana { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+  .voto-coche.gana .cuenta { color: var(--acento-texto); }
+  .votantes { display: flex; margin: 10px 0 0; min-height: 30px; }
+  .votantes .retrato { width: 30px; height: 30px; border: 2px solid var(--superficie); margin-right: -6px; font-size: 13px; }
+  .comentarios { display: grid; gap: 6px; margin-top: 10px; }
+  .comentarios p { margin: 0; font-size: 13.5px; color: var(--tinta-2); background: var(--superficie-2); border-radius: 10px; padding: 7px 10px; }
+  .comentarios p b { color: var(--tinta); }
+  .sin-votos { color: var(--suave); font-size: 13px; margin-top: 10px; }
+  .form-voto { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--superficie-2); }
+  .form-voto .fila-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+  .campo { width: 100%; font: inherit; font-size: 14.5px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--superficie); color: var(--tinta); }
+  .campo:focus { outline: 3px solid color-mix(in srgb, var(--acento) 35%, transparent); border-color: var(--acento); }
+  .form-voto .pie-f { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  .invitado-aviso { display: flex; gap: 12px; align-items: center; background: var(--superficie); border-radius: 16px; padding: 12px 16px; margin-top: 18px; max-width: 560px;
+    box-shadow: 0 1px 2px rgba(25,26,26,.04), 0 10px 30px rgba(25,26,26,.07); font-size: 14.5px; }
+  .invitado-aviso .avatar { width: 40px; height: 40px; flex: none; }
+
+  /* Checklist de la prueba */
+  .progreso-lista { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--suave); }
+  .progreso-lista .riel { width: 90px; height: 6px; border-radius: 3px; background: var(--superficie-2); overflow: hidden; }
+  .progreso-lista .riel i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); cursor: pointer; transition: background .2s, border-color .2s; }
+  .checklist label:hover { border-color: var(--linea-fuerte); }
+  .checklist input { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 7px; border: 2px solid var(--linea-fuerte); display: grid; place-items: center; cursor: pointer; }
+  .checklist input:checked { background: var(--ok); border-color: var(--ok); }
+  .checklist input:checked::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 800; }
+  .checklist input:focus-visible { outline: 3px solid color-mix(in srgb, var(--acento) 45%, transparent); outline-offset: 2px; }
+  .checklist b { display: block; font-size: 14.5px; font-weight: 600; }
+  .checklist small { display: block; color: var(--suave); font-size: 12.5px; margin-top: 1px; }
+  .checklist label:has(input:checked) { background: var(--ok-tinte); border-color: transparent; }
+  .checklist label:has(input:checked) b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+
+  /* «Ya he decidido» */
+  .decidir { padding: 20px; }
+  .decidir h2 { font-size: 18px; margin: 6px 0 8px; }
+  .decidir p { margin: 0 0 14px; color: var(--tinta-2); font-size: 14px; }
+  .decidir .boton { width: 100%; }
+  .boton.oscuro { background: var(--oscuro); border-color: var(--oscuro); color: #fff; }
+  .decidido { padding: 0; overflow: hidden; border: 0; background: linear-gradient(160deg, #1f7a4d, #155c39); color: #fff; }
+  .decidido .foto-coche { aspect-ratio: 16 / 8; background-position: center 62%; }
+  .decidido .dentro { padding: 18px 20px 20px; }
+  .decidido .etiqueta-seccion { color: #bff0d4; }
+  .decidido h2 { color: #fff; font-size: 20px; margin: 4px 0 6px; }
+  .decidido p { color: #dff5e9; margin: 0 0 12px; font-size: 14px; }
+  .decidido ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; color: #eafaf1; }
+  .decidido .boton { width: 100%; background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .decidido .tu-nota { background: rgba(255,255,255,.12); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin-bottom: 12px; }
+  .en-resumen.cerrada { box-shadow: 0 0 0 2px var(--ok), 0 10px 30px rgba(25,26,26,.07); }
+  .en-resumen.cerrada small { color: var(--ok); }
+  @keyframes celebra { 0% { transform: scale(.96); opacity: 0; } 60% { transform: scale(1.02); opacity: 1; } 100% { transform: none; } }
+  .decidido.recien { animation: celebra .7s cubic-bezier(.2,.7,.2,1); }
+  @media (max-width: 560px) { .form-voto .fila-f { grid-template-columns: 1fr; } .control-km { grid-template-columns: 1fr auto; } .control-km input { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -320,19 +421,35 @@
 <section class="contenedor hero">
   <div>
     <div class="etiqueta-seccion">Tu decisión</div>
-    <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
+    <h1 class="display">{% if invitado %}La decisión de {{ ficha.cliente.nombre }}{% else %}Hola, {{ ficha.cliente.nombre }}{% endif %}</h1>
+    {% if invitado %}
+    <p class="sub">Esto es lo que {{ ficha.cliente.nombre }} habló con {{ experto }}, su {{ rol_experto }} en Aurea Motors, el {{ fecha }}: lo que necesitáis, los finalistas y la recomendación.</p>
+    {% else %}
     <p class="sub">Esto es lo que hablaste con {{ experto }}, tu {{ rol_experto }} en Aurea Motors, el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
+    {% endif %}
+    {% if invitado %}
+    <div class="invitado-aviso" role="note"><span class="avatar ilustrado">{{ ilu.retrato(ficha.cliente.nombre) }}</span>
+      <span><b>{{ ficha.cliente.nombre }} ha compartido contigo su ficha.</b> Mírala con calma y elige tu favorito en <a href="#titulo-familia">Decidir en familia</a>.</span></div>
+    {% endif %}
+    {% if decision %}
+    <div class="en-resumen cerrada">
+      <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
+      <div><small>Decidido</small><b>{{ 'Has elegido' if not invitado else ficha.cliente.nombre ~ ' ha elegido' }} el {{ decision.nombre }}.</b>
+        <span>{{ experto }} ya lo sabe y te llamará para preparar la oferta final.</span></div>
+    </div>
+    {% else %}
     <div class="en-resumen">
       <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
       <div><small>En resumen</small><b>{{ resumen_corto }}</b>
         <span>{% if solicitud and solicitud.estado == "confirmada" %}Tu {{ paso_tres | lower }} está confirmada: ya solo te queda decidir.{% elif solicitud %}{{ experto }} está confirmando tu {{ paso_tres | lower }}.{% else %}Te queda: {{ paso_tres | lower }}.{% endif %}</span></div>
     </div>
+    {% endif %}
     <ol class="pasos" aria-label="En qué punto estás">
       {% set confirmada = solicitud and solicitud.estado == "confirmada" %}
       <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}, tu {{ rol_experto }}</li>
-      <li class="{{ 'hecho' if solicitud else 'actual' }}"><span class="punto">{{ '✓' if solicitud else '2' }}</span>Comparar finalistas</li>
-      <li class="{{ 'hecho' if confirmada else ('actual' if solicitud else '') }}"><span class="punto">{{ '✓' if confirmada else '3' }}</span>{{ paso_tres }}</li>
-      <li class="{{ 'actual' if confirmada else '' }}"><span class="punto">4</span>Decidir</li>
+      <li class="{{ 'hecho' if solicitud or decision else 'actual' }}"><span class="punto">{{ '✓' if solicitud or decision else '2' }}</span>Comparar finalistas</li>
+      <li class="{{ 'hecho' if confirmada else ('actual' if solicitud and not decision else '') }}"><span class="punto">{{ '✓' if confirmada else '3' }}</span>{{ paso_tres }}</li>
+      <li class="{{ 'hecho' if decision else ('actual' if confirmada else '') }}"><span class="punto">{{ '✓' if decision else '4' }}</span>Decidir</li>
     </ol>
   </div>
   {% if modelo_recomendado %}
@@ -348,9 +465,13 @@
 
 <nav class="indice" aria-label="Partes de tu página"><div class="dentro">
   {% if ficha.recomendacion and modelo_recomendado %}<a href="#titulo-rec">Recomendación</a>{% endif %}
+  {% if novedades %}<a href="#titulo-novedades">Novedades</a>{% endif %}
   <a href="#titulo-necesitas">Lo que nos contaste</a>
   <a href="#titulo-finalistas">Finalistas</a>
+  {% if coste.filas %}<a href="#titulo-coste">Coste a {{ coste.anos }} años</a>{% endif %}
   {% if escenarios %}<a href="#titulo-ysi">¿Y si…?</a>{% endif %}
+  {% if llamada %}<a href="#titulo-familia">En familia</a>{% endif %}
+  {% if checklist %}<a href="#titulo-prueba">Tu prueba</a>{% endif %}
   {% if ficha.dudas_pendientes %}<a href="#titulo-dudas">Dudas</a>{% endif %}
   {% if llamada %}<a href="#texto-pregunta">Preguntar a {{ experto }}</a>{% endif %}
   <a href="#titulo-asistente">Tu asistente de IA</a>
@@ -435,9 +556,29 @@
           {% else %}
           <button type="button" class="boton" disabled>{{ boton_principal }}</button>
           {% endif %}
-          <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
+          <button type="button" class="boton secundario js-compartir">Compartir con la familia</button>
         </div>
       </div>
+      {% if llamada and decision %}
+      <div class="tarjeta decidido" id="decidido">
+        {{ ilu.coche(decision.modelo) }}
+        <div class="dentro">
+          <div class="etiqueta-seccion">✓ Decidido</div>
+          <h2 class="display">{{ decision.nombre }}</h2>
+          <p>{% if decision.es_rec %}Coincide con la recomendación de {{ experto }}.{% else %}Es tu elección: {{ experto }} te ayudará igual con ella.{% endif %}</p>
+          {% if decision.comentario %}<div class="tu-nota">«{{ decision.comentario }}»</div>{% endif %}
+          <ol><li>{{ experto }} prepara tu oferta final con el precio de hoy.</li><li>Revisáis juntos la financiación y la entrega.</li><li>Firmas y eliges el día de recogida.</li></ol>
+          {% if not invitado %}<button type="button" class="boton secundario" id="cambiar-opinion">Cambiar de opinión</button>{% endif %}
+        </div>
+      </div>
+      {% elif llamada and not invitado %}
+      <div class="tarjeta decidir" id="decidir">
+        <div class="etiqueta-seccion">Cuando lo tengas claro</div>
+        <h2 class="display">¿Ya has decidido?</h2>
+        <p>Dinos qué coche eliges y {{ experto }} te preparará la oferta final. Puedes cambiar de opinión.</p>
+        <button type="button" class="boton oscuro js-decidir">Ya he decidido</button>
+      </div>
+      {% endif %}
       <div class="tarjeta asistente">
         <div class="etiqueta-seccion">Sigue pensándolo con</div>
         <h2 id="titulo-asistente" class="display">Tu asistente de IA</h2>
@@ -455,6 +596,23 @@
     </aside>
 
     <div class="principal">
+      {% if novedades %}
+      <section class="tarjeta revela" aria-labelledby="titulo-novedades">
+        <div class="cabeza-sec"><h2 id="titulo-novedades" class="display">Qué ha cambiado desde tu llamada</h2><span class="chip aviso">Simulado</span></div>
+        <ul class="avisos">
+          {% for n in novedades %}
+          <li class="aviso-n {{ n.tipo }} {{ 'nuevo' if loop.first }}">
+            <span class="icono-n" aria-hidden="true">{{ {"precio": "↓", "oferta": "%", "stock": "◷"}[n.tipo] }}</span>
+            <div><small>{{ n.fecha }} · {{ n.nombre_modelo }}</small><b class="t">{{ n.titulo }}</b>
+              <p>{{ n.texto }}{% if n.precio_ahora %} <s>{{ n.precio_antes }}</s> → <b>{{ n.precio_ahora }}</b> (te ahorras {{ n.ahorro }}){% endif %}</p>
+              {% if n.efecto %}<p class="efecto">{{ n.efecto }}</p>{% endif %}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="nota">Hilo vigila tus finalistas por ti. En el prototipo estos avisos son de ejemplo; la comparativa sigue usando el precio de tarifa oficial.</p>
+      </section>
+      {% endif %}
+
       <section class="tarjeta revela" aria-labelledby="titulo-necesitas">
         <h2 id="titulo-necesitas" class="display">Lo que nos contaste</h2>
         <p class="intro">Con tus palabras, tal y como se lo dijiste a {{ experto }}{% if modelo_recomendado %}, y si el {{ modelo_recomendado.nombre }} lo cumple{% endif %}.</p>
@@ -532,6 +690,34 @@
         <p class="nota">Todas las cifras salen de las fichas oficiales de cada modelo.</p>
       </section>
 
+      {% if coste.filas %}
+      {% set maximo = coste.filas | map(attribute="total") | max %}
+      <section class="tarjeta revela" aria-labelledby="titulo-coste">
+        <div class="cabeza-sec"><h2 id="titulo-coste" class="display">Lo que te costaría de verdad en {{ coste.anos }} años</h2><span class="chip">Estimación</span></div>
+        <p class="intro">Compra, energía, seguro y mantenimiento, con {{ "{:,}".format(coste.km_anuales).replace(",", ".") }} km al año ({{ coste.de_donde_km }}), {{ coste.carga }}.</p>
+        <div class="control-km">
+          <label for="km-coste">Km al año</label>
+          <input type="range" id="km-coste" min="5000" max="40000" step="1000" value="{{ coste.km_anuales }}">
+          <output id="km-salida" for="km-coste">{{ "{:,}".format(coste.km_anuales).replace(",", ".") }} km</output>
+        </div>
+        <div class="costes" id="costes">
+          {% for f in coste.filas %}
+          <div class="coste-fila" data-id="{{ f.id }}" data-compra="{{ f.compra }}" data-seguro="{{ f.seguro }}" data-mantenimiento="{{ f.mantenimiento }}" data-eur-km="{{ f.eur_km }}">
+            <div class="arriba"><b>{{ f.nombre }}{% if f.id == recomendado %} <span class="chip alta">★</span>{% endif %}</b>
+              <span><span class="total num">{{ "{:,}".format(f.total).replace(",", ".") }} €</span><span class="mes">+{{ f.uso_al_mes }} €/mes de uso</span></span></div>
+            <div class="pila" style="width: {{ (100 * f.total / maximo) | round(1) }}%" role="img" aria-label="Compra {{ f.compra }} €, energía {{ f.energia }} €, seguro {{ f.seguro }} €, mantenimiento {{ f.mantenimiento }} €">
+              {% for parte in ["compra", "energia", "seguro", "mantenimiento"] %}<i class="{{ parte }}" style="width: {{ (100 * f[parte] / f.total) | round(2) }}%"></i>{% endfor %}
+            </div>
+            <div class="desglose">Compra {{ "{:,}".format(f.compra).replace(",", ".") }} € · energía <span class="d-energia">{{ "{:,}".format(f.energia).replace(",", ".") }}</span> € · seguro {{ "{:,}".format(f.seguro).replace(",", ".") }} € · mantenimiento {{ "{:,}".format(f.mantenimiento).replace(",", ".") }} €</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="leyenda" aria-hidden="true"><span class="compra">Compra (tarifa oficial)</span><span class="energia">Energía</span><span class="seguro">Seguro</span><span class="mantenimiento">Mantenimiento</span></div>
+        {% if coste.filas | length > 1 %}<p class="conclusion" id="conclusion-coste" aria-live="polite"></p>{% endif %}
+        <p class="nota">Estimación para comparar, no un presupuesto. El precio de compra es el de tarifa de la ficha oficial; consumo real, seguro y mantenimiento son datos ficticios de Aurea Motors ({{ coste.precios }}).</p>
+      </section>
+      {% endif %}
+
       {% if escenarios %}
       <section class="tarjeta revela y-si" aria-labelledby="titulo-ysi">
         <h2 id="titulo-ysi" class="display">¿Y si…?</h2>
@@ -540,6 +726,49 @@
           {% for e in escenarios %}<button type="button" class="boton secundario pequeno" data-criterio="{{ e.criterio }}" data-valor="{{ e.valor }}">{{ e.pregunta }}</button>{% endfor %}
         </div>
         <div class="resultado-ysi" id="resultado-ysi" aria-live="polite" hidden></div>
+      </section>
+      {% endif %}
+
+      {% if llamada %}
+      <section class="tarjeta revela familia" aria-labelledby="titulo-familia">
+        <div class="cabeza-sec"><h2 id="titulo-familia" class="display">Decidir en familia</h2>
+          {% if not invitado %}<button type="button" class="boton secundario pequeno js-compartir">Compartir con la familia</button>{% endif %}</div>
+        <p class="intro">{% if invitado %}{{ ficha.cliente.nombre }} quiere saber qué opinas. Elige tu favorito y déjale un comentario.{% else %}¿Lo decidís juntos? Comparte esta página: cada uno elige su favorito y deja un comentario. {{ experto }} también lo verá.{% endif %}</p>
+        <div class="votacion" id="votacion">
+          {% for fm in finalistas %}
+          <article class="voto-coche" data-modelo="{{ fm.id }}">
+            {{ ilu.coche(fm.id) }}
+            <div class="dentro">
+              <div class="cab"><h3>{{ fm.nombre }}</h3><span class="cuenta">{{ recuento[fm.id] | length }} {{ 'voto' if recuento[fm.id] | length == 1 else 'votos' }}</span></div>
+              <div class="votantes">{% for v in recuento[fm.id] %}{{ ilu.retrato(v.nombre) }}{% endfor %}</div>
+              <div class="comentarios">{% for v in recuento[fm.id] if v.comentario %}<p><b>{{ v.nombre }}:</b> {{ v.comentario }}</p>{% endfor %}</div>
+              {% if not recuento[fm.id] %}<div class="sin-votos">Aún nadie lo ha elegido.</div>{% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <form class="form-voto" id="form-voto">
+          <div class="fila-f">
+            <div><label class="oculto" for="voto-nombre">Tu nombre</label><input class="campo" id="voto-nombre" name="nombre" maxlength="40" required placeholder="Tu nombre" value="{{ '' if invitado else ficha.cliente.nombre }}"></div>
+            <div><label class="oculto" for="voto-comentario">Comentario</label><input class="campo" id="voto-comentario" name="comentario" maxlength="400" placeholder="¿Por qué? (opcional)"></div>
+          </div>
+          <div class="pie-f">
+            <div class="opciones" role="radiogroup" aria-label="Tu favorito">{% for fm in finalistas %}<label class="opcion"><input type="radio" name="modelo" value="{{ fm.id }}" required><span>{{ fm.nombre }}</span></label>{% endfor %}</div>
+            <button type="submit" class="boton" id="enviar-voto">Votar</button>
+          </div>
+          <div class="error-reserva" id="error-voto" role="alert"></div>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if checklist %}
+      <section class="tarjeta revela" aria-labelledby="titulo-prueba">
+        <div class="cabeza-sec"><h2 id="titulo-prueba" class="display">Para tu prueba del {{ modelo_prueba.nombre }}</h2>
+          <span class="progreso-lista"><span class="riel"><i id="riel-prueba"></i></span><span id="cuenta-prueba">0 de {{ checklist | length }}</span></span></div>
+        <p class="intro">Hecha con lo que nos contaste. Ábrela en el móvil en el concesionario y ve marcando.</p>
+        <ul class="checklist" id="checklist" data-clave="hilo-prueba-{{ llamada or ficha.id }}-{{ modelo_prueba.id }}">
+          {% for i in checklist %}<li><label><input type="checkbox" value="{{ loop.index0 }}"><span><b>{{ i.texto }}</b><small>{{ i.porque }}</small></span></label></li>{% endfor %}
+        </ul>
       </section>
       {% endif %}
 
@@ -571,10 +800,10 @@
 <div class="barra-movil">
   {% if llamada and not solicitud %}<button type="button" class="boton js-reservar">{{ boton_principal }}</button>
   {% elif not llamada %}<button type="button" class="boton" disabled>{{ boton_principal }}</button>{% endif %}
-  <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
+  <button type="button" class="boton secundario js-compartir">Compartir con la familia</button>
 </div>
 
-<footer class="pie">Proyecto personal. Marca, personas y coches ficticios; fotos generadas con IA. Sin relación oficial con Onlive.ai.</footer>
+<footer class="pie">Proyecto personal. Marca, personas y coches ficticios; las fotos de los coches están generadas con IA. Sin relación oficial con Onlive.ai.</footer>
 
 {% if llamada %}
 <dialog class="dialogo" id="dialogo-reserva" aria-labelledby="titulo-reserva">
@@ -657,13 +886,86 @@
     pintar();
   })();
 </script>
+<dialog class="dialogo" id="dialogo-decidir" aria-labelledby="titulo-decidir">
+  <form id="form-decidir">
+    <div class="etiqueta-seccion">Tu decisión</div>
+    <h2 class="display" id="titulo-decidir">¿Con cuál te quedas?</h2>
+    <p class="ayuda-dialogo">{{ experto }} lo verá y te preparará la oferta final. Si cambias de idea, puedes cambiarlo.</p>
+    <fieldset><legend>Tu elección</legend><div class="opciones">
+      {% for fm in finalistas %}<label class="opcion"><input type="radio" name="modelo" value="{{ fm.id }}" required {{ 'checked' if fm.id == modelo_recomendado_id }}><span>{{ fm.nombre }}{% if fm.id == modelo_recomendado_id %} <small>★</small>{% endif %}{% if recuento[fm.id] %} <small>· {{ recuento[fm.id] | length }} {{ 'voto' if recuento[fm.id] | length == 1 else 'votos' }}</small>{% endif %}</span></label>{% endfor %}
+    </div></fieldset>
+    <label class="oculto" for="decidir-comentario">Algo para {{ experto }}</label>
+    <textarea class="campo" id="decidir-comentario" name="comentario" rows="2" maxlength="400" placeholder="¿Algo que quieras decirle a {{ experto }}? (opcional)"></textarea>
+    <div class="error-reserva" id="error-decidir" role="alert"></div>
+    <div class="acciones-dialogo">
+      <button type="button" class="boton fantasma" id="cancelar-decidir">Cancelar</button>
+      <button type="submit" class="boton" id="confirmar-decidir">Confirmar mi elección</button>
+    </div>
+  </form>
+</dialog>
+<script>
+/* Decidir en familia, «Ya he decidido» y cambiar de opinión. */
+(() => {
+  const LLAMADA = {{ llamada | tojson }}, INVITADO = {{ invitado | tojson }};
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const json = (metodo, url, datos) => fetch(url, { method: metodo, headers: { "Content-Type": "application/json" }, body: datos && JSON.stringify(datos) });
+  const inicial = (n) => `<span class="retrato avatar-persona rol-cliente" role="img" aria-label="${esc(n)}"><span>${esc(n[0].toUpperCase())}</span></span>`;
+  let firma = "";
+  function pintarVotos(votos) {
+    const f = JSON.stringify(votos); if (f === firma) return; firma = f;
+    const max = Math.max(0, ...[...document.querySelectorAll(".voto-coche")].map((c) => votos.filter((v) => v.modelo === c.dataset.modelo).length));
+    document.querySelectorAll(".voto-coche").forEach((c) => {
+      const suyos = votos.filter((v) => v.modelo === c.dataset.modelo);
+      c.querySelector(".cuenta").textContent = `${suyos.length} ${suyos.length === 1 ? "voto" : "votos"}`;
+      c.querySelector(".votantes").innerHTML = suyos.map((v) => inicial(v.nombre)).join("");
+      c.querySelector(".comentarios").innerHTML = suyos.filter((v) => v.comentario).map((v) => `<p><b>${esc(v.nombre)}:</b> ${esc(v.comentario)}</p>`).join("");
+      c.querySelector(".sin-votos")?.remove();
+      if (!suyos.length) c.querySelector(".dentro").insertAdjacentHTML("beforeend", `<div class="sin-votos">Aún nadie lo ha elegido.</div>`);
+      c.classList.toggle("gana", max > 0 && suyos.length === max);
+    });
+  }
+  pintarVotos({{ votos | tojson }});
+  $("form-voto")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const datos = Object.fromEntries(new FormData(e.target)), boton = $("enviar-voto");
+    boton.disabled = true;
+    try {
+      const r = await json("POST", `/api/familia/${LLAMADA}`, datos);
+      if (!r.ok) { const err = await r.json(); $("error-voto").textContent = typeof err.detail === "string" ? err.detail : "Escribe tu nombre y elige un coche"; return; }
+      $("error-voto").textContent = ""; pintarVotos(await r.json());
+      $("voto-comentario").value = ""; boton.textContent = "✓ Voto guardado";
+      setTimeout(() => (boton.textContent = "Votar"), 2200);
+    } finally { boton.disabled = false; }
+  });
+  setInterval(async () => { try { pintarVotos(await (await fetch(`/api/familia/${LLAMADA}`)).json()); } catch (e) {} }, 5000);
+
+  const dialogo = $("dialogo-decidir");
+  document.querySelectorAll(".js-decidir").forEach((b) => b.addEventListener("click", () => dialogo.showModal()));
+  $("cancelar-decidir").addEventListener("click", () => dialogo.close());
+  $("form-decidir").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = await json("POST", `/api/decision/${LLAMADA}`, Object.fromEntries(new FormData(e.target)));
+    if (r.ok) { sessionStorage.setItem("hilo-recien-decidido", "1"); location.reload(); return; }
+    $("error-decidir").textContent = "Elige uno de tus finalistas";
+  });
+  $("cambiar-opinion")?.addEventListener("click", async () => { await json("DELETE", `/api/decision/${LLAMADA}`); location.reload(); });
+  try {
+    if (sessionStorage.getItem("hilo-recien-decidido")) {
+      sessionStorage.removeItem("hilo-recien-decidido");
+      const d = $("decidido"); d?.classList.add("recien"); d?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  } catch (e) {}
+})();
+</script>
 {% endif %}
 <script>
   document.querySelectorAll(".js-compartir").forEach((boton) => boton.addEventListener("click", async () => {
-    const datos = { title: document.title, url: location.href };
+    const url = location.origin + location.pathname + "?invitado=1";  // enlace para que la familia vote
+    const datos = { title: document.title, text: "Mira los coches que estoy pensando y vota tu favorito", url };
     try {
       if (navigator.share) { await navigator.share(datos); return; }
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url);
       boton.textContent = "Enlace copiado ✓";
     } catch (e) { /* el usuario canceló */ }
   }));
@@ -730,6 +1032,55 @@
     requestAnimationFrame(paso);
   }), { threshold: .6 });
   valores.forEach((v) => obs.observe(v));
+})();
+</script>
+<script>
+/* Coste a 5 años: al mover los km se recalcula con la misma fórmula que el servidor. */
+(function () {
+  const rango = document.getElementById("km-coste"); if (!rango) return;
+  const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");  // 6.551, como en el resto de la página
+  const ANOS = {{ coste.anos }}, eur = (n) => miles(n) + " €";
+  const filas = [...document.querySelectorAll(".coste-fila")];
+  function calcular() {
+    const km = +rango.value;
+    document.getElementById("km-salida").textContent = miles(km) + " km";
+    const datos = filas.map((f) => {
+      const d = f.dataset, energia = Math.round(ANOS * km * +d.eurKm);
+      const partes = { compra: +d.compra, energia, seguro: +d.seguro, mantenimiento: +d.mantenimiento };
+      return { f, partes, total: Object.values(partes).reduce((a, b) => a + b, 0) };
+    });
+    const max = Math.max(...datos.map((d) => d.total));
+    datos.forEach(({ f, partes, total }) => {
+      f.querySelector(".total").textContent = eur(total);
+      f.querySelector(".mes").textContent = `+${Math.round((total - partes.compra) / (ANOS * 12))} €/mes de uso`;
+      f.querySelector(".d-energia").textContent = miles(partes.energia);
+      const pila = f.querySelector(".pila"); pila.style.width = (100 * total / max) + "%";
+      for (const [k, v] of Object.entries(partes)) pila.querySelector("." + k).style.width = (100 * v / total) + "%";
+    });
+    const c = document.getElementById("conclusion-coste");
+    if (c && datos.length > 1) {
+      const orden = [...datos].sort((a, b) => a.total - b.total), nombre = (d) => d.f.querySelector(".arriba b").firstChild.textContent.trim();
+      c.textContent = `Con ${miles(km)} km al año, el ${nombre(orden[0])} te sale unos ${eur(orden.at(-1).total - orden[0].total)} más barato en ${ANOS} años que el ${nombre(orden.at(-1))}.`;
+    }
+  }
+  rango.addEventListener("input", calcular); calcular();
+})();
+/* Lista de la prueba: lo que marcas se queda guardado en este dispositivo. */
+(function () {
+  const lista = document.getElementById("checklist"); if (!lista) return;
+  const clave = lista.dataset.clave, cajas = [...lista.querySelectorAll("input")];
+  let hechos = []; try { hechos = JSON.parse(localStorage.getItem(clave) || "[]"); } catch (e) {}
+  cajas.forEach((c) => (c.checked = hechos.includes(+c.value)));
+  function contar() {
+    const n = cajas.filter((c) => c.checked).length;
+    document.getElementById("cuenta-prueba").textContent = `${n} de ${cajas.length}`;
+    document.getElementById("riel-prueba").style.width = (100 * n / cajas.length) + "%";
+  }
+  lista.addEventListener("change", () => {
+    try { localStorage.setItem(clave, JSON.stringify(cajas.filter((c) => c.checked).map((c) => +c.value))); } catch (e) {}
+    contar();
+  });
+  contar();
 })();
 </script>
 </body>
