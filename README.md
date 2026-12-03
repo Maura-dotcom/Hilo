@@ -1,76 +1,91 @@
 # Hilo
 
-Hilo convierte la videollamada con un experto en una ficha de decisión
-que no se pierde: el cliente se lleva todo lo hablado en una página
-personal y su asistente de IA puede consultarla.
+**El experto ayuda a decidir. Hilo se encarga de que nada se olvide.**
 
-> Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.
+Hilo convierte la videollamada de venta con un experto en una **ficha de decisión** que el
+cliente se lleva: una página personal con lo que necesita, sus finalistas comparados con cifras
+oficiales y la recomendación del experto con sus palabras. Desde ahí puede preguntar dudas,
+reservar la prueba de conducción y consultarlo todo con su asistente de IA hasta que decide.
+
+> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios.
+> Sin relación oficial con Onlive.ai.
+
+![«Tu decisión»: la página que recibe el cliente después de la llamada](docs/capturas/4_tu_decision.png)
 
 ## El problema
 
-El cliente de una compra cara (un coche, por ejemplo) no sabe cómo decidirse y,
-tras hablar con un experto, olvida casi todo. La marca tampoco hace un buen
-seguimiento. Hilo se encarga de que nada se olvide: el experto ayuda a decidir
-y la ficha de decisión acompaña al cliente hasta que decide.
+En una compra cara, como un coche, el cliente habla con un experto, sale convencido… y a los tres
+días ya no recuerda qué autonomía tenía cada modelo ni por qué le recomendaron uno. Vuelve a
+empezar, o no vuelve. La conversación, que es lo más valioso de la venta, se pierde al colgar.
 
 ## Cómo funciona
 
-1. **Durante la llamada**: un panel recoge los criterios del cliente y reduce las opciones a 2 o 3 finalistas.
-2. **Al colgar**: el experto aprueba la ficha y el cliente recibe la página «Tu decisión».
-3. **Días después**: la página responde dudas nuevas y su asistente de IA la consulta mediante un conector MCP.
-4. **Cuando vuelve**: el experto retoma el hilo y nadie repite nada.
+| | |
+|---|---|
+| **1. Durante la llamada**<br>Hilo escucha, anota lo que necesita el cliente (con su frase literal y el minuto) y reduce el catálogo a 2 o 3 finalistas en directo. | ![Panel del experto en directo](docs/capturas/2_panel_en_directo.png) |
+| **2. Al colgar**<br>El experto revisa la recomendación y las dudas pendientes y lo aprueba con un clic. Nada llega al cliente sin su visto bueno. | ![Revisar y enviar](docs/capturas/3_revisar_y_enviar.png) |
+| **3. Días después**<br>El cliente pregunta en su página. Si la respuesta está en las fichas, Hilo contesta al momento. Si no, le llega al experto, que responde desde su panel. | ![Preguntar a Laura](docs/capturas/5_preguntar_a_laura.png) |
+| **4. El siguiente paso**<br>Reserva la prueba de conducción (modelo, día y hora) y el experto la confirma con una nota. | ![Reservar prueba](docs/capturas/6_reservar_prueba.png) |
+| **5. Con su asistente de IA**<br>Un conector MCP deja que Claude (u otro asistente) consulte su ficha: «¿por qué me recomendó Laura el Brisa?», «¿y si fuéramos siete?». | ![En el móvil](docs/capturas/7_movil.png) |
 
-Dos reglas: **las cifras salen siempre de las fichas de producto, nunca del
-modelo de lenguaje**, y **el experto aprueba todo lo que llega al cliente**.
+### Tres reglas de diseño
 
-## Ejecutarlo
+1. **Las cifras salen siempre de las fichas de producto, nunca del modelo de lenguaje.** El modelo
+   solo extrae lo que el cliente necesita. Los finalistas, la tabla y las respuestas se calculan con
+   reglas sobre `data/fichas`, y hay tests que fallan si aparece una cifra que no está en una ficha.
+2. **El experto aprueba todo lo que llega al cliente.** La recomendación es suya y se muestra con sus
+   palabras. El conector de IA no enseña fichas sin aprobar.
+3. **Funciona sin gastar.** Por defecto todo corre en *modo simulado*: sin clave de API y sin coste.
 
-Necesitas [uv](https://docs.astral.sh/uv/).
+## Probarlo en 2 minutos
 
-```bash
-uv sync                                  # instala dependencias
-uv run pytest                            # ejecuta las pruebas
-uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000/docs
+### Windows (Python oficial)
+
+Necesitas [Python 3.12 o superior](https://www.python.org/downloads/) y Git. En PowerShell:
+
+```powershell
+git clone https://github.com/Maura-dotcom/Hilo.git hilo
+cd hilo
+py -m venv .venv
+.venv\Scripts\python -m pip install -e .
+.venv\Scripts\python -m uvicorn app.main:app
 ```
 
-Con el servidor en marcha, abre http://127.0.0.1:8000:
+Abre **http://127.0.0.1:8000**. Para parar el servidor, pulsa `Ctrl + C`.
 
-1. **Panel del experto** (`/panel/llamada_01`): pulsa «Empezar la llamada». La transcripción
-   avanza como si fuera en directo, aparecen los criterios del cliente y los finalistas se
-   van reduciendo. Al terminar, el experto revisa su recomendación y pulsa «Aprobar y enviar».
-2. **Tu decisión** (`/decision/llamada_01`): la página que recibe el cliente. Antes de la
-   aprobación muestra un aviso de borrador.
+Para pasar los tests:
 
-3. **Preguntar a Laura** (en «Tu decisión»): el cliente escribe una duda. Si la respuesta está en las
-   fichas oficiales (precio, autonomía, maletero, carga…), Hilo contesta al momento con esas cifras.
-   La pregunta llega siempre al panel del experto, que puede responder y el cliente lo ve en su página.
-   Prueba con *«¿Cabe el carrito en el maletero?»* y *«¿Me ayudáis con el seguro?»*.
-
-4. **Reservar prueba** (en «Tu decisión»): el cliente elige modelo, día y hora (o solo el modelo si
-   el siguiente paso es un presupuesto). La solicitud llega al panel del experto, que la confirma con
-   una nota, y el cliente ve «Confirmada» en su página.
-
-Las fichas aprobadas se guardan en `data/hilo.sqlite3` (fuera de Git). «Repetir la demo» las borra.
-También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
-
-Por defecto Hilo funciona en **modo simulado**: no llama a la API, no necesita clave y no
-gasta nada (las respuestas del modelo salen de `data/evaluacion`). Así puedes ver todo el
-sistema funcionando:
-
-```bash
-uv run python -m hilo.evaluacion             # extrae criterios de todas las llamadas y los compara
+```powershell
+.venv\Scripts\python -m pip install pytest httpx
+.venv\Scripts\python -m pytest
 ```
 
-Para usar el modelo de verdad, pon `HILO_MODO=real` en `.env` e inicia sesión con
-`ant auth login` (o pon tu `ANTHROPIC_API_KEY`). Lo extraído se guarda en `data/extraidos/` (fuera de Git).
-Los tests no llaman a la API.
+### Mac o Linux (con [uv](https://docs.astral.sh/uv/))
+
+```bash
+uv sync
+uv run uvicorn app.main:app --reload   # http://127.0.0.1:8000
+uv run pytest
+```
+
+### Recorrido de la demo
+
+1. **Inicio**: elige la llamada de Marta y abre el **Panel del experto**.
+2. Pulsa **Empezar** (en «Rápida» va más deprisa). La llamada avanza como si fuera en directo, Hilo anota
+   y los finalistas cambian. Pulsa un criterio para saltar al momento en que el cliente lo dijo.
+3. Al terminar, revisa la recomendación y pulsa **Aprobar y enviar «Tu decisión»**.
+4. Abre **Tu decisión** en otra pestaña. Pregunta *«¿Cabe el carrito en el maletero?»* (contesta Hilo)
+   y *«¿Me ayudáis con el seguro?»* (contesta Laura desde el panel).
+5. Pulsa **Reservar prueba**, elige día y hora y confírmalo desde el panel.
+6. **Repetir la demo** (en el panel) lo deja todo como al principio.
+
+Hay tres llamadas, con casos distintos: Marta (dudas entre eléctrico e híbrido), Javier (cambia de
+opinión a mitad de llamada) y Rubén (pide algo que no existe e intenta sacar un descuento).
 
 ## Conector para el asistente de IA (MCP)
 
-El cliente puede preguntar a su asistente de IA (Claude escritorio, por ejemplo) por su
-decisión días después de la llamada: «¿por qué me recomendó Laura el Brisa?», «¿y si
-fuéramos siete?». El conector (`conector_mcp/servidor.py`) le da cuatro herramientas,
-todas de solo lectura y sin llamadas a la API:
+`conector_mcp/servidor.py` usa el SDK oficial de MCP para Python y da al asistente cuatro
+herramientas de solo lectura:
 
 | Herramienta | Qué hace |
 |---|---|
@@ -79,80 +94,63 @@ todas de solo lectura y sin llamadas a la API:
 | `ficha_modelo` | Todos los datos oficiales de un modelo («Terra», «Aurea Nube»…) |
 | `y_si_cambio` | Recalcula los finalistas si cambia una necesidad, sin tocar la ficha ni la recomendación |
 
-Las reglas de Hilo se mantienen: **solo enseña fichas que el experto ya aprobó** y cada
-conector es de **un solo cliente** (`HILO_LLAMADA`, por defecto `llamada_01`).
+Cada conector es de **un solo cliente** (`HILO_LLAMADA`) y solo enseña fichas aprobadas
+(`HILO_MCP_VISTA_PREVIA=1` permite probar con borradores).
 
-### Conectarlo a Claude escritorio en Windows
+**En Claude escritorio (Windows)**: abre Configuración → Desarrollador → Editar configuración y añade
+esto a `claude_desktop_config.json`, con la ruta de tu carpeta y las barras duplicadas:
 
-1. Instala Hilo en tu entorno virtual (una vez), desde la carpeta del repositorio:
+```json
+{
+  "mcpServers": {
+    "hilo": {
+      "command": "C:\\ruta\\a\\hilo\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\ruta\\a\\hilo\\conector_mcp\\servidor.py"],
+      "env": { "HILO_LLAMADA": "llamada_01", "HILO_MCP_VISTA_PREVIA": "1" }
+    }
+  }
+}
+```
 
-   ```powershell
-   .venv\Scripts\python -m pip install -e .
-   ```
+Cierra Claude del todo (también desde el icono junto al reloj), ábrelo y pregunta:
+*«¿Qué coche me recomendó Laura y por qué?»* o *«¿Y si fuéramos siete en casa?»*.
 
-2. Aprueba una ficha: arranca la web (`.venv\Scripts\python -m uvicorn app.main:app`),
-   abre `http://127.0.0.1:8000/panel/llamada_01`, pulsa «Saltar al final» y «Aprobar y enviar».
+## Cómo está hecho
 
-3. En Claude escritorio ve a **Configuración → Desarrollador → Editar configuración**. Se abre
-   `claude_desktop_config.json`; añade esto (cambia la ruta por la de tu repositorio y usa
-   barras dobles `\\`):
-
-   ```json
-   {
-     "mcpServers": {
-       "hilo": {
-         "command": "C:\\Users\\TU_USUARIO\\hilo\\.venv\\Scripts\\python.exe",
-         "args": ["C:\\Users\\TU_USUARIO\\hilo\\conector_mcp\\servidor.py"],
-         "env": { "HILO_LLAMADA": "llamada_01" }
-       }
-     }
-   }
-   ```
-
-4. Cierra Claude escritorio del todo (también desde el icono de la bandeja) y ábrelo otra vez.
-   En el chat, el conector «hilo» aparece en el menú de herramientas. Prueba:
-   *«¿Qué coche me recomendó Laura y por qué?»* o *«¿Y si necesitáramos siete plazas?»*.
-
-Para probarlo sin aprobar la ficha, añade `"HILO_MCP_VISTA_PREVIA": "1"` en `env`: el
-asistente verá el borrador marcado como «vista previa». Con `"HILO_LLAMADA": "llamada_02"`
-eres Javier en vez de Marta.
-
-En Mac o Linux es igual con `.venv/bin/python`. También puedes inspeccionarlo con
-`npx @modelcontextprotocol/inspector .venv/bin/python conector_mcp/servidor.py`.
-
-## Estructura
+- **Python 3.12**, **FastAPI**, **Pydantic v2**, **Jinja2** y **SQLite**: sin base de datos que instalar.
+- **Extracción con el modelo de lenguaje** (SDK de Anthropic) con salida estructurada y validada
+  con Pydantic, más un reintento. En modo simulado, las respuestas salen de `data/evaluacion`.
+  Con `HILO_MODO=real` usa la API.
+- **Comparativa por reglas** (`hilo/comparativa.py`): descarta lo que no cumple un imprescindible,
+  puntúa el resto y explica por qué cada modelo queda fuera.
+- **MCP** con el SDK oficial de Python (`MCPServer`, transporte stdio).
+- **Pruebas**: más de 100 tests con pytest en GitHub Actions. Incluyen tests de «cero cifras
+  inventadas» y una evaluación de la extracción contra fichas escritas a mano
+  (`python -m hilo.evaluacion`).
 
 ```
 data/fichas/           3 modelos inventados de Aurea Motors (la única fuente de cifras)
-data/transcripciones/  llamadas inventadas (incluye casos «trampa»)
+data/transcripciones/  3 llamadas inventadas, con casos «trampa»
 data/evaluacion/       la ficha de decisión correcta de cada llamada, escrita a mano
-hilo/modelos.py        FichaDecision, ModeloCoche… (Pydantic)
-hilo/catalogo.py       carga y valida las fichas de producto
-hilo/llm.py            cliente del modelo de lenguaje (siempre con salida estructurada)
-hilo/simulado.py       modo simulado: respuestas guardadas, sin API ni gasto
-hilo/extraccion.py     criterios del cliente desde la transcripción, validados y con un reintento
-hilo/evaluacion.py     compara lo extraído con data/evaluacion
-hilo/comparativa.py    finalistas y tabla con reglas: las cifras se copian de las fichas
-hilo/pagina.py         genera la página «Tu decisión»
-hilo/transcripcion.py  lee las transcripciones línea a línea
-hilo/borrador.py       borrador de la ficha que revisa el experto
-hilo/almacen.py        guarda las fichas y las preguntas del cliente en SQLite
-hilo/reservas.py       reservar prueba, pedir presupuesto o volver a hablar (huecos y validación)
-hilo/preguntas.py      respuestas al momento con las cifras de las fichas (sin API)
-app/main.py            API web (FastAPI)
-app/templates/         inicio, panel del experto y «Tu decisión» (Jinja2)
-conector_mcp/          conector MCP: el asistente de IA del cliente consulta su ficha
+hilo/                  extracción, comparativa, ficha, preguntas, reservas y almacén (SQLite)
+app/                   web: inicio, panel del experto y «Tu decisión» (FastAPI + Jinja2)
+conector_mcp/          conector MCP para el asistente de IA del cliente
 tests/                 pytest
+docs/                  capturas y guion del vídeo de la demo
 ```
 
 ## Estado
 
-- [x] Fase 0 · Preparación: entorno, catálogo, 3 transcripciones y ficha de decisión
-- [x] Fase 1 · El cerebro: extracción de criterios, comparativa y página «Tu decisión» (con modo simulado)
-- [x] Fase 2 · Panel del experto
-- [ ] Fase 3 · «Tu decisión»
-- [ ] Fase 4 · Conector MCP
-- [ ] Fase 5 · Pruebas y ajustes
-- [ ] Fase 6 · Demo
+- [x] Panel del experto con la llamada «en directo», criterios y finalistas
+- [x] Aprobación del experto y página «Tu decisión»
+- [x] Preguntar al experto, con respuesta al momento desde las fichas
+- [x] Reservar la prueba de conducción y confirmarla desde el panel
+- [x] Conector MCP para el asistente de IA
+- [ ] Clips reales de la llamada en «Momentos clave» (ahora son simulados)
+- [ ] Probar la extracción con el modelo real (`HILO_MODO=real`)
 
-Las tareas están en [Issues](../../issues) y cada fase tiene su hito.
+Guion para grabar la demo: [docs/guion_video.md](docs/guion_video.md).
+
+---
+
+Proyecto personal de Maura. Marca, personas y datos ficticios. Sin relación oficial con Onlive.ai.
