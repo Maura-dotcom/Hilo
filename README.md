@@ -10,7 +10,9 @@ reservar la prueba de conducción y consultarlo todo con su asistente de IA hast
 > **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios.
 > Sin relación oficial con Onlive.ai.
 
-![«Tu decisión»: la página que recibe el cliente después de la llamada](docs/capturas/4_tu_decision.png)
+![Demo de Hilo: llamada en directo, aprobación del experto, «Tu decisión», preguntas y reserva de la prueba](docs/video/demo.gif)
+
+▶️ **[Ver la demo completa en 90 segundos (MP4)](docs/video/demo.mp4)**
 
 ## El problema
 
@@ -19,6 +21,8 @@ días ya no recuerda qué autonomía tenía cada modelo ni por qué le recomenda
 empezar, o no vuelve. La conversación, que es lo más valioso de la venta, se pierde al colgar.
 
 ## Cómo funciona
+
+![«Tu decisión»: la página que recibe el cliente después de la llamada](docs/capturas/4_tu_decision.png)
 
 | | |
 |---|---|
@@ -136,7 +140,7 @@ hilo/                  extracción, comparativa, ficha, preguntas, reservas y al
 app/                   web: inicio, panel del experto y «Tu decisión» (FastAPI + Jinja2)
 conector_mcp/          conector MCP para el asistente de IA del cliente
 tests/                 pytest
-docs/                  capturas y guion del vídeo de la demo
+docs/                  capturas, vídeo de la demo y el script que lo graba
 ```
 
 ## Estado
@@ -149,7 +153,7 @@ docs/                  capturas y guion del vídeo de la demo
 - [ ] Clips reales de la llamada en «Momentos clave» (ahora son simulados)
 - [ ] Probar la extracción con el modelo real (`HILO_MODO=real`)
 
-Guion para grabar la demo: [docs/guion_video.md](docs/guion_video.md).
+El vídeo se graba solo con Playwright: [docs/video](docs/video/README.md).
 
 ---
 

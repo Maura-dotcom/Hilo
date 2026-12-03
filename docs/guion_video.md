@@ -1,5 +1,8 @@
 # Guion del vídeo de la demo (90 segundos)
 
+> El vídeo ya se genera solo, sin voz y con rótulos: está en [docs/video](video/README.md). Este guion
+> sirve si algún día quieres grabarlo tú, con tu voz.
+
 Idea: enseñar **una sola historia de principio a fin**, la de Marta. No hace falta explicar
 el código; el README ya lo cuenta. Habla con calma: 90 segundos dan para unas 200 palabras.
 
