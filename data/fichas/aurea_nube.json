@@ -1,0 +1,27 @@
+{
+  "id": "aurea_nube",
+  "nombre": "Aurea Nube",
+  "carroceria": "Urbano",
+  "motorizacion": "electrico",
+  "precio_tarifa_eur": 26400,
+  "plazas": 4,
+  "maletero_litros": 310,
+  "longitud_mm": 3890,
+  "potencia_cv": 136,
+  "aceleracion_0_100_s": 9.6,
+  "traccion": "delantera",
+  "etiqueta_dgt": "0",
+  "autonomia_wltp_km": 310,
+  "autonomia_electrica_km": 310,
+  "bateria_kwh": 44.0,
+  "carga_ac_kw": 7.4,
+  "carga_dc_kw": 80.0,
+  "carga_dc_10_80_min": 30,
+  "garantia_anos": 5,
+  "garantia_bateria_anos": 8,
+  "puntos_fuertes": [
+    "El más barato de la gama",
+    "Fácil de aparcar en ciudad",
+    "Bajo consumo en trayectos urbanos"
+  ]
+}
