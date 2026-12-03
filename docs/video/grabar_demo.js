@@ -99,8 +99,13 @@ function cartela(titulo, subtitulo, pie) {
     "La videollamada de venta, convertida en una ficha de decisión que el cliente se lleva.", AVISO));
   await espera(4500);
 
+  // Inicio
+  await p.goto(`${BASE}/`); await espera(3200);
+  await bajar(p, "#llamadas", "start"); await espera(1600);
+  await pulsar(p, '.llamada a[href="/panel/llamada_01"]'); await espera(300);
+
   // 1 · Panel del experto en directo
-  await p.goto(`${BASE}/panel/llamada_01`); await espera(800);
+  await p.waitForURL(`${BASE}/panel/llamada_01`); await espera(800);
   await rotulo(p, "1", "Durante la videollamada, Hilo anota lo que necesita Marta");
   await pulsar(p, '.velocidad button[data-ms="250"]');
   await pulsar(p, "#reproducir");
