@@ -1,5 +1,6 @@
 # Páginas generadas por hilo.pagina
 salida/
+data/hilo.sqlite3
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
