@@ -1,0 +1,142 @@
+/* Sistema de diseño de Hilo: colores, tipografía y componentes comunes.
+   Se incluye en línea en cada página para que funcionen también sin servidor. */
+
+:root {
+  color-scheme: light;
+  --papel: #f5f3ee;
+  --superficie: #ffffff;
+  --superficie-2: #faf8f4;
+  --tinta: #16181d;
+  --tinta-2: #3b3f47;
+  --suave: #6d717a;
+  --linea: #e6e2da;
+  --linea-fuerte: #d6d0c4;
+
+  --acento: #c8552b;          /* terracota de Hilo */
+  --acento-hover: #ad4520;
+  --acento-tinte: #fbebe3;
+  --acento-texto: #9a3d1b;
+
+  --marca: #1f2a44;           /* azul tinta de Aurea Motors (ficticia), para texto */
+  --marca-fondo: #1f2a44;     /* y para fondos */
+  --oro: #c9a24a;
+
+  --ok: #1f7a4d;   --ok-tinte: #e3f3ea;
+  --no: #b42318;   --no-tinte: #fde8e6;
+  --aviso: #8a5a00; --aviso-tinte: #fff4d6;
+  --info-tinte: #edf2fa;
+
+  --radio-s: 8px; --radio: 14px; --radio-l: 20px;
+  --sombra: 0 1px 2px rgba(22, 24, 29, .05), 0 4px 16px rgba(22, 24, 29, .05);
+  --sombra-l: 0 2px 4px rgba(22, 24, 29, .05), 0 12px 32px rgba(22, 24, 29, .08);
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --papel: #121316;
+    --superficie: #1b1d22;
+    --superficie-2: #202329;
+    --tinta: #f2f1ee;
+    --tinta-2: #d2d1cd;
+    --suave: #9a9ca3;
+    --linea: #2c2f36;
+    --linea-fuerte: #3a3e46;
+    --acento: #ec7b4f;
+    --acento-hover: #f39168;
+    --acento-tinte: #3a241b;
+    --acento-texto: #f4a27f;
+    --marca: #c9d4f0;
+    --marca-fondo: #2b3758;
+    --oro: #d8b665;
+    --ok: #5cc98f;   --ok-tinte: #183126;
+    --no: #f28b82;   --no-tinte: #3a1d1b;
+    --aviso: #f2c76b; --aviso-tinte: #352a12;
+    --info-tinte: #1d2533;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .3);
+    --sombra-l: 0 8px 28px rgba(0, 0, 0, .35);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font: 15px/1.55 var(--fuente); font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; margin: 0; }
+a { color: var(--acento-texto); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* --- Componentes --------------------------------------------------------- */
+
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: var(--radio); box-shadow: var(--sombra);
+}
+.etiqueta-seccion {
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--suave);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px; border-radius: 999px;
+  background: var(--superficie-2); color: var(--tinta-2); border: 1px solid var(--linea);
+}
+.chip.alta { background: var(--acento-tinte); color: var(--acento-texto); border-color: transparent; }
+.chip.media { background: var(--info-tinte); color: var(--tinta-2); border-color: transparent; }
+.chip.baja { background: transparent; color: var(--suave); }
+.chip.ok { background: var(--ok-tinte); color: var(--ok); border-color: transparent; }
+.chip.aviso { background: var(--aviso-tinte); color: var(--aviso); border-color: transparent; }
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 15px/1.15 var(--fuente); padding: 12px 18px; border-radius: 10px; cursor: pointer; text-align: center;
+  border: 1px solid var(--acento); background: var(--acento); color: #fff; text-decoration: none;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.boton:hover:not(:disabled) { background: var(--acento-hover); border-color: var(--acento-hover); }
+.boton:active:not(:disabled) { transform: translateY(1px); }
+.boton.secundario { background: transparent; color: var(--acento-texto); border-color: var(--linea-fuerte); }
+.boton.secundario:hover:not(:disabled) { background: var(--superficie-2); border-color: var(--acento); }
+.boton.fantasma { background: transparent; border-color: transparent; color: var(--tinta-2); }
+.boton.fantasma:hover:not(:disabled) { background: var(--superficie-2); border-color: var(--linea); }
+.boton.pequeno { font-size: 13px; padding: 8px 12px; border-radius: 8px; }
+.boton:disabled { opacity: .45; cursor: not-allowed; }
+.boton:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--acento) 45%, transparent); outline-offset: 2px;
+}
+
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  display: inline-grid; place-items: center; font-weight: 700; font-size: 14px;
+  background: var(--marca-fondo); color: #fff;
+}
+.avatar.cliente { background: var(--info-tinte); color: var(--tinta-2); }
+.avatar.grande { width: 48px; height: 48px; font-size: 17px; }
+
+.icono-ok, .icono-no, .icono-neutro {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font-size: 12px; font-weight: 800; flex: none;
+}
+.icono-ok { background: var(--ok-tinte); color: var(--ok); }
+.icono-no { background: var(--no-tinte); color: var(--no); }
+.icono-neutro { background: var(--superficie-2); color: var(--suave); }
+
+.marca-hilo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: var(--tinta); text-decoration: none; }
+.marca-hilo svg { color: var(--acento); }
+
+.marca-aurea { display: inline-flex; align-items: center; gap: 10px; color: var(--marca); font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+.marca-aurea .sello {
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--marca-fondo); color: var(--oro); font-weight: 800; letter-spacing: 0; font-size: 16px;
+}
+
+.pie { color: var(--suave); font-size: 12.5px; text-align: center; padding: 28px 16px 36px; }
+
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes latido { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

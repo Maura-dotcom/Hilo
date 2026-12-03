@@ -12,7 +12,7 @@ import json
 
 from hilo import almacen
 from hilo.catalogo import RAIZ, cargar_catalogo
-from hilo.comparativa import elegir_finalistas
+from hilo.comparativa import elegir_finalistas, puntuar
 from hilo.extraccion import extraer_criterios
 from hilo.llm import ClienteLLM
 from hilo.modelos import Criterio, EstadoFicha, FichaDecision, segundos
@@ -58,7 +58,10 @@ def finalistas_por_momento(criterios: list[Criterio]) -> list[dict]:
     ordenados = sorted(criterios, key=lambda c: segundos(c.momento))
     pasos = []
     for i, c in enumerate(ordenados, start=1):
-        finalistas = elegir_finalistas(ordenados[:i], catalogo)
+        vistos = ordenados[:i]
+        finalistas = elegir_finalistas(vistos, catalogo)
         if not pasos or pasos[-1]["finalistas"] != finalistas:
-            pasos.append({"momento": c.momento, "finalistas": finalistas})
+            # Por qué se queda fuera cada descartado (criterios que no cumple).
+            motivos = {m.id: puntuar(m, vistos).falla for m in catalogo.values() if m.id not in finalistas}
+            pasos.append({"momento": c.momento, "finalistas": finalistas, "motivos": motivos})
     return pasos

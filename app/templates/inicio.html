@@ -1,34 +1,74 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "_cabeza.html" %}
 <title>Hilo · Demo</title>
 <style>
-  :root { --fondo: #f6f4ef; --tarjeta: #fff; --texto: #1f1d1a; --suave: #6b665e; --linea: #e4e0d8; --acento: #b4532a; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fondo: #171614; --tarjeta: #221f1c; --texto: #f1ede6; --suave: #a8a196; --linea: #38332d; --acento: #e58a5c; }
-  }
-  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
-  h1 { margin: 0 0 4px; } p { color: var(--suave); margin-top: 0; }
-  .llamada { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; margin: 12px 0;
-             display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  a { color: var(--acento); font-weight: 600; text-decoration: none; margin-left: 12px; }
-  footer { color: var(--suave); font-size: 13px; margin-top: 24px; }
+  .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .barra { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .hero { padding: 48px 0 36px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); font-weight: 800; letter-spacing: -0.03em; }
+  .hero h1 em { font-style: normal; color: var(--acento); }
+  .hero p { font-size: 18px; color: var(--tinta-2); margin: 16px 0 0; max-width: 52ch; }
+  .momentos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .momentos li { display: flex; gap: 12px; align-items: flex-start; background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; }
+  .momentos .n { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--acento-tinte); color: var(--acento-texto); }
+  .momentos b { display: block; }
+  .momentos span { color: var(--suave); font-size: 14px; }
+
+  h2.titulo { font-size: 22px; margin: 8px 0 16px; }
+  .llamadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding-bottom: 12px; }
+  .llamada { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .llamada .cabeza { display: flex; gap: 12px; align-items: center; }
+  .llamada .nombre { font-weight: 700; font-size: 17px; }
+  .llamada .con { color: var(--suave); font-size: 13.5px; }
+  .llamada .caso { color: var(--tinta-2); margin: 0; flex: 1; }
+  .llamada .finalistas { font-size: 13px; color: var(--suave); }
+  .llamada .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .llamada .botones .boton { font-size: 14px; padding: 11px 10px; white-space: nowrap; }
+  @media (max-width: 800px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 24px; } }
+  @media (max-width: 560px) { .contenedor { padding: 0 16px; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Hilo</h1>
-  <p>La videollamada con un experto, convertida en una ficha de decisión que no se pierde.</p>
-  {% for l in llamadas %}
-  <div class="llamada">
-    <strong>{{ l.replace("_", " ").capitalize() }}</strong>
-    <span><a href="/panel/{{ l }}">Panel del experto</a><a href="/decision/{{ l }}">Tu decisión</a></span>
+<div class="contenedor">
+  <header class="barra">
+    <span class="marca-hilo">{% include "_logo_hilo.html" %}hilo</span>
+    <span class="chip">Prototipo · modo demo</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="etiqueta-seccion">Venta consultiva por videollamada</div>
+      <h1 style="margin-top:10px">El experto ayuda a decidir. <em>Hilo se encarga de que nada se olvide.</em></h1>
+      <p>Convierte la videollamada con un experto en una ficha de decisión que el cliente se lleva, puede compartir y consultar con su asistente de IA hasta que decide.</p>
+    </div>
+    <ol class="momentos">
+      <li><span class="n">1</span><div><b>Durante la llamada</b><span>Hilo anota lo que necesita el cliente y reduce las opciones a 2 o 3 finalistas.</span></div></li>
+      <li><span class="n">2</span><div><b>Al colgar</b><span>El experto revisa y aprueba la ficha con un clic.</span></div></li>
+      <li><span class="n">3</span><div><b>Días después</b><span>El cliente tiene su página «Tu decisión», con las cifras de las fichas oficiales.</span></div></li>
+    </ol>
+  </section>
+
+  <h2 class="titulo">Prueba la demo con una llamada</h2>
+  <div class="llamadas">
+    {% for l in llamadas %}
+    <article class="tarjeta llamada">
+      <div class="cabeza">
+        <span class="avatar cliente grande">{{ l.cliente[0] }}</span>
+        <div><div class="nombre">{{ l.cliente }}</div><div class="con">con {{ l.experto }} · {{ l.fecha.day }}/{{ l.fecha.month }}</div></div>
+        {% if l.enviada %}<span class="chip ok" style="margin-left:auto">✓ Enviada</span>{% endif %}
+      </div>
+      <p class="caso">{{ l.caso[:1].upper() ~ l.caso[1:] }}</p>
+      <div class="finalistas">Finalistas: {{ l.finalistas | join(" · ") }}</div>
+      <div class="botones">
+        <a class="boton" href="/panel/{{ l.llamada }}">Panel del experto</a>
+        <a class="boton secundario" href="/decision/{{ l.llamada }}">Tu decisión</a>
+      </div>
+    </article>
+    {% endfor %}
   </div>
-  {% endfor %}
-  <footer>Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
-</main>
+</div>
+<footer class="pie">Proyecto personal. Marca, personas y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
 </body>
 </html>

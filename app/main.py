@@ -32,9 +32,27 @@ def _comprobar_llamada(llamada: str) -> None:
         raise HTTPException(status_code=404, detail="Llamada no encontrada")
 
 
+def _resumen_llamada(llamada: str) -> dict:
+    """Datos para la tarjeta de cada llamada en la página de inicio."""
+    texto = leer(llamada)
+    caso = next((l.split(":", 1)[1].strip() for l in texto.splitlines() if l.startswith("# Caso")), "")
+    ficha = ficha_actual(llamada)
+    return {
+        "llamada": llamada,
+        "cliente": ficha.cliente.nombre,
+        "experto": ficha.experto.replace("_", " ").title(),
+        "fecha": ficha.fecha_llamada,
+        "caso": caso or "El caso típico: no sabe cómo decidirse.",
+        "finalistas": [catalogo[m].nombre for m in ficha.finalistas],
+        "enviada": ficha.estado != EstadoFicha.BORRADOR,
+    }
+
+
 @app.get("/", response_class=HTMLResponse)
 def inicio() -> str:
-    return entorno.get_template("inicio.html").render(llamadas=llamadas_disponibles())
+    return entorno.get_template("inicio.html").render(
+        llamadas=[_resumen_llamada(l) for l in llamadas_disponibles()]
+    )
 
 
 @app.get("/modelos")

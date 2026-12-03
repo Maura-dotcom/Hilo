@@ -102,15 +102,27 @@ def test_cero_cifras_inventadas_en_la_pagina(llamada):
     ficha = cargar_ficha(llamada)
     html = generar_html(ficha, CATALOGO)
     tbody = html.split("<tbody>")[1].split("</tbody>")[0]
-    celdas = " ".join(re.findall(r"<td>(.*?)</td>", tbody, re.S))
+    celdas = re.findall(r"<td[^>]*>(.*?)</td>", tbody, re.S)
+    assert len(celdas) == len(ficha.finalistas) * len(tabla_comparativa(ficha.criterios, ficha.finalistas, CATALOGO))
     permitidas = set().union(*(_numeros_de_ficha(CATALOGO[m]) for m in ficha.finalistas))
-    assert _numeros(celdas) - permitidas == set()
+    assert _numeros(" ".join(celdas)) - permitidas == set()
+
+
+@pytest.mark.parametrize("llamada", LLAMADAS)
+def test_cero_cifras_inventadas_en_la_recomendacion(llamada):
+    """Los datos destacados del coche recomendado salen de su ficha."""
+    ficha = cargar_ficha(llamada)
+    html = generar_html(ficha, CATALOGO)
+    datos = html.split('<div class="datos num">')[1].split("</div>\n      </div>")[0]
+    valores = re.findall(r'<div class="valor">(.*?)</div>', datos)
+    assert len(valores) == 4
+    assert _numeros(" ".join(valores)) <= _numeros_de_ficha(CATALOGO[ficha.recomendacion.modelo])
 
 
 def test_pagina_muestra_lo_esencial():
     html = generar_html(cargar_ficha("llamada_01"), CATALOGO)
-    for texto in ("Tu decisión, Marta", "Aurea Brisa Long Range ★", "Lo que te recomienda Laura",
-                  "Dudas pendientes", "Reservar prueba", "Enviar a mi pareja", "Borrador"):
+    for texto in ("Hola, Marta", "Aurea Brisa Long Range", "★ Recomendado", "La recomendación de Laura",
+                  "Dudas pendientes", "Reservar prueba", "Enviar a mi pareja", "Borrador", "4 de 4"):
         assert texto in html
 
 
