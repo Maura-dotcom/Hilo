@@ -43,12 +43,82 @@
     background: var(--acento); color: #fff; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
   .en-directo::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: latido 1.4s infinite; }
 
-  /* The three moments */
-  .momentos { list-style: none; margin: -30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; }
-  .momentos li { padding: 22px; display: flex; gap: 14px; align-items: flex-start; }
-  .momentos .n { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--acento-tinte); color: var(--acento-texto); }
-  .momentos b { display: block; font-size: 16px; margin-bottom: 2px; }
-  .momentos span { color: var(--suave); font-size: 14px; }
+  /* From the call to the decision: three connected moments, each with a small live scene. */
+  .recorrido { margin: 72px 0 0; }
+  .recorrido .titulo-seccion { margin-top: 0; }
+  .pista { position: relative; }
+  .pasos-r { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; position: relative; }
+  /* The thread that joins the three steps and draws itself when it comes into view. */
+  .hilo-r { position: absolute; z-index: 0; left: 16.6%; right: 16.6%; top: 27px; height: 2px; background: var(--linea); border-radius: 2px; overflow: hidden; }
+  .hilo-r::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--acento), #ff9a6b); transform: scaleX(0); transform-origin: left; transition: transform 1.6s .2s cubic-bezier(.6,.1,.2,1); }
+  .recorrido.visible .hilo-r::after { transform: none; }
+  .paso-r { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; }
+  .nodo { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    background: var(--superficie); color: var(--suave); border: 2px solid var(--linea); transition: all .5s cubic-bezier(.2,.7,.2,1); transition-delay: var(--t); }
+  .recorrido.visible .nodo { background: var(--acento); color: #fff; border-color: var(--acento); box-shadow: 0 0 0 8px var(--acento-tinte); }
+  .paso-r .tarjeta { width: 100%; overflow: hidden; text-align: left; display: flex; flex-direction: column; transition: transform .35s, box-shadow .35s; }
+  .paso-r .tarjeta:hover { transform: translateY(-4px); box-shadow: var(--sombra-l); }
+  .paso-r .texto { padding: 18px 22px 22px; }
+  .paso-r .cuando { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+  .paso-r h3 { margin: 6px 0 6px; font-size: 20px; line-height: 1.2; }
+  .paso-r p { margin: 0; color: var(--suave); font-size: 14.5px; }
+
+  /* Mini scenes (pure HTML, so they follow the language and the theme). */
+  .mini { position: relative; height: 210px; padding: 16px; background: radial-gradient(120% 100% at 20% 0%, #3c434d 0%, #262b32 70%); color: #fff; overflow: hidden; }
+  .mini .chip-m { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.25;
+    background: rgba(255,255,255,.12); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.14); }
+  .mini .chip-m b { font-weight: 800; }
+  .mini .entra { opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+  .recorrido.visible .mini .entra { opacity: 1; transform: none; }
+
+  /* 1 · During the call: a video call with live subtitles and Hilo's notes. */
+  .m-llamada { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; }
+  .m-llamada .cara { width: 74px; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,255,255,.06); }
+  .m-llamada .cara .retrato { border-radius: 50%; }
+  .m-llamada .vivo { position: absolute; left: 14px; top: 14px; }
+  .m-llamada .subtitulo { text-align: center; font-size: 13px; color: rgba(255,255,255,.9); }
+  .m-llamada .notas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .m-llamada .notas .chip-m { font-size: 12px; padding: 5px 9px; }
+  .m-llamada .notas .chip-m i { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
+  .m-llamada .onda-m { position: absolute; right: 14px; top: 16px; display: flex; gap: 3px; align-items: center; height: 16px; }
+  .m-llamada .onda-m i { width: 3px; border-radius: 2px; background: #fff; animation: barra-m 1s ease-in-out infinite; }
+  .m-llamada .onda-m i:nth-child(2) { animation-delay: -.2s; } .m-llamada .onda-m i:nth-child(3) { animation-delay: -.5s; } .m-llamada .onda-m i:nth-child(4) { animation-delay: -.7s; }
+  @keyframes barra-m { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+
+  /* 2 · After the call: the expert reviews and approves. */
+  .m-aprobar { display: grid; place-items: center; }
+  .m-aprobar .hoja { position: relative; width: 86%; background: var(--superficie); color: var(--tinta); border-radius: 14px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+  .m-aprobar .hoja small { display: block; padding-right: 26px; color: var(--suave); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .m-aprobar .hoja .rec { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; font-weight: 800; font-size: 14px; }
+  .m-aprobar .hoja .rec .foto-coche { width: 58px; height: 38px; border-radius: 8px; aspect-ratio: auto; flex: none; }
+  .m-aprobar .linea-t { height: 7px; border-radius: 4px; background: var(--linea); margin: 5px 0; }
+  .m-aprobar .boton-m { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px; border-radius: 10px; background: var(--acento); color: #fff; font-weight: 800; font-size: 13px;
+    transition: background .4s 1.4s; }
+  .recorrido.visible .m-aprobar .boton-m { background: var(--ok); }
+  .m-aprobar .boton-m .mas { display: inline-block; transition: transform .4s 1.4s; }
+  .m-aprobar .sello { position: absolute; right: -14px; top: -14px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-size: 20px; font-weight: 800; border: 3px solid var(--superficie);
+    box-shadow: 0 10px 24px rgba(0,0,0,.35); transform: scale(0) rotate(-30deg); transition: transform .5s 1.5s cubic-bezier(.3,1.6,.5,1); }
+  .recorrido.visible .m-aprobar .sello { transform: none; }
+
+  /* 3 · Days later: the client's page on their phone. */
+  .m-movil { display: flex; justify-content: center; align-items: flex-end; padding-bottom: 0; }
+  .m-movil .telefono { width: 168px; height: 196px; border-radius: 22px 22px 0 0; border: 5px solid #11151a; border-bottom: 0; background: var(--papel); color: var(--tinta); overflow: hidden; padding: 12px 10px 0;
+    box-shadow: 0 -6px 30px rgba(0,0,0,.35); }
+  .m-movil .telefono small { display: block; color: var(--suave); font-size: 8.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .m-movil .telefono b.hola { display: block; font-size: 15px; font-weight: 800; text-transform: uppercase; margin: 1px 0 6px; }
+  .m-movil .telefono .foto-coche { width: 100%; height: 54px; border-radius: 8px; aspect-ratio: auto; }
+  .m-movil .cifras { display: flex; gap: 4px; margin-top: 6px; }
+  .m-movil .cifras span { flex: 1; white-space: nowrap; background: var(--superficie); border-radius: 6px; padding: 4px; font-size: 9.5px; font-weight: 800; text-align: center; }
+  .m-movil .flota-m { position: absolute; }
+  .m-movil .q { left: 10px; bottom: 14px; }
+  .m-movil .v { right: 10px; top: 96px; }
+  .m-movil .flota-m.chip-m { background: rgba(255,255,255,.92); color: var(--tinta-2); border: 0; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+  .m-movil .flota-m .punto { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-size: 10px; font-weight: 800; }
+  .recorrido.visible .flota-m { animation: flota 6s 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .hilo-r::after, .nodo, .mini .entra, .m-aprobar .sello, .m-aprobar .boton-m { transition: none; }
+    .m-llamada .onda-m i, .recorrido.visible .flota-m { animation: none; }
+  }
 
   .titulo-seccion { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 64px 0 22px; flex-wrap: wrap; }
   .titulo-seccion h2 { font-size: clamp(26px, 3vw, 34px); }
@@ -74,7 +144,12 @@
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; gap: 12px; padding-top: 16px; }
     .escena { max-width: 560px; width: 100%; margin: 0 auto; }
-    .momentos { grid-template-columns: 1fr; margin-top: -20px; }
+    .recorrido { margin-top: 48px; }
+    .pasos-r { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 520px; margin: 0 auto; }
+    .hilo-r { left: 27px; right: auto; top: 28px; bottom: 28px; width: 2px; height: auto; }
+    .hilo-r::after { transform: scaleY(0); transform-origin: top; }
+    .paso-r { flex-direction: row; align-items: flex-start; text-align: left; }
+    .nodo { flex: none; }
   }
   @media (max-width: 560px) {
     .contenedor { padding: 0 16px; }
@@ -123,11 +198,77 @@
 </div></div>
 
 <div class="contenedor">
-  <ol class="momentos">
-    <li class="tarjeta revela"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg></span><div><b>{{ _("During the call") }}</b><span>{{ _("Hilo notes what the client needs and narrows the options down to 2 or 3 finalists.") }}</span></div></li>
-    <li class="tarjeta revela" style="--retraso:.08s"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>{{ _("After hanging up") }}</b><span>{{ _("The expert reviews and approves the page with one click.") }}</span></div></li>
-    <li class="tarjeta revela" style="--retraso:.16s"><span class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><div><b>{{ _("Days later") }}</b><span>{{ _("The client has their “Your decision” page, with figures from the official sheets.") }}</span></div></li>
-  </ol>
+  <section class="recorrido revela" aria-labelledby="titulo-recorrido">
+    <div class="titulo-seccion">
+      <h2 class="display" id="titulo-recorrido">{{ _("From the call to the decision") }}</h2>
+      <p>{{ _("One thread from the first minute of the call until the client decides. Nothing gets lost on the way.") }}</p>
+    </div>
+    <div class="pista">
+    <span class="hilo-r" aria-hidden="true"></span>
+    <ol class="pasos-r">
+      <li class="paso-r">
+        <span class="nodo" style="--t:.1s" aria-hidden="true">1</span>
+        <article class="tarjeta">
+          <div class="mini m-llamada" aria-hidden="true">
+            <span class="en-directo vivo">{{ _("Live") }}</span>
+            <span class="onda-m"><i></i><i></i><i></i><i></i></span>
+            <span class="cara">{{ ilu.retrato("Marta") }}</span>
+            <div class="subtitulo entra" style="--d:.4s"><b>Marta</b> {{ comillas(_("I need at least 400 km of range")) }}</div>
+            <div class="notas">
+              <span class="chip-m entra" style="--d:.9s"><i></i>{{ _("Range") }} · <b>{{ _("at least {cifra}", cifra="400 km") }}</b></span>
+              <span class="chip-m entra" style="--d:1.3s"><i></i>{{ _("Seats") }} · <b>5</b></span>
+              <span class="chip-m entra" style="--d:1.7s">{{ _("2 of 3 cars left") }}</span>
+            </div>
+          </div>
+          <div class="texto">
+            <span class="cuando">{{ _("During the call") }}</span>
+            <h3>{{ _("Hilo takes notes") }}</h3>
+            <p>{{ _("Hilo notes what the client needs and narrows the options down to 2 or 3 finalists.") }}</p>
+          </div>
+        </article>
+      </li>
+      <li class="paso-r">
+        <span class="nodo" style="--t:.8s" aria-hidden="true">2</span>
+        <article class="tarjeta">
+          <div class="mini m-aprobar" aria-hidden="true">
+            <div class="hoja entra" style="--d:.7s">
+              <small>{{ _("{experto}'s recommendation", experto="Laura") }}</small>
+              <div class="rec">{{ ilu.coche("aurea_brisa_lr") }}<span>Aurea Brisa Long Range</span></div>
+              <div class="linea-t"></div><div class="linea-t" style="width:72%"></div>
+              <div class="boton-m">{{ _("Approve and send") }}</div>
+              <span class="sello">✓</span>
+            </div>
+          </div>
+          <div class="texto">
+            <span class="cuando">{{ _("After the call") }}</span>
+            <h3>{{ _("The expert approves") }}</h3>
+            <p>{{ _("The expert reviews and approves the page with one click.") }}</p>
+          </div>
+        </article>
+      </li>
+      <li class="paso-r">
+        <span class="nodo" style="--t:1.5s" aria-hidden="true">3</span>
+        <article class="tarjeta">
+          <div class="mini m-movil" aria-hidden="true">
+            <div class="telefono entra" style="--d:1.4s">
+              <small>{{ _("Your decision") }}</small>
+              <b class="hola">{{ _("Hi, {cliente}", cliente="Marta") }}</b>
+              {{ ilu.coche("aurea_brisa_lr") }}
+              <div class="cifras"><span>{{ euros(37900) }}</span><span>460 km</span><span>5</span></div>
+            </div>
+            <span class="chip-m flota-m q entra" style="--d:1.9s"><span class="punto">?</span>{{ _("Will the pushchair fit?") }}</span>
+            <span class="chip-m flota-m v entra" style="--d:2.3s"><span class="punto">♥</span>{{ _("2 family votes") }}</span>
+          </div>
+          <div class="texto">
+            <span class="cuando">{{ _("Days later") }}</span>
+            <h3>{{ _("The client decides calmly") }}</h3>
+            <p>{{ _("The client has their “Your decision” page, with figures from the official sheets.") }}</p>
+          </div>
+        </article>
+      </li>
+    </ol>
+    </div>
+  </section>
 
   <div class="titulo-seccion" id="llamadas">
     <h2 class="display">{{ _("Try the demo with a call") }}</h2>
@@ -154,7 +295,7 @@
     {% endfor %}
   </div>
 </div>
-<footer class="pie">{{ _("Personal project. Brand, people and cars are fictional; the car photos are AI-generated. No official relationship with Onlive.ai.") }}</footer>
+<footer class="pie">{{ _("Personal project. Brand, people and cars are fictional; the photos of cars and people are AI-generated. No official relationship with Onlive.ai.") }}</footer>
 {% include "_movimiento.html" %}
 </body>
 </html>

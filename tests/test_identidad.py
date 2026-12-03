@@ -1,4 +1,4 @@
-"""Visual identity: car photos (AI-generated) once per page; people get an avatar."""
+"""Visual identity: AI-generated photos of cars and people, once per page; anyone else gets an avatar."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,7 +7,7 @@ from app.main import app
 from hilo.pagina import DIR_FOTOS, fotos_css
 
 cliente = TestClient(app)
-FOTOS = {"coche_brisa", "coche_terra", "coche_nube"}  # cars only: people have no photo
+FOTOS = {"coche_brisa", "coche_terra", "coche_nube", "laura", "daniel", "marta", "javier", "ruben"}
 
 
 def test_estan_todas_las_fotos_y_pesan_poco():
@@ -27,15 +27,14 @@ def test_cada_pagina_lleva_las_fotos_una_vez(ruta):
 def test_inicio_muestra_coches_y_clientes_con_texto_alternativo():
     html = cliente.get("/").text
     for nombre in ("Marta", "Javier", "Rubén", "Laura"):
-        assert f'role="img" aria-label="{nombre}"' in html
+        assert f'role="img" aria-label="Photo of {nombre} (AI-generated)"' in html
     assert "Photo of an Aurea Motors car" in html
-    assert "car photos are AI-generated" in html and "No official relationship with Onlive.ai" in html
+    assert "photos of cars and people are AI-generated" in html and "No official relationship with Onlive.ai" in html
 
 
-def test_las_personas_llevan_avatar_con_su_papel_y_no_foto():
+def test_las_personas_de_la_demo_llevan_retrato_con_su_papel():
     html = cliente.get("/").text
-    assert 'avatar-persona rol-asesor' in html and 'avatar-persona rol-cliente' in html
-    assert "foto-marta" not in html and "foto-laura" not in html
+    assert 'con-foto foto-laura rol-asesor' in html and 'con-foto foto-marta rol-cliente' in html
     assert 'Marta <span class="papel cliente">client</span>' in html
     assert "with Laura, Aurea advisor" in html
 
@@ -45,7 +44,8 @@ def test_tu_decision_deja_claro_quien_es_quien():
     assert "Hi, Marta" in html
     assert "with Laura, your Aurea Motors advisor" in html
     assert '<span class="papel asesor">Your advisor</span>' in html
-    assert "foto retrato" not in html
+    assert "foto-laura" in html
+    assert 'class="retrato avatar-persona rol-cliente"' in html   # family voters: initial avatar
 
 
 def test_panel_rotula_cliente_y_asesora():

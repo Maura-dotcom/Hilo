@@ -7,9 +7,9 @@ a personal page with what they need, their finalists compared with official figu
 expert's recommendation in the expert's own words. From there they can ask questions, book the
 test drive and go over everything with their AI assistant until they decide.
 
-> **Personal project.** The Aurea Motors brand, the people and the data are fictional. The car photos are
-> AI-generated (`app/fotos`). People are shown with an avatar with their initial: in Hilo only the assistant
-> is an AI. Marta, Javier and Rubén are the clients; Laura and Daniel are the Aurea advisors.
+> **Personal project.** The Aurea Motors brand, the people and the data are fictional. The photos of the cars
+> and of the people are AI-generated (`app/fotos`); they are not real people. Marta, Javier and Rubén are the
+> clients; Laura and Daniel are the Aurea advisors.
 > No official relationship with Onlive.ai.
 
 ![Hilo demo: live call, expert approval, “Your decision”, questions and test-drive booking](docs/video/demo.gif)
@@ -29,7 +29,7 @@ don't come back. The conversation, the most valuable part of the sale, is lost w
 | | |
 |---|---|
 | **1. During the call**<br>Hilo listens, notes what the client needs (with their exact words and the minute) and narrows the catalogue down to 2 or 3 finalists live. | ![Expert panel, live](docs/capturas/2_panel_en_directo.png) |
-| **2. After hanging up**<br>The expert reviews the recommendation and the open questions and approves it with one click. Nothing reaches the client without their OK. | ![Review and send](docs/capturas/3_revisar_y_enviar.png) |
+| **2. After the call**<br>The expert reviews the recommendation and the open questions and approves it with one click. Nothing reaches the client without their OK. | ![Review and send](docs/capturas/3_revisar_y_enviar.png) |
 | **“Your decision”**<br>A one-sentence summary, what the client asked for in their own words (and whether the recommended car meets it), the expert's recommendation with the exact sentences said on the call, finalist cards with what each one meets and misses, the full table with official figures and **“What if…?”** to try changes without touching the page. | ![Your decision](docs/capturas/4_tu_decision.png) |
 | **3. Days later**<br>The client asks on their page. If the answer is on the product sheets, Hilo answers right away. If not, it goes to the expert, who answers from their panel. | ![Ask Laura](docs/capturas/5_preguntar_a_laura.png) |
 | **4. The next step**<br>They book the test drive (model, day and time) and the expert confirms it with a note. | ![Book a test drive](docs/capturas/6_reservar_prueba.png) |

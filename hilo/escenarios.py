@@ -68,7 +68,7 @@ def propuestas(ficha: FichaDecision) -> list[dict]:
     salida = []
     if "plazas" in criterios and (lim := _limite(criterios["plazas"].valor)):
         if lim[1] < 7:
-            salida.append({"pregunta": _("What if you were seven one day?"), "criterio": "plazas", "valor": ">= 7"})
+            salida.append({"pregunta": _("What if there were seven of you one day?"), "criterio": "plazas", "valor": ">= 7"})
         else:
             salida.append({"pregunta": _("What if five seats were enough?"), "criterio": "plazas", "valor": ">= 5"})
     if "presupuesto_eur" in criterios and (lim := _limite(criterios["presupuesto_eur"].valor)):

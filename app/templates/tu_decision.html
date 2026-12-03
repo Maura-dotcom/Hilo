@@ -457,7 +457,7 @@
     <div class="forma">{{ ilu.coche(modelo_recomendado.id) }}</div>
     <svg class="orbita" viewBox="0 0 580 400"><ellipse cx="300" cy="210" rx="272" ry="176"/></svg>
     <div class="experta">{{ ilu.retrato(experto) }}</div>
-    <div class="cristal claro flotante"><small>{{ _("The pick of {experto}, your {rol}", experto=experto, rol=rol_experto) }}</small><b>★</b> {{ modelo_recomendado.nombre }}</div>
+    <div class="cristal claro flotante"><small>{{ _("Picked by {experto}, your {rol}", experto=experto, rol=rol_experto) }}</small><b>★</b> {{ modelo_recomendado.nombre }}</div>
   </div>
   {% endif %}
 </section>
@@ -803,12 +803,12 @@
   <button type="button" class="boton secundario js-compartir">{{ _("Share with the family") }}</button>
 </div>
 
-<footer class="pie">{{ _("Personal project. Brand, people and cars are fictional; the car photos are AI-generated. No official relationship with Onlive.ai.") }}</footer>
+<footer class="pie">{{ _("Personal project. Brand, people and cars are fictional; the photos of cars and people are AI-generated. No official relationship with Onlive.ai.") }}</footer>
 
 {% set TEXTOS = {
   "revisa": _("Check what you have chosen"),
   "tu": _("You"),
-  "hilo": _("Hilo · data from your record"),
+  "hilo": _("Hilo · data from your page"),
   "tambien": _("{experto} will see it too in case they want to add something"),
   "pasada": _("We have passed it to {experto}. They will answer here"),
   "voto": _("{n} vote"),
