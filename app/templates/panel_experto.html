@@ -24,6 +24,14 @@
   .velocidad { display: inline-flex; border: 1px solid var(--linea); border-radius: var(--radio-s); padding: 2px; background: var(--superficie-2); }
   .velocidad button { font: 600 12.5px/1 var(--fuente); border: 0; background: transparent; color: var(--suave); padding: 7px 10px; border-radius: 7px; cursor: pointer; }
   .velocidad button[aria-pressed=true] { background: #ffffff; color: #191a1a; }
+  /* Voices on / off */
+  .sonido { display: inline-flex; align-items: center; gap: 7px; font: 700 12.5px/1 var(--fuente); color: var(--tinta-2); cursor: pointer;
+    padding: 8px 11px; border-radius: var(--radio-s); border: 1px solid var(--linea); background: var(--superficie-2); transition: background .2s, color .2s; }
+  .sonido:hover { background: rgba(255,255,255,.12); }
+  .sonido .sin, .sonido[aria-pressed=false] .con { display: none; }
+  .sonido[aria-pressed=false] .sin { display: inline; }
+  .sonido[aria-pressed=false] { color: var(--suave); }
+  .sonido[aria-pressed=false] span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .progreso { height: 3px; background: rgba(255, 255, 255, .1); }
   .progreso div { height: 100%; width: 0; background: var(--acento); transition: width .3s; }
 
@@ -199,10 +207,11 @@
       <span class="estado" id="estado">{{ _("Ready") }}</span>
       <span class="reloj" id="reloj">00:00</span>
       <div class="velocidad" role="group" aria-label="{{ _("Speed") }}">
-        <button type="button" data-ms="1500" aria-pressed="false">{{ _("Slow") }}</button>
-        <button type="button" data-ms="700" aria-pressed="true">{{ _("Normal") }}</button>
-        <button type="button" data-ms="250" aria-pressed="false">{{ _("Fast") }}</button>
+        <button type="button" data-ritmo="0.85" aria-pressed="false">{{ _("Slow") }}</button>
+        <button type="button" data-ritmo="1" aria-pressed="true">{{ _("Normal") }}</button>
+        <button type="button" data-ritmo="1.5" aria-pressed="false">{{ _("Fast") }}</button>
       </div>
+      <button type="button" class="sonido" id="sonido" aria-pressed="true" title="{{ _("AI-generated voices. Turn them on or off.") }}"><svg class="con" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="sin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span>{{ _("Voices") }}</span></button>
       <button type="button" class="boton pequeno" id="reproducir">▶ {{ _("Start") }}</button>
       <button type="button" class="boton pequeno fantasma" id="final">{{ _("Skip to the end") }}</button>
       {% include "_idioma.html" %}
@@ -341,7 +350,16 @@ const euros = (n) => IDIOMA === "en" ? "€" + miles(n) : miles(n) + " €";
 
 const ilustracion = (tipo, clave) => document.querySelector(`#ilustraciones template[data-${tipo}="${clave}"]`)?.innerHTML || "";
 const retrato = (nombre) => ilustracion("retrato", nombre) || `<span class="avatar cliente">${esc(nombre[0])}</span>`;
-let datos, paso = 0, temporizador = null, experto = "", ms = 700, duracion = 1;
+let datos, paso = 0, experto = "", duracion = 1;
+/* Playback: each line is spoken with its AI voice (if there is one and voices are on); the next line comes when it ends.
+   With voices off, each line stays on screen for as long as it takes to read it. */
+let reproduciendo = false, espera = null, hablando = false;
+let ritmo = Math.min(20, Math.max(0.5, Number(new URLSearchParams(location.search).get("ritmo")) || 1));
+let sonido = true;
+try { sonido = localStorage.getItem("hilo-voces") !== "no"; } catch (e) {}
+const voz = new Audio(), siguienteVoz = new Audio();
+voz.preload = siguienteVoz.preload = "auto";
+const lectura = (texto) => Math.min(9000, Math.max(2200, texto.split(/\s+/).length * 330)) / ritmo;
 let pintados = 0, ultimosFinalistas = "";
 const nombreCriterio = {};
 const ROL = IDIOMA === "en" ? { laura: "advisor", daniel: "advisor" } : { laura: "asesora", daniel: "asesor" };
@@ -439,21 +457,50 @@ function pintarHasta(momento) {
 }
 
 function avanzar() {
+  clearTimeout(espera);
+  if (!reproduciendo) return;
   if (paso >= datos.lineas.length) { terminar(); return; }
   const linea = datos.lineas[paso++];
   mostrarLinea(linea);
   pintarHasta(linea.momento);
+  hablar(linea);
+}
+
+function callar() { document.querySelectorAll(".ventana").forEach((v) => v.classList.remove("habla")); }
+
+function hablar(linea) {
+  const sigue = (ms) => { hablando = false; espera = setTimeout(avanzar, ms); };
+  const proxima = datos.lineas[paso];
+  if (sonido && proxima?.audio) siguienteVoz.src = proxima.audio;   // ready before it's needed
+  if (!(sonido && linea.audio)) { sigue(lectura(linea.texto)); return; }
+  voz.src = linea.audio; voz.playbackRate = Math.min(ritmo, 4);
+  voz.onended = () => { callar(); sigue(450 / ritmo); };
+  voz.onerror = () => sigue(lectura(linea.texto));
+  hablando = true;
+  voz.play().catch(() => sigue(lectura(linea.texto)));      // e.g. the browser blocks audio: carry on silently
+}
+
+function pausar() {
+  reproduciendo = false; clearTimeout(espera); voz.pause();
+  $("reproducir").textContent = T.seguir; ponerEstado(T.en_pausa);
+}
+
+function reanudar() {
+  reproduciendo = true;
+  $("reproducir").textContent = T.pausa; ponerEstado(T.en_directo, "directo");
+  if (hablando && sonido) { voz.play().catch(() => avanzar()); return; }   // finish the sentence that was cut
+  hablando = false; avanzar();
 }
 
 function terminar() {
-  clearInterval(temporizador); temporizador = null;
+  reproduciendo = false; hablando = false; clearTimeout(espera); voz.pause();
   $("reproducir").textContent = T.terminada; $("reproducir").disabled = true; $("final").disabled = true;
   ponerEstado(T.finalizada, "fin");
   prepararRevision();
 }
 
 function hastaElFinal() {
-  clearInterval(temporizador);
+  reproduciendo = false; hablando = false; clearTimeout(espera); voz.pause();
   while (paso < datos.lineas.length) mostrarLinea(datos.lineas[paso++]);
   pintarHasta(datos.lineas[datos.lineas.length - 1].momento);
   terminar();
@@ -481,16 +528,19 @@ function yaEnviada() {
   $("mensaje").scrollIntoView({ block: "nearest" });
 }
 
-$("reproducir").addEventListener("click", () => {
-  if (temporizador) { clearInterval(temporizador); temporizador = null; $("reproducir").textContent = T.seguir; ponerEstado(T.en_pausa); return; }
-  temporizador = setInterval(avanzar, ms);
-  $("reproducir").textContent = T.pausa; ponerEstado(T.en_directo, "directo");
-});
+$("reproducir").addEventListener("click", () => (reproduciendo ? pausar() : reanudar()));
 document.querySelectorAll(".velocidad button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".velocidad button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  ms = Number(b.dataset.ms);
-  if (temporizador) { clearInterval(temporizador); temporizador = setInterval(avanzar, ms); }
+  ritmo = Number(b.dataset.ritmo);
+  voz.playbackRate = ritmo;
 }));
+const pintarSonido = () => $("sonido").setAttribute("aria-pressed", sonido);
+pintarSonido();
+$("sonido").addEventListener("click", () => {
+  sonido = !sonido; pintarSonido();
+  try { localStorage.setItem("hilo-voces", sonido ? "si" : "no"); } catch (e) {}
+  if (!sonido && hablando) { voz.pause(); callar(); hablando = false; if (reproduciendo) { clearTimeout(espera); espera = setTimeout(avanzar, 1200 / ritmo); } }
+});
 $("final").addEventListener("click", hastaElFinal);
 $("criterios").addEventListener("click", (e) => {
   const tarjeta = e.target.closest(".criterio"); if (!tarjeta) return;
