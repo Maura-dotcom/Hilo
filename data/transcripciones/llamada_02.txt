@@ -1,0 +1,59 @@
+# Llamada 02 · Aurea Motors · experto: Daniel · cliente: Javier
+# Fecha: 2026-12-11 · Duración: 08:35 · Idioma: es
+# Transcripción inventada para el prototipo. Marca, personas y datos son ficticios.
+# Caso «trampa»: el cliente cambia de opinión a mitad de la llamada.
+
+[00:04] Daniel: Hola, Javier, ¿qué tal? Soy Daniel, de Aurea Motors. ¿Me escuchas bien?
+[00:08] Javier: Hola, Daniel. Sí, te escucho perfectamente.
+[00:12] Daniel: Estupendo. Me has escrito que te interesa el Terra. Cuéntame qué buscas.
+[00:18] Javier: Pues sí, quiero un SUV grande. El Terra me gusta mucho por fotos: es alto, tiene tracción total y se ve muy robusto. Me gusta ir alto en el coche.
+[00:30] Daniel: El Terra es un coche muy completo, sí. Antes de entrar en detalles, ¿cómo vas a usar el coche? ¿Cuántos sois en casa?
+[00:38] Javier: Somos dos, mi pareja y yo. No tenemos hijos ni pensamos tenerlos a corto plazo.
+[00:45] Daniel: ¿Y el día a día? ¿Dónde vives y adónde vas con el coche?
+[00:50] Javier: Vivo en el centro de Valencia. Trabajo a unos ocho kilómetros, aunque la mitad de la semana teletrabajo. Así que el coche lo uso poco entre semana: ir a la oficina dos o tres días y hacer la compra.
+[01:06] Daniel: ¿Y los fines de semana?
+[01:09] Javier: Alguna escapada a la playa o a la sierra de vez en cuando. Como mucho cien o ciento cincuenta kilómetros. Viajes largos, casi nunca; para eso solemos ir en tren.
+[01:22] Daniel: Muy bien. ¿Y dónde aparcas el coche?
+[01:26] Javier: En la calle. No tengo garaje. Bueno, a veces dar vueltas para aparcar es una pesadilla, la verdad. Mi barrio es de calles estrechas.
+[01:38] Daniel: Entendido. ¿Y hay cargadores públicos cerca de casa?
+[01:42] Javier: Hay un aparcamiento público con cargadores a dos calles. Y en el súper donde hacemos la compra también hay, creo que rápidos.
+[01:52] Daniel: ¿Has pensado cuánto quieres gastar?
+[01:56] Javier: Hasta treinta mil euros. Más no, porque nos estamos ahorrando para la entrada de un piso.
+[02:05] Daniel: Te voy a ser sincero, Javier, porque prefiero que compres el coche que te va bien. Te cuento lo que he apuntado: sois dos, el coche se usa poco y casi siempre en ciudad, aparcas en la calle de un barrio con calles estrechas, tienes cargadores cerca y no quieres pasar de treinta mil euros. ¿Es así?
+[02:28] Javier: Sí, así es.
+[02:31] Daniel: El Terra mide cuatro metros setenta y dos y tiene siete plazas. Su precio de tarifa es de cuarenta y un mil quinientos euros. Se te va unos once mil quinientos euros de presupuesto y es un coche pensado para familias que viajan mucho. En tu calle, te va a costar aparcar.
+[02:50] Javier: Ya… Eso es verdad. Lo de aparcar es lo que más me agobia ahora mismo con el coche de mi pareja, que ya es grande.
+[03:00] Daniel: Además, el Terra es híbrido enchufable, y le sacas el partido cargándolo a diario en casa. Sin garaje, irías casi siempre en gasolina.
+[03:12] Javier: Vale, me estás convenciendo de que el Terra no es para mí. Pero me gusta ir alto, eso sí que lo tengo claro.
+[03:20] Daniel: Muy bien, lo apunto: posición de conducción alta. Mira, el Brisa Long Range es un SUV compacto: vas alto, mide cuatro metros treinta y ocho, unos treinta y cuatro centímetros menos que el Terra. Cuesta treinta y siete mil novecientos euros de tarifa. También se te va de presupuesto, unos siete mil novecientos euros.
+[03:45] Javier: Sigue siendo caro para nosotros.
+[03:49] Daniel: Lo entiendo. Hay una tercera opción en la que quizá no habías pensado: el Nube. Es nuestro urbano eléctrico. Mide tres metros ochenta y nueve, así que se aparca en cualquier hueco, tiene trescientos diez kilómetros de autonomía y su precio de tarifa es de veintiséis mil cuatrocientos euros.
+[04:12] Javier: Pero el Nube es muy pequeño, ¿no? ¿Cabemos con las maletas para una escapada?
+[04:18] Daniel: Tiene cuatro plazas y un maletero de trescientos diez litros. Para dos personas y un fin de semana, entran dos maletas de cabina y alguna bolsa sin problema. Si fuerais cinco, no te lo recomendaría.
+[04:33] Javier: ¿Y la autonomía? Trescientos diez me parece poco.
+[04:38] Daniel: Para tu uso, es de sobra. Haces unos ocho kilómetros por trayecto, dos o tres días a la semana. Eso son menos de cincuenta kilómetros a la semana entre semana. Con una escapada de ciento cincuenta kilómetros ida y vuelta, lo cargarías una vez a la semana, o incluso cada dos semanas.
+[05:02] Javier: Hmm, visto así… Y cargarlo en el súper mientras hacemos la compra, ¿es rápido?
+[05:08] Daniel: El Nube admite carga rápida de hasta ochenta kilovatios: del diez al ochenta por ciento en unos treinta minutos. Lo que tardas en hacer la compra semanal.
+[05:20] Javier: Vale, pues me interesa. ¿Y voy alto? Porque eso era lo que me gustaba del Terra.
+[05:26] Daniel: Vas más alto que en un turismo normal, pero no tan alto como en un SUV. Eso es algo que tienes que probar tú. Te puedo decir los números, pero la sensación al volante solo la notas sentándote.
+[05:40] Javier: Ya. Vale, mira, me has cambiado completamente la idea. Vine a por un SUV grande y ahora me estoy planteando un urbano.
+[05:49] Daniel: Me parece normal; es lo bueno de hablarlo antes de comprar. No te estoy diciendo que tengas que llevarte el Nube. Te digo que, con lo que me has contado, es el que mejor encaja.
+[06:02] Javier: ¿Y si a la vez quiero el Brisa? ¿Puedo probar los dos?
+[06:07] Daniel: Claro. Mi recomendación sería el Nube: entra en tu presupuesto con margen, lo aparcas en tu barrio y la autonomía te sobra para tu uso. El Brisa sería la alternativa si al probarlo echas de menos ir más alto o algo más de espacio, pero tendrías que estirar el presupuesto.
+[06:30] Javier: Me parece bien. Entonces descartamos el Terra.
+[06:34] Daniel: Lo descartamos, sí. Tus finalistas son el Nube y el Brisa Long Range.
+[06:41] Javier: Una pregunta que me ha surgido: ¿el Nube tiene etiqueta cero? En Valencia hay zona de bajas emisiones.
+[06:48] Daniel: Sí, el Nube es eléctrico, así que lleva etiqueta cero. Igual que el Brisa.
+[06:55] Javier: Genial. Otra: ¿puedo cargar en una farola o algo así? He visto que en algunas ciudades hay.
+[07:02] Daniel: Eso depende del ayuntamiento y no lo sé con seguridad para tu calle, así que no te quiero decir algo que no es. Lo dejo apuntado como duda pendiente y te lo confirmo.
+[07:14] Javier: Vale, gracias.
+[07:17] Daniel: ¿Algo más que te preocupe?
+[07:20] Javier: El seguro. Es mi primer eléctrico y no sé si es más caro.
+[07:25] Daniel: El precio del seguro depende de la aseguradora y de tu perfil, así que tampoco te puedo dar una cifra. Te recomiendo pedir presupuesto con la matrícula de prueba o con la ficha que te mandaré.
+[07:38] Javier: Perfecto. ¿Y ahora qué hago?
+[07:41] Daniel: Te propongo una prueba de conducción de los dos, el Nube y el Brisa, el mismo día. Así comparas la posición de conducción y el tamaño en tu propia calle. ¿Te va bien el jueves por la tarde?
+[07:56] Javier: El jueves no puedo. Mejor la semana que viene. Lo miro con mi pareja y lo reservo yo.
+[08:04] Daniel: Perfecto, te dejo la prueba pendiente. Te mando ahora una página con todo lo que hemos hablado: la comparativa del Nube y del Brisa con tus criterios, mi recomendación y la duda de la carga en la calle.
+[08:20] Javier: Genial. Muchas gracias, Daniel. La verdad es que me has ahorrado comprarme un coche que no necesitaba.
+[08:27] Daniel: Para eso estamos. Un saludo, Javier.
+[08:30] Javier: Adiós, gracias.

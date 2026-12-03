@@ -1,0 +1,30 @@
+{
+  "id": "dec_0003",
+  "cliente": {"nombre": "Rubén", "idioma": "es"},
+  "experto": "laura",
+  "fecha_llamada": "2026-12-12",
+  "criterios": [
+    {"criterio": "plazas", "valor": 7, "importancia": "alta", "momento": "01:03",
+     "cita": "Las siete plazas son innegociables."},
+    {"criterio": "etiqueta_dgt", "valor": "0", "importancia": "alta", "momento": "02:02"},
+    {"criterio": "presupuesto_eur", "valor": "<= 35000", "importancia": "media", "momento": "00:07"},
+    {"criterio": "autonomia_km", "valor": ">= 600", "importancia": "media", "momento": "00:07"},
+    {"criterio": "carga", "valor": "garaje propio en chalé con enchufe", "importancia": "baja", "momento": "01:43"}
+  ],
+  "finalistas": ["aurea_terra"],
+  "recomendacion": {
+    "modelo": "aurea_terra",
+    "motivo": "Es el único con siete plazas y etiqueta cero: va en eléctrico entre semana y llega a Cádiz sin depender de cargadores. Se pasa del presupuesto.",
+    "autor": "laura"
+  },
+  "dudas_pendientes": [
+    "Capacidad del maletero con las siete plazas en uso",
+    "Si el concesionario tiene unidades de kilómetro cero",
+    "Precio final con ofertas y financiación"
+  ],
+  "clips": [
+    {"inicio": "02:27", "fin": "02:52", "tema": "Cómo funciona el híbrido enchufable en su día a día"}
+  ],
+  "siguiente_paso": {"tipo": "presupuesto", "estado": "pendiente"},
+  "estado": "borrador"
+}

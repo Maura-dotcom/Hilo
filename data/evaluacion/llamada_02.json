@@ -1,0 +1,31 @@
+{
+  "id": "dec_0002",
+  "cliente": {"nombre": "Javier", "idioma": "es"},
+  "experto": "daniel",
+  "fecha_llamada": "2026-12-11",
+  "criterios": [
+    {"criterio": "presupuesto_eur", "valor": "<= 30000", "importancia": "alta", "momento": "01:56",
+     "cita": "Hasta treinta mil euros. Más no."},
+    {"criterio": "facil_de_aparcar", "valor": "aparca en la calle, barrio de calles estrechas", "importancia": "alta", "momento": "01:26"},
+    {"criterio": "plazas", "valor": 2, "importancia": "baja", "momento": "00:38"},
+    {"criterio": "carga", "valor": "sin garaje; cargadores públicos cerca y en el súper", "importancia": "media", "momento": "01:42"},
+    {"criterio": "posicion_conduccion", "valor": "alta", "importancia": "media", "momento": "03:12",
+     "cita": "Pero me gusta ir alto, eso sí que lo tengo claro."},
+    {"criterio": "etiqueta_dgt", "valor": "0", "importancia": "media", "momento": "06:41"}
+  ],
+  "finalistas": ["aurea_nube", "aurea_brisa_lr"],
+  "recomendacion": {
+    "modelo": "aurea_nube",
+    "motivo": "Entra en presupuesto con margen, se aparca en su barrio y la autonomía le sobra para su uso. El Brisa queda como alternativa si echa de menos ir más alto.",
+    "autor": "daniel"
+  },
+  "dudas_pendientes": [
+    "Confirmar si el ayuntamiento permite cargar en la calle cerca de su casa",
+    "Pedir presupuesto del seguro para un eléctrico"
+  ],
+  "clips": [
+    {"inicio": "04:38", "fin": "05:20", "tema": "Por qué 310 km de autonomía le bastan"}
+  ],
+  "siguiente_paso": {"tipo": "prueba_conduccion", "estado": "pendiente"},
+  "estado": "borrador"
+}
