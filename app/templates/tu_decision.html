@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="{{ ficha.cliente.idioma }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu decisión · {{ ficha.cliente.nombre }}</title>
+<style>
+  :root {
+    --fondo: #f6f4ef; --tarjeta: #ffffff; --texto: #1f1d1a; --suave: #6b665e;
+    --linea: #e4e0d8; --acento: #b4532a; --acento-suave: #f6e6dc;
+    --si: #2f7d4f; --no: #b3261e; --aviso: #8a5a00; --aviso-fondo: #fff4d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #171614; --tarjeta: #221f1c; --texto: #f1ede6; --suave: #a8a196;
+      --linea: #38332d; --acento: #e58a5c; --acento-suave: #3a2a20;
+      --si: #6cc28f; --no: #f08a82; --aviso: #f2c76b; --aviso-fondo: #3a2f14;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { padding: 8px 0 16px; }
+  .marca { color: var(--acento); font-weight: 700; letter-spacing: .02em; font-size: 14px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 4px 0 6px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .sub { color: var(--suave); margin: 0; }
+  section { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px;
+            padding: 16px; margin: 0 0 14px; }
+  .aviso { background: var(--aviso-fondo); color: var(--aviso); border-radius: 10px;
+           padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
+  ul.criterios { list-style: none; padding: 0; margin: 0; }
+  ul.criterios li { display: flex; justify-content: space-between; gap: 12px;
+                    padding: 8px 0; border-top: 1px solid var(--linea); }
+  ul.criterios li:first-child { border-top: 0; }
+  .chip { font-size: 12px; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+          background: var(--acento-suave); color: var(--acento); align-self: center; }
+  .chip.media { opacity: .8; } .chip.baja { opacity: .6; }
+  .tabla { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--linea); vertical-align: top; }
+  thead th { border-top: 0; font-size: 14px; }
+  th.recomendado { color: var(--acento); }
+  th small, td small { display: block; color: var(--suave); font-weight: 400; font-size: 13px; }
+  .si { color: var(--si); } .no { color: var(--no); }
+  blockquote { margin: 0; padding: 0 0 0 12px; border-left: 3px solid var(--acento); }
+  .autor { color: var(--suave); font-size: 14px; margin-top: 8px; }
+  ol, .lista { margin: 0; padding-left: 20px; }
+  .clip { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; }
+  .clip time { font-variant-numeric: tabular-nums; color: var(--acento); font-weight: 600; }
+  .botones { display: grid; gap: 10px; }
+  button { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid var(--acento);
+           background: var(--acento); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.secundario { background: transparent; color: var(--acento); }
+  footer { color: var(--suave); font-size: 13px; text-align: center; padding: 8px 0 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="marca">AUREA MOTORS</div>
+    <h1>Tu decisión, {{ ficha.cliente.nombre }}</h1>
+    <p class="sub">Lo que hablaste con {{ experto }} el {{ fecha }}.</p>
+  </header>
+
+  {% if ficha.estado.value == "borrador" %}
+  <div class="aviso">Borrador: {{ experto }} aún no lo ha revisado. Así es como lo verá el cliente cuando lo apruebe.</div>
+  {% endif %}
+
+  <section>
+    <h2>Lo que necesitas</h2>
+    <ul class="criterios">
+      {% for c in criterios %}
+      <li><span>{{ c.texto }}</span><span class="chip {{ c.importancia }}">{{ c.etiqueta_importancia }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tus finalistas</h2>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr><th></th>
+          {% for m in finalistas %}<th class="{{ 'recomendado' if m.id == recomendado }}">{{ m.nombre }}{% if m.id == recomendado %} ★{% endif %}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in tabla %}
+          <tr>
+            <th>{{ f.etiqueta }}<small>Pediste: {{ f.deseo }}</small></th>
+            {% for m in finalistas %}
+            {% set ok = f.cumple[m.id] %}
+            <td>{{ f.valores[m.id] }}{% if ok is true %} <span class="si" aria-label="cumple">✓</span>{% elif ok is false %} <span class="no" aria-label="no cumple">✗</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if ficha.recomendacion %}
+  <section>
+    <h2>Lo que te recomienda {{ experto }}</h2>
+    <blockquote>{{ ficha.recomendacion.motivo }}</blockquote>
+    <div class="autor">Recomendación: <strong>{{ nombre_recomendado }}</strong> · palabras de {{ experto }}</div>
+  </section>
+  {% endif %}
+
+  {% if ficha.dudas_pendientes %}
+  <section>
+    <h2>Dudas pendientes</h2>
+    <ul class="lista">{% for d in ficha.dudas_pendientes %}<li>{{ d }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if ficha.clips %}
+  <section>
+    <h2>Momentos clave de la llamada</h2>
+    {% for clip in ficha.clips %}
+    <div class="clip"><time>{{ clip.inicio }}</time><span>{{ clip.tema }}</span></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Siguiente paso</h2>
+    <p class="sub" style="margin-bottom:12px">{{ siguiente_paso }}</p>
+    <div class="botones">
+      <button type="button" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
+      <button type="button" class="secundario" id="compartir">Enviar a mi pareja</button>
+    </div>
+  </section>
+
+  <footer>Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+</main>
+<script>
+  document.getElementById("compartir").addEventListener("click", async () => {
+    const datos = { title: document.title, url: location.href };
+    try {
+      if (navigator.share) { await navigator.share(datos); return; }
+      await navigator.clipboard.writeText(location.href);
+      document.getElementById("compartir").textContent = "Enlace copiado";
+    } catch (e) { /* el usuario canceló */ }
+  });
+</script>
+</body>
+</html>
