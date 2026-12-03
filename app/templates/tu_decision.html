@@ -247,26 +247,43 @@
   .asistente details p { margin: 8px 0 0; font-size: 13px; color: #b5b5b5; }
   @media (max-width: 560px) { .cita-llamada { grid-template-columns: 96px 1fr; } }
 
-  /* Light, warm header: easier on the client than a dark band. */
-  .banda-clara { background: radial-gradient(70% 120% at 92% -10%, #ffe3de 0%, rgba(255,227,222,0) 60%),
-                 radial-gradient(60% 90% at 0% 0%, #fff6ec 0%, rgba(255,246,236,0) 70%), var(--papel); }
-  .banda-clara .barra { border-bottom-color: transparent; }
-  .banda-clara .escena .flotante b { color: var(--acento-texto); }
-  .banda-clara .escena .forma { box-shadow: 0 30px 60px rgba(36,41,48,.22); }
-  .banda-clara .escena .orbita ellipse { stroke: rgba(36,41,48,.22); }
-  .banda-clara .escena .experta { background: #fff; box-shadow: 0 16px 34px rgba(36,41,48,.18); }
+  /* Dark header, with the summary as a white card for contrast. */
+  .cabecera.banda-oscura { background: radial-gradient(60% 90% at 95% 0%, rgba(246,76,63,.20), transparent 60%), var(--oscuro); padding-bottom: 20px; }
+  .cabecera .barra { border-bottom-color: rgba(255,255,255,.08); }
+  .cabecera .escena .flotante b { color: var(--acento-texto); }
+  .cabecera .pasos li { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+  .en-resumen, .invitado-aviso { box-shadow: 0 18px 40px rgba(0,0,0,.28) !important; }
   .hero h1 em { font-style: normal; color: var(--acento); }
 
   /* Sticky index: the client jumps to each part without getting lost. */
-  .indice { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--papel) 82%, transparent);
+  .indice { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.88);
             -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); }
   .indice .dentro { max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .indice a { flex: none; text-decoration: none; color: var(--tinta-2); font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px; transition: background .2s, color .2s; }
   .indice a:hover { background: var(--superficie); }
   .indice a.activo { background: var(--oscuro); color: #fff; }
   [id^="titulo-"] { scroll-margin-top: 76px; }
-  section.tarjeta { border-color: transparent; box-shadow: 0 1px 2px rgba(25,26,26,.04), 0 8px 28px rgba(25,26,26,.05); }
-  .lateral .tarjeta { border-color: transparent; box-shadow: 0 1px 2px rgba(25,26,26,.04), 0 8px 28px rgba(25,26,26,.05); }
+  section.tarjeta, .lateral .tarjeta { border-color: var(--linea); box-shadow: 0 1px 2px rgba(25,26,26,.03), 0 10px 30px rgba(25,26,26,.04); }
+  .lateral .tarjeta.asistente, .lateral .tarjeta.decidido { border-color: transparent; }
+  .indice a { position: relative; }
+
+  /* The recommendation opens with a dark band, where the car photo blends in. */
+  .rec .franja { background: radial-gradient(80% 120% at 0% 0%, #343b45, var(--oscuro) 70%); color: #fff; }
+  .rec .franja h2 { color: #fff !important; }
+  .rec .franja p { color: #d6d7d9 !important; }
+  .rec .franja .etiqueta-seccion { color: #ff8f85 !important; }
+  .rec .franja::after { border-color: rgba(255,255,255,.14); }
+  .dijo.plegable .ver-mas { justify-self: start; margin-top: 0; }
+  .dijo .pliegue { display: grid; gap: 12px; }
+
+  /* “What if…?” as a dark card: the one place to play with the numbers. */
+  section.y-si.banda-oscura { border-color: transparent; background: radial-gradient(70% 120% at 100% 0%, rgba(246,76,63,.22), transparent 60%), var(--oscuro); }
+  section.y-si .intro { color: #b5b5b5; }
+  section.y-si .opciones-ysi .boton[aria-pressed=true] { background: #fff; border-color: #fff; color: #191a1a; }
+
+  /* The full comparison, folded. */
+  details.comparacion { margin-top: 4px; }
+  details.comparacion .tabla { margin: 0; padding: 0; }
   .necesidad { transition: border-color .25s, transform .25s; }
   .necesidad:hover { border-color: var(--acento); transform: translateY(-2px); }
   @media (max-width: 760px) {
@@ -284,6 +301,7 @@
                    background: color-mix(in srgb, var(--superficie) 92%, transparent); backdrop-filter: blur(10px);
                    border-top: 1px solid var(--linea); z-index: 2; }
     .barra-movil .boton { flex: 1; }
+    .arriba-btn { bottom: calc(86px + env(safe-area-inset-bottom)); right: 14px; width: 42px; height: 42px; }
   }
   @media (max-width: 560px) {
     .contenedor, .barra .dentro { padding-left: 16px; padding-right: 16px; }
@@ -406,7 +424,8 @@
 </style>
 </head>
 <body>
-<div class="banda-clara cabecera">
+<div class="progreso-lectura" aria-hidden="true"></div>
+<div class="banda-oscura cabecera">
 <header class="barra">
   <div class="dentro">
     <span class="marca-aurea"><span class="sello">A</span>AUREA MOTORS</span>
@@ -428,17 +447,17 @@
     <p class="sub">{{ _("This is what you discussed with {experto}, your Aurea Motors {rol}, on {fecha}, laid out so you can decide calmly. You don't have to remember anything.", experto=experto, rol=rol_experto, fecha=fecha) }}</p>
     {% endif %}
     {% if invitado %}
-    <div class="invitado-aviso" role="note"><span class="avatar ilustrado">{{ ilu.retrato(ficha.cliente.nombre) }}</span>
+    <div class="invitado-aviso zona-clara" role="note"><span class="avatar ilustrado">{{ ilu.retrato(ficha.cliente.nombre) }}</span>
       <span><b>{{ _("{cliente} has shared their page with you.", cliente=ficha.cliente.nombre) }}</b> {{ _("Take your time and pick your favourite in") }} <a href="#titulo-familia">{{ _("Decide as a family") }}</a>.</span></div>
     {% endif %}
     {% if decision %}
-    <div class="en-resumen cerrada">
+    <div class="en-resumen cerrada zona-clara">
       <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
       <div><small>{{ _("Decided") }}</small><b>{% if invitado %}{{ _("{cliente} chose the {modelo}.", cliente=ficha.cliente.nombre, modelo=decision.nombre) }}{% else %}{{ _("You chose the {modelo}.", modelo=decision.nombre) }}{% endif %}</b>
         <span>{{ _("{experto} already knows and will call you to prepare the final offer.", experto=experto) }}</span></div>
     </div>
     {% else %}
-    <div class="en-resumen">
+    <div class="en-resumen zona-clara">
       <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
       <div><small>{{ _("In short") }}</small><b>{{ resumen_corto }}</b>
         <span>{% if solicitud and solicitud.estado == "confirmada" %}{{ _("Your {paso} is confirmed: all that's left is to decide.", paso=paso_tres | lower) }}{% elif solicitud %}{{ _("{experto} is confirming your {paso}.", experto=experto, paso=paso_tres | lower) }}{% else %}{{ _("Still to do: {paso}.", paso=paso_tres | lower) }}{% endif %}</span></div>
@@ -453,7 +472,7 @@
     </ol>
   </div>
   {% if modelo_recomendado %}
-  <div class="escena" aria-hidden="true">
+  <div class="escena" aria-hidden="true" data-paralaje="0.06">
     <div class="forma">{{ ilu.coche(modelo_recomendado.id) }}</div>
     <svg class="orbita" viewBox="0 0 580 400"><ellipse cx="300" cy="210" rx="272" ry="176"/></svg>
     <div class="experta">{{ ilu.retrato(experto) }}</div>
@@ -508,7 +527,8 @@
         </div>
       </div>
       {% if citas %}
-      <div class="dijo">
+      <div class="dijo plegable" data-alto="250">
+        <div class="pliegue">
         <div class="etiqueta-seccion" id="titulo-clips">{{ _("What they told you on the call") }}</div>
         {% for c in citas %}
         <figure class="cita-llamada">
@@ -516,6 +536,8 @@
           <div><figcaption>{{ c.tema }}</figcaption><blockquote>{{ comillas(c.texto) }}</blockquote></div>
         </figure>
         {% endfor %}
+        </div>
+        <button type="button" class="ver-mas" aria-expanded="false" data-mas="{{ _("Read more from the call") }}" data-menos="{{ _("Show less") }}"><span>{{ _("Read more from the call") }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       {% endif %}
     </section>
@@ -599,7 +621,7 @@
       {% if novedades %}
       <section class="tarjeta revela" aria-labelledby="titulo-novedades">
         <div class="cabeza-sec"><h2 id="titulo-novedades" class="display">{{ _("What's changed since your call") }}</h2><span class="chip aviso">{{ _("Simulated") }}</span></div>
-        <ul class="avisos">
+        <ul class="avisos revela-grupo">
           {% for n in novedades %}
           <li class="aviso-n {{ n.tipo }} {{ 'nuevo' if loop.first }}">
             <span class="icono-n" aria-hidden="true">{{ {"precio": "↓", "oferta": "%", "stock": "◷"}[n.tipo] }}</span>
@@ -616,7 +638,7 @@
       <section class="tarjeta revela" aria-labelledby="titulo-necesitas">
         <h2 id="titulo-necesitas" class="display">{{ _("What you told us") }}</h2>
         <p class="intro">{% if modelo_recomendado %}{{ _("In your words, just as you told {experto}, and whether the {modelo} meets it.", experto=experto, modelo=modelo_recomendado.nombre) }}{% else %}{{ _("In your words, just as you told {experto}.", experto=experto) }}{% endif %}</p>
-        <div class="necesidades">
+        <div class="necesidades revela-grupo">
           {% for c in necesidades %}
           <div class="necesidad {{ c.importancia }}">
             <div class="que"><span>{{ c.nombre }}</span><span class="chip {{ c.importancia }}">{{ c.etiqueta_importancia }}</span></div>
@@ -636,7 +658,7 @@
 
       <section class="tarjeta revela" aria-labelledby="titulo-finalistas">
         <h2 id="titulo-finalistas" class="display">{{ _("Your finalists, compared with what you asked for") }}</h2>
-        <div class="finalistas-tarjetas">
+        <div class="finalistas-tarjetas revela-grupo">
           {% for t in tarjetas %}
           <article class="finalista {{ 'es-rec' if t.es_rec }}">
             <div class="foto-finalista">{{ ilu.coche(t.modelo.id) }}{% if t.es_rec %}<span class="sello-mini">★ {{ _("{experto}'s pick", experto=experto) }}</span>{% endif %}</div>
@@ -653,7 +675,10 @@
           </article>
           {% endfor %}
         </div>
-        <h3 class="sub-seccion">{{ _("The full comparison") }}</h3>
+        <details class="desplegable comparacion">
+          <summary><span>{{ _("The full comparison") }}<small>{{ _("{n} things you asked for, side by side, with the official figures", n=tabla | length) }}</small></span>
+            <span class="flecha" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+          <div class="contenido">
         <div class="tabla">
           <table class="num">
             <thead>
@@ -687,6 +712,8 @@
             </tfoot>
           </table>
         </div>
+          </div>
+        </details>
         <p class="nota">{{ _("Every figure comes from each model's official sheet.") }}</p>
       </section>
 
@@ -719,7 +746,7 @@
       {% endif %}
 
       {% if escenarios %}
-      <section class="tarjeta revela y-si" aria-labelledby="titulo-ysi">
+      <section class="tarjeta revela y-si banda-oscura" aria-labelledby="titulo-ysi">
         <h2 id="titulo-ysi" class="display">{{ _("What if…?") }}</h2>
         <p class="intro">{{ _("Try a change and see how your finalists would look under the same rules. It doesn't change your page or {experto}'s recommendation.", experto=experto) }}</p>
         <div class="opciones-ysi">
@@ -734,7 +761,7 @@
         <div class="cabeza-sec"><h2 id="titulo-familia" class="display">{{ _("Decide as a family") }}</h2>
           {% if not invitado %}<button type="button" class="boton secundario pequeno js-compartir">{{ _("Share with the family") }}</button>{% endif %}</div>
         <p class="intro">{% if invitado %}{{ _("{cliente} wants to know what you think. Pick your favourite and leave them a comment.", cliente=ficha.cliente.nombre) }}{% else %}{{ _("Deciding together? Share this page: everyone picks a favourite and leaves a comment. {experto} will see it too.", experto=experto) }}{% endif %}</p>
-        <div class="votacion" id="votacion">
+        <div class="votacion revela-grupo" id="votacion">
           {% for fm in finalistas %}
           <article class="voto-coche" data-modelo="{{ fm.id }}">
             {{ ilu.coche(fm.id) }}
@@ -766,9 +793,12 @@
         <div class="cabeza-sec"><h2 id="titulo-prueba" class="display">{{ _("For your test drive of the {modelo}", modelo=modelo_prueba.nombre) }}</h2>
           <span class="progreso-lista"><span class="riel"><i id="riel-prueba"></i></span><span id="cuenta-prueba">{{ _("{n} of {total}", n=0, total=checklist | length) }}</span></span></div>
         <p class="intro">{{ _("Made from what you told us. Open it on your phone at the dealership and tick things off.") }}</p>
-        <ul class="checklist" id="checklist" data-clave="hilo-prueba-{{ llamada or ficha.id }}-{{ modelo_prueba.id }}">
+        <div class="plegable" data-alto="300">
+        <ul class="checklist pliegue" id="checklist" data-clave="hilo-prueba-{{ llamada or ficha.id }}-{{ modelo_prueba.id }}">
           {% for i in checklist %}<li><label><input type="checkbox" value="{{ loop.index0 }}"><span><b>{{ i.texto }}</b><small>{{ i.porque }}</small></span></label></li>{% endfor %}
         </ul>
+        <button type="button" class="ver-mas" aria-expanded="false" data-mas="{{ _("Show all {n}", n=checklist | length) }}" data-menos="{{ _("Show less") }}"><span>{{ _("Show all {n}", n=checklist | length) }}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
       </section>
       {% endif %}
 
@@ -803,6 +833,7 @@
   <button type="button" class="boton secundario js-compartir">{{ _("Share with the family") }}</button>
 </div>
 
+<button type="button" class="arriba-btn" aria-label="{{ _("Back to the top") }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
 <footer class="pie">{{ _("Personal project. Brand, people and cars are fictional; the photos of cars and people are AI-generated. No official relationship with Onlive.ai.") }}</footer>
 
 {% set TEXTOS = {

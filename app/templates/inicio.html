@@ -141,6 +141,27 @@
   .llamada .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
   .llamada .botones .boton { font-size: 14px; padding: 11px 10px; white-space: nowrap; }
 
+
+  /* Dark band between the white sections: the three rules, with numbers that count up. */
+  .reglas { margin-top: 84px; padding: 72px 0 76px; position: relative; overflow: hidden; }
+  .reglas::before { content: ""; position: absolute; right: -140px; top: -160px; width: 460px; height: 460px; border-radius: 50%;
+    border: 1.5px dashed rgba(255,255,255,.14); pointer-events: none; }
+  .reglas::after { content: ""; position: absolute; left: -120px; bottom: -220px; width: 420px; height: 420px; border-radius: 46% 54% 42% 58%;
+    background: radial-gradient(circle, rgba(246,76,63,.22), transparent 70%); pointer-events: none; }
+  .reglas .titulo-seccion { margin-top: 0; }
+  .reglas .titulo-seccion p { color: #b5b5b5; }
+  .cifras-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; position: relative; z-index: 1; }
+  .cifra-r { padding: 24px 22px 22px; border-radius: var(--radio); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+    transition: background .3s, transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s; }
+  .cifra-r:hover { background: rgba(255,255,255,.09); border-color: rgba(246,76,63,.5); transform: translateY(-4px); }
+  .cifra-r b { display: block; font-size: clamp(38px, 4.4vw, 54px); font-weight: 800; line-height: 1; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+  .cifra-r b em { font-style: normal; color: var(--acento); }
+  .cifra-r h3 { margin: 12px 0 6px; font-size: 16px; color: #fff; }
+  .cifra-r p { margin: 0; font-size: 14px; color: #b5b5b5; line-height: 1.5; }
+  .seccion-llamadas { padding-bottom: 8px; }
+  @media (max-width: 900px) { .cifras-r { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reglas { margin-top: 56px; padding: 52px 0 56px; } }
+  @media (max-width: 480px) { .cifras-r { grid-template-columns: 1fr; } }
+
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; gap: 12px; padding-top: 16px; }
     .escena { max-width: 560px; width: 100%; margin: 0 auto; }
@@ -177,7 +198,7 @@
       </div>
     </div>
 
-    <div class="escena" aria-hidden="true">
+    <div class="escena" aria-hidden="true" data-paralaje="0.08">
       <div class="forma">{{ ilu.coche("aurea_brisa_lr") }}</div>
       <svg class="orbita" viewBox="0 0 500 430"><ellipse cx="250" cy="236" rx="238" ry="172"/></svg>
       <div class="video">{{ ilu.retrato("Laura") }}<span class="en-directo">Laura · {{ ilu.rol("Laura") }}</span></div>
@@ -269,8 +290,25 @@
     </ol>
     </div>
   </section>
+</div>
 
-  <div class="titulo-seccion" id="llamadas">
+<section class="banda-oscura reglas" aria-labelledby="titulo-reglas">
+  <div class="contenedor">
+    <div class="titulo-seccion revela">
+      <h2 class="display" id="titulo-reglas">{{ _("Built to be trusted") }}</h2>
+      <p>{{ _("Three design rules, so that what reaches the client is always right.") }}</p>
+    </div>
+    <div class="cifras-r revela-grupo">
+      <div class="cifra-r"><b data-cuenta="100">100%</b><h3>{{ _("Figures from the official sheets") }}</h3><p>{{ _("The AI only notes what the client needs. Prices, ranges and the table come from the product sheets.") }}</p></div>
+      <div class="cifra-r"><b><em>1</em> {{ _("click") }}</b><h3>{{ _("The expert approves") }}</h3><p>{{ _("Nothing reaches the client without their OK, and the recommendation is in their own words.") }}</p></div>
+      <div class="cifra-r"><b>{{ euros(0) }}</b><h3>{{ _("To try it") }}</h3><p>{{ _("Simulated mode by default: no API key and no cost.") }}</p></div>
+      <div class="cifra-r"><b data-cuenta="140">140+</b><h3>{{ _("Automated tests") }}</h3><p>{{ _("Including tests that fail if a figure appears that isn't on a sheet.") }}</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="contenedor seccion-llamadas">
+  <div class="titulo-seccion revela" id="llamadas">
     <h2 class="display">{{ _("Try the demo with a call") }}</h2>
     <p>{{ _("Three made-up clients with different cases. Open the expert's panel and watch Hilo take notes.") }}</p>
   </div>

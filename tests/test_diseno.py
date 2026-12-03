@@ -1,0 +1,30 @@
+"""Design: dark bands next to white sections, and parts that unfold on demand."""
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+def test_siempre_claro_aunque_el_ordenador_este_en_modo_oscuro():
+    """The white parts stay white: there is no automatic dark mode."""
+    html = TestClient(app).get("/").text
+    assert "prefers-color-scheme: dark" not in html
+    assert "--papel: #ffffff" in html
+
+
+def test_inicio_alterna_bandas_oscuras_y_secciones_blancas():
+    html = TestClient(app).get("/").text
+    assert html.count('class="banda-oscura') == 2               # hero and “Built to be trusted”
+    assert "Built to be trusted" in html and 'data-cuenta="100"' in html
+    es = TestClient(app).get("/?lang=es").text
+    assert "Hecho para dar confianza" in es and "1</em> clic" in es
+
+
+def test_la_decision_despliega_lo_largo_bajo_demanda():
+    html = TestClient(app).get("/decision/llamada_01").text
+    assert '<details class="desplegable comparacion">' in html    # the full table, folded
+    assert 'class="checklist pliegue"' in html and "Show all 9" in html
+    assert "Read more from the call" in html and 'class="arriba-btn"' in html
+    assert 'class="progreso-lectura"' in html
+    es = TestClient(app).get("/decision/llamada_01?lang=es").text
+    assert "Ver las 9" in es and "Leer más de la llamada" in es and "Volver arriba" in es
