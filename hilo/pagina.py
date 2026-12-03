@@ -6,10 +6,13 @@ Uso:
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
+from functools import lru_cache
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
 from hilo.catalogo import RAIZ, cargar_catalogo, comprobar_contra_catalogo
 from hilo.comparativa import describir_deseo, tabla_comparativa
@@ -52,6 +55,22 @@ def nombre_criterio(criterio: str) -> str:
 
 
 entorno = Environment(loader=FileSystemLoader(DIR_PLANTILLAS), autoescape=select_autoescape(["html"]))
+
+DIR_FOTOS = RAIZ / "app" / "fotos"
+
+
+@lru_cache
+def fotos_css() -> Markup:
+    """Las fotos (generadas con IA, ficticias) como clases CSS en línea: cada página las lleva una sola vez
+    y funciona también guardada como archivo, sin servidor."""
+    reglas = []
+    for foto in sorted(DIR_FOTOS.glob("*.jpg")):
+        datos = base64.b64encode(foto.read_bytes()).decode()
+        reglas.append(f".foto-{foto.stem}{{background-image:url(data:image/jpeg;base64,{datos})}}")
+    return Markup("\n".join(reglas))
+
+
+entorno.globals["fotos_css"] = fotos_css
 
 
 def cargar_ficha(nombre: str) -> FichaDecision:

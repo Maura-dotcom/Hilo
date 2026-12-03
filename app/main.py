@@ -46,6 +46,7 @@ def _resumen_llamada(llamada: str) -> dict:
         "fecha": ficha.fecha_llamada,
         "caso": caso or "El caso típico: no sabe cómo decidirse.",
         "finalistas": [catalogo[m].nombre for m in ficha.finalistas],
+        "finalistas_ids": list(ficha.finalistas),
         "enviada": ficha.estado != EstadoFicha.BORRADOR,
     }
 

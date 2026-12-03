@@ -2,6 +2,7 @@
 <html lang="{{ ficha.cliente.idioma }}">
 <head>
 {% include "_cabeza.html" %}
+{% import "_ilustraciones.html" as ilu %}
 <title>Tu decisión · {{ ficha.cliente.nombre }}</title>
 <style>
   .cabecera { padding-bottom: 8px; }
@@ -9,7 +10,24 @@
   .barra .dentro { max-width: 1080px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
   .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  .hero { padding-top: 44px; padding-bottom: 40px; }
+  .hero { padding-top: 40px; padding-bottom: 36px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: 24px; align-items: center; }
+  .hero > div:first-child > * { animation: aparece .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero > div:first-child > :nth-child(2) { animation-delay: .08s; } .hero > div:first-child > :nth-child(3) { animation-delay: .16s; } .hero > div:first-child > :nth-child(4) { animation-delay: .24s; }
+  .escena { position: relative; aspect-ratio: 1.45; animation: aparece 1s .15s cubic-bezier(.2,.7,.2,1) both; }
+  .escena .forma { position: absolute; inset: 6% 0 4% 4%; border-radius: 52% 48% 44% 56% / 56% 46% 54% 44%;
+    background: radial-gradient(120% 90% at 30% 15%, #4a525d 0%, #323941 55%, #2a3037 100%); }
+  .escena .orbita { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .escena .orbita ellipse { fill: none; stroke: rgba(255,255,255,.26); stroke-width: 1.5; stroke-dasharray: 3 9; stroke-linecap: round; animation: orbita 20s linear infinite; }
+  .escena .forma { overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.35); }
+  .escena .forma .foto-coche { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; background-position: 48% 60%;
+    animation: acerca 14s ease-in-out infinite alternate; }
+  @keyframes acerca { from { transform: scale(1.06); } to { transform: scale(1.14) translateX(-2%); } }
+  .escena .experta { position: absolute; right: 4%; top: 0; width: 26%; border-radius: 50%; padding: 6px; background: #2f353e; box-shadow: 0 16px 34px rgba(0,0,0,.35); }
+  .escena .experta .retrato { border-radius: 50%; height: 100%; }
+  .escena .flotante { position: absolute; left: 0; top: 12%; padding: 10px 14px; font-size: 13.5px; line-height: 1.3; animation: flota 6s ease-in-out infinite; }
+  .escena .flotante b { color: #ff8f85; }
+  .escena .flotante small { display: block; color: rgba(255,255,255,.65); font-size: 12px; }
+  @keyframes llega { from { opacity: 0; transform: translateX(-24%); } to { opacity: 1; transform: none; } }
   .hero h1 { font-size: clamp(38px, 6vw, 64px); margin: 10px 0 14px; }
   .hero p.sub { color: var(--tinta-2); font-size: 18px; margin: 0; max-width: 56ch; }
 
@@ -33,10 +51,17 @@
   .rec .franja { background: var(--oscuro); color: #fff; padding: 24px 24px 22px; position: relative; overflow: hidden; }
   .rec .franja::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%;
                         border: 1.5px dashed rgba(255,255,255,.18); pointer-events: none; }
+  .rec .franja .coche-rec { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; z-index: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+  .rec .franja .coche-rec .foto-coche { width: 100%; height: 100%; aspect-ratio: auto; background-position: 60% 62%; }
+  .rec .franja > :not(.coche-rec):not(.sello-rec) { position: relative; z-index: 1; }
+  .rec .franja { min-height: 190px; padding-right: 46%; }
+  .js .rec.revela .coche-rec { opacity: 0; transform: translateX(40px); transition: opacity .9s .25s, transform 1.1s .25s cubic-bezier(.2,.7,.2,1); }
+  .js .rec.revela.visible .coche-rec { opacity: 1; transform: none; }
   .rec .franja .etiqueta-seccion { color: color-mix(in srgb, currentColor 75%, transparent); }
   .rec .franja h2 { font-size: 32px; margin: 8px 0 6px; color: inherit; }
   .rec .franja p { margin: 0; opacity: .85; }
-  .rec .sello-rec { position: absolute; top: 22px; right: 22px; z-index: 1; background: var(--acento); color: #fff; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: var(--radio-s); letter-spacing: .04em; text-transform: uppercase; }
+  .rec .sello-rec { position: absolute; top: 22px; right: 22px; z-index: 2; z-index: 1; background: var(--acento); color: #fff; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: var(--radio-s); letter-spacing: .04em; text-transform: uppercase; }
   .datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--linea); }
   .dato { padding: 18px 20px; border-right: 1px solid var(--linea); }
   .dato:last-child { border-right: 0; }
@@ -58,6 +83,9 @@
   th, td { text-align: left; padding: 12px 10px; border-top: 1px solid var(--linea); vertical-align: top; }
   thead th { border-top: 0; padding-top: 4px; vertical-align: bottom; }
   thead .coche { font-size: 15px; font-weight: 700; }
+  thead .coche .miniatura { display: block; width: 148px; max-width: 100%; margin: 0 0 8px; border-radius: 12px; overflow: hidden; }
+  thead .coche .miniatura .foto-coche { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  thead .coche:hover .miniatura .foto-coche { transform: scale(1.08); }
   thead .coche small { display: block; font-weight: 500; color: var(--suave); font-size: 12.5px; margin-top: 2px; }
   th[scope=row] { font-weight: 600; width: 38%; }
   th[scope=row] small { display: block; color: var(--suave); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
@@ -75,6 +103,13 @@
   .clip { border-radius: 16px; overflow: hidden; border: 1px solid var(--linea); background: var(--superficie-2); }
   .clip .mini { aspect-ratio: 16 / 9; position: relative; display: grid; place-items: center;
                 background: radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--acento) 28%, var(--oscuro)), var(--oscuro) 65%); }
+  .clip .mini .cara { position: absolute; inset: 0; overflow: hidden; }
+  .clip .mini .cara .retrato { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; filter: brightness(.72); transition: transform .6s; }
+  .clip:hover .mini .cara .retrato { transform: scale(1.06); }
+  .clip .mini .play { position: relative; z-index: 1; transition: transform .25s; }
+  .clip:hover .play { transform: scale(1.12); }
+  .clip { transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
+  .clip:hover { transform: translateY(-3px); box-shadow: var(--sombra-l); }
   .clip .play { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; }
   .clip .play::after { content: ""; border-left: 14px solid var(--acento); border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
   .clip time { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
@@ -131,6 +166,14 @@
   .aviso-borrador { display: block; background: var(--aviso-tinte); color: var(--aviso); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin: 24px 0 -4px; }
 
   .barra-movil { display: none; }
+  .necesidad { transition: border-color .25s, transform .25s; }
+  .necesidad:hover { border-color: var(--acento); transform: translateY(-2px); }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .escena { max-width: 460px; width: 100%; }
+    .rec .franja { padding-right: 24px; padding-bottom: 120px; }
+    .rec .franja .coche-rec { width: 230px; right: 12px; }
+  }
 
   @media (max-width: 900px) {
     .rejilla { grid-template-columns: 1fr; grid-template-areas: "rec" "lateral" "principal"; }
@@ -174,6 +217,7 @@
 </header>
 
 <section class="contenedor hero">
+  <div>
     <div class="etiqueta-seccion">Tu decisión</div>
     <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
     <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
@@ -184,6 +228,15 @@
       <li class="{{ 'hecho' if confirmada else ('actual' if solicitud else '') }}"><span class="punto">{{ '✓' if confirmada else '3' }}</span>{{ paso_tres }}</li>
       <li class="{{ 'actual' if confirmada else '' }}"><span class="punto">4</span>Decidir</li>
     </ol>
+  </div>
+  {% if modelo_recomendado %}
+  <div class="escena" aria-hidden="true">
+    <div class="forma">{{ ilu.coche(modelo_recomendado.id) }}</div>
+    <svg class="orbita" viewBox="0 0 580 400"><ellipse cx="300" cy="210" rx="272" ry="176"/></svg>
+    <div class="experta">{{ ilu.retrato(experto) }}</div>
+    <div class="cristal flotante"><small>La elección de {{ experto }}</small><b>★</b> {{ modelo_recomendado.nombre }}</div>
+  </div>
+  {% endif %}
 </section>
 </div>
 
@@ -196,8 +249,9 @@
   <div class="rejilla">
     {% if ficha.recomendacion and modelo_recomendado %}
     {% set m = modelo_recomendado %}
-    <section class="tarjeta rec" aria-labelledby="titulo-rec">
+    <section class="tarjeta rec revela" aria-labelledby="titulo-rec">
       <div class="franja">
+        <div class="coche-rec" aria-hidden="true">{{ ilu.coche(m.id) }}</div>
         <span class="sello-rec">★ Recomendado</span>
         <div class="etiqueta-seccion">La recomendación de {{ experto }}</div>
         <h2 id="titulo-rec" class="display">{{ m.nombre }}</h2>
@@ -210,7 +264,7 @@
         <div class="dato"><div class="valor">{{ m.maletero_litros }} l</div><div class="nombre">Maletero</div></div>
       </div>
       <div class="cita-experto">
-        <span class="avatar">{{ iniciales }}</span>
+        <span class="avatar ilustrado grande">{{ ilu.retrato(experto) }}</span>
         <div>
           <blockquote>«{{ ficha.recomendacion.motivo }}»</blockquote>
           <div class="firma">{{ experto }}, con sus palabras</div>
@@ -222,7 +276,7 @@
     <aside class="lateral">
       <div class="tarjeta experto">
         <div class="quien">
-          <span class="avatar grande">{{ iniciales }}</span>
+          <span class="avatar ilustrado grande">{{ ilu.retrato(experto) }}</span>
           <div><div class="nombre">{{ experto }}</div><div class="rol">Te asesora en Aurea Motors</div></div>
         </div>
         <p>¿Te ha surgido otra duda? Escríbela aquí y te contesta {{ experto }}, sin que tengas que volver a contarle nada.</p>
@@ -260,7 +314,7 @@
     </aside>
 
     <div class="principal">
-      <section class="tarjeta" aria-labelledby="titulo-necesitas">
+      <section class="tarjeta revela" aria-labelledby="titulo-necesitas">
         <h2 id="titulo-necesitas" class="display">Lo que necesitas</h2>
         <div class="necesidades">
           {% for c in criterios %}
@@ -272,7 +326,7 @@
         </div>
       </section>
 
-      <section class="tarjeta" aria-labelledby="titulo-finalistas">
+      <section class="tarjeta revela" aria-labelledby="titulo-finalistas">
         <h2 id="titulo-finalistas" class="display">Tus finalistas, comparados con lo que pediste</h2>
         <div class="tabla">
           <table class="num">
@@ -280,7 +334,7 @@
               <tr>
                 <th><span class="etiqueta-seccion">Lo que pediste</span></th>
                 {% for fm in finalistas %}
-                <th class="coche {{ 'col-rec' if fm.id == recomendado }}">{{ fm.nombre }}<small>{% if fm.id == recomendado %}★ Recomendado{% else %}{{ fm.carroceria }}{% endif %}</small></th>
+                <th class="coche {{ 'col-rec' if fm.id == recomendado }}"><span class="miniatura" aria-hidden="true">{{ ilu.coche(fm.id) }}</span>{{ fm.nombre }}<small>{% if fm.id == recomendado %}★ Recomendado{% else %}{{ fm.carroceria }}{% endif %}</small></th>
                 {% endfor %}
               </tr>
             </thead>
@@ -311,12 +365,12 @@
       </section>
 
       {% if ficha.clips %}
-      <section class="tarjeta" aria-labelledby="titulo-clips">
+      <section class="tarjeta revela" aria-labelledby="titulo-clips">
         <h2 id="titulo-clips" class="display">Momentos clave de la llamada</h2>
         <div class="clips">
           {% for clip in ficha.clips %}
           <div class="clip">
-            <div class="mini"><span class="play" aria-hidden="true"></span><time>{{ clip.inicio }}</time></div>
+            <div class="mini"><span class="cara" aria-hidden="true">{{ ilu.retrato(experto) }}</span><span class="play" aria-hidden="true"></span><time>{{ clip.inicio }}</time></div>
             <div class="tema">{{ clip.tema }}</div>
           </div>
           {% endfor %}
@@ -326,7 +380,7 @@
       {% endif %}
 
       {% if ficha.dudas_pendientes %}
-      <section class="tarjeta" aria-labelledby="titulo-dudas">
+      <section class="tarjeta revela" aria-labelledby="titulo-dudas">
         <h2 id="titulo-dudas" class="display">Dudas pendientes</h2>
         <ul class="dudas">{% for d in ficha.dudas_pendientes %}<li><span class="q" aria-hidden="true">?</span><span>{{ d }}</span></li>{% endfor %}</ul>
       </section>
@@ -341,7 +395,7 @@
   <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
 </div>
 
-<footer class="pie">Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+<footer class="pie">Proyecto personal. Marca, personas y coches ficticios; fotos generadas con IA. Sin relación oficial con Onlive.ai.</footer>
 
 {% if llamada %}
 <dialog class="dialogo" id="dialogo-reserva" aria-labelledby="titulo-reserva">
@@ -434,6 +488,27 @@
       boton.textContent = "Enlace copiado ✓";
     } catch (e) { /* el usuario canceló */ }
   }));
+</script>
+{% include "_movimiento.html" %}
+<script>
+/* Las cifras destacadas cuentan hasta su valor real (el de la ficha) la primera vez que se ven. */
+(function () {
+  const valores = document.querySelectorAll(".datos .valor");
+  if (!valores.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const obs = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; obs.unobserve(e.target);
+    const el = e.target, final = el.textContent, m = final.match(/[\d.]+/);
+    if (!m) return;
+    const n = Number(m[0].replace(/\./g, "")), t0 = performance.now(), dur = 900;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      el.textContent = k < 1 ? final.replace(m[0], v.toLocaleString("es-ES")) : final;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }), { threshold: .6 });
+  valores.forEach((v) => obs.observe(v));
+})();
 </script>
 </body>
 </html>
