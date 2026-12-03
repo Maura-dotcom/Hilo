@@ -1,7 +1,7 @@
 {
   "id": "aurea_brisa_lr",
   "nombre": "Aurea Brisa Long Range",
-  "carroceria": "SUV compacto",
+  "carroceria": "Compact SUV",
   "motorizacion": "electrico",
   "precio_tarifa_eur": 37900,
   "plazas": 5,
@@ -20,8 +20,8 @@
   "garantia_anos": 5,
   "garantia_bateria_anos": 8,
   "puntos_fuertes": [
-    "Autonomía suficiente para viajes largos sin parar más de una vez",
-    "Bomba de calor de serie: pierde menos autonomía en invierno",
-    "Maletero amplio para su tamaño"
+    "Enough range for long trips with no more than one stop",
+    "Heat pump as standard: loses less range in winter",
+    "Roomy boot for its size"
   ]
 }

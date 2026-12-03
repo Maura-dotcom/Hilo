@@ -1,7 +1,7 @@
-"""Genera la página «Tu decisión» a partir de una ficha de decisión.
+"""Builds the "Your decision" page from a decision record.
 
-Uso:
-    uv run python -m hilo.pagina llamada_01   # escribe salida/tu_decision_llamada_01.html
+Usage:
+    uv run python -m hilo.pagina llamada_01   # writes salida/tu_decision_llamada_01.html
 """
 
 from __future__ import annotations
@@ -16,53 +16,64 @@ from markupsafe import Markup
 
 from hilo.catalogo import RAIZ, cargar_catalogo, comprobar_contra_catalogo
 from hilo.comparativa import describir_deseo, tabla_comparativa
+from hilo.idioma import (
+    IDIOMAS,
+    _,
+    comillas,
+    dia_corto,
+    euros,
+    fecha_larga,
+    idioma,
+    miles,
+)
 from hilo.modelos import FichaDecision, ModeloCoche
-from hilo.reservas import HORAS, PIDE, TITULO, dia_corto
+from hilo.reservas import HORAS, PIDE, TITULO
 
 DIR_PLANTILLAS = RAIZ / "app" / "templates"
 DIR_FICHAS_DECISION = RAIZ / "data" / "evaluacion"
 DIR_SALIDA = RAIZ / "salida"
 
+# Texts in English; ``_()`` translates them when they are shown (see hilo/idioma.py).
 NOMBRES = {
-    "presupuesto_eur": "Presupuesto",
-    "plazas": "Plazas",
-    "autonomia_km": "Autonomía",
-    "carga": "Dónde cargar",
-    "maletero": "Maletero",
-    "km_diarios": "Uso diario",
-    "facil_de_aparcar": "Aparcar",
-    "posicion_conduccion": "Posición al volante",
-    "etiqueta_dgt": "Etiqueta DGT",
-    "traccion": "Tracción",
+    "presupuesto_eur": "Budget",
+    "plazas": "Seats",
+    "autonomia_km": "Range",
+    "carga": "Where to charge",
+    "maletero": "Boot",
+    "km_diarios": "Daily use",
+    "facil_de_aparcar": "Parking",
+    "posicion_conduccion": "Driving position",
+    "etiqueta_dgt": "DGT label",
+    "traccion": "Drive",
 }
-IMPORTANCIA = {"alta": "Imprescindible", "media": "Importante", "baja": "A tener en cuenta"}
+IMPORTANCIA = {"alta": "Must-have", "media": "Important", "baja": "Nice to have"}
 ORDEN_IMPORTANCIA = {"alta": 0, "media": 1, "baja": 2}
-MOTORIZACION = {"electrico": "100% eléctrico", "hibrido_enchufable": "Híbrido enchufable",
-                "hibrido": "Híbrido", "gasolina": "Gasolina"}
-PASO_TRES = {"prueba_conduccion": "Prueba de conducción", "nueva_llamada": "Volver a hablar",
-             "presupuesto": "Presupuesto final", "ninguno": "Pensarlo con calma"}
-MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
-         "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+MOTORIZACION = {"electrico": "100% electric", "hibrido_enchufable": "Plug-in hybrid",
+                "hibrido": "Hybrid", "gasolina": "Petrol"}
+PASO_TRES = {"prueba_conduccion": "Test drive", "nueva_llamada": "Talk again",
+             "presupuesto": "Final quote", "ninguno": "Think it over"}
 SIGUIENTE_PASO = {
-    "prueba_conduccion": ("Una prueba de conducción, cuando te venga bien.", "Reservar prueba"),
-    "nueva_llamada": ("Volver a hablar con tu experto.", "Hablar con mi experto"),
-    "presupuesto": ("Un presupuesto del concesionario con el precio final.", "Pedir presupuesto"),
-    "ninguno": ("Tómate tu tiempo. Si te surge algo, escríbenos.", "Hablar con mi experto"),
+    "prueba_conduccion": ("A test drive, whenever suits you.", "Book a test drive"),
+    "nueva_llamada": ("Talk to your advisor again.", "Talk to my advisor"),
+    "presupuesto": ("A quote from the dealership with the final price.", "Ask for a quote"),
+    "ninguno": ("Take your time. If anything comes up, write to us.", "Talk to my advisor"),
 }
 
+
 def nombre_criterio(criterio: str) -> str:
-    return NOMBRES.get(criterio, criterio.replace("_", " ").capitalize())
+    return _(NOMBRES.get(criterio, criterio.replace("_", " ").capitalize()))
 
 
 entorno = Environment(loader=FileSystemLoader(DIR_PLANTILLAS), autoescape=select_autoescape(["html"]))
+entorno.globals.update(_=_, idioma=idioma, IDIOMAS=IDIOMAS, euros=euros, miles=miles, comillas=comillas)
 
 DIR_FOTOS = RAIZ / "app" / "fotos"
 
 
 @lru_cache
 def fotos_css() -> Markup:
-    """Las fotos (generadas con IA, ficticias) como clases CSS en línea: cada página las lleva una sola vez
-    y funciona también guardada como archivo, sin servidor."""
+    """The photos (AI-generated, fictional) as inline CSS classes: each page carries them once
+    and still works saved as a file, without a server."""
     reglas = []
     for foto in sorted(DIR_FOTOS.glob("*.jpg")):
         datos = base64.b64encode(foto.read_bytes()).decode()
@@ -91,8 +102,8 @@ def generar_html(
     decision: dict | None = None,
     invitado: bool = False,
 ) -> str:
-    """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas.
-    Con ``lineas`` (la transcripción) se citan las palabras literales del experto en los momentos clave."""
+    """The "Your decision" page. Without ``llamada`` (a standalone HTML file) there is no question form.
+    With ``lineas`` (the transcript) the advisor's exact words are quoted at the key moments."""
     from hilo.checklist import checklist_prueba
     from hilo.comparativa import evaluar, puntuar
     from hilo.coste import comparar
@@ -101,7 +112,7 @@ def generar_html(
 
     comprobar_contra_catalogo(ficha, catalogo)
     experto = ficha.experto.replace("_", " ").title()
-    texto_paso, boton = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
+    texto_paso, boton = (_(t) for t in SIGUIENTE_PASO[ficha.siguiente_paso.tipo])
     recomendado = ficha.recomendacion.modelo if ficha.recomendacion else None
     modelo_recomendado = catalogo[recomendado] if recomendado else None
     tabla = tabla_comparativa(ficha.criterios, ficha.finalistas, catalogo)
@@ -115,8 +126,8 @@ def generar_html(
     ordenados = sorted(ficha.criterios, key=lambda c: ORDEN_IMPORTANCIA[c.importancia.value])
     necesidades = [
         {
-            "nombre": nombre_criterio(c.criterio), "deseo": describir_deseo(c), "cita": c.cita, "momento": c.momento,
-            "importancia": c.importancia.value, "etiqueta_importancia": IMPORTANCIA[c.importancia.value],
+            "nombre": nombre_criterio(c.criterio), "deseo": describir_deseo(c), "cita": _(c.cita), "momento": c.momento,
+            "importancia": c.importancia.value, "etiqueta_importancia": _(IMPORTANCIA[c.importancia.value]),
             "cumple": evaluar(modelo_recomendado, c) if modelo_recomendado else None,
         }
         for c in ordenados
@@ -127,39 +138,45 @@ def generar_html(
         comprobables = [c for c in ordenados if evaluar(catalogo[m], c) is not None]
         tarjetas.append({
             "modelo": catalogo[m], "es_rec": m == recomendado,
-            "motorizacion": MOTORIZACION.get(catalogo[m].motorizacion.value, ""),
-            "precio": f"{catalogo[m].precio_tarifa_eur:,} €".replace(",", "."),
+            "motorizacion": _(MOTORIZACION.get(catalogo[m].motorizacion.value, "")),
+            "precio": euros(catalogo[m].precio_tarifa_eur),
             "cumple": [nombre_criterio(c.criterio) for c in comprobables if evaluar(catalogo[m], c)],
             "falla": [nombre_criterio(c) for c in cand.falla],
-            "puntos_fuertes": catalogo[m].puntos_fuertes[:3],
+            "puntos_fuertes": [_(p) for p in catalogo[m].puntos_fuertes[:3]],
         })
     citas = []
     if lineas:
         for clip in ficha.clips:
-            dichas = [l.texto for l in lineas
+            dichas = [_(l.texto) for l in lineas
                       if l.hablante.lower() == ficha.experto and clip.inicio <= l.momento <= clip.fin]
             if dichas:
                 texto = " ".join(dichas)
-                citas.append({"tema": clip.tema, "inicio": clip.inicio,
+                citas.append({"tema": _(clip.tema), "inicio": clip.inicio,
                               "texto": texto if len(texto) <= 320 else texto[:317].rsplit(" ", 1)[0] + "…"})
     if modelo_recomendado:
         r = resumen[recomendado]
-        resumen_corto = (f"{experto} te recomienda el {modelo_recomendado.nombre}: cumple {r['si']} de {r['total']} "
-                         "de lo que pediste que se puede medir con las fichas oficiales.")
+        resumen_corto = _("{experto} recommends the {modelo}: it meets {si} of the {total} things you asked for "
+                          "that can be measured with the official sheets.", experto=experto,
+                          modelo=modelo_recomendado.nombre, si=r["si"], total=r["total"])
     else:
-        resumen_corto = f"Tus finalistas, comparados con lo que le contaste a {experto}."
+        resumen_corto = _("Your finalists, compared with what you told {experto}.", experto=experto)
+    fecha = fecha_larga(ficha.fecha_llamada)
     texto_asistente = "\n".join([
-        (f"Mi ficha de decisión de coche (Aurea Motors), tras mi videollamada con {experto} el "
-         f"{ficha.fecha_llamada.day} de {MESES[ficha.fecha_llamada.month - 1]}."),
-        "Lo que necesito: " + "; ".join(f"{n['nombre']}: {n['deseo']} ({n['etiqueta_importancia'].lower()})" for n in necesidades) + ".",
-        "Finalistas: " + "; ".join(
-            f"{t['modelo'].nombre} ({t['precio']}, {t['modelo'].plazas} plazas, {t['modelo'].autonomia_wltp_km} km WLTP, "
-            f"maletero {t['modelo'].maletero_litros} l)" for t in tarjetas) + ".",
-        (f"Recomendación de {experto}: {modelo_recomendado.nombre}. «{ficha.recomendacion.motivo}»" if modelo_recomendado else ""),
-        ("Dudas pendientes: " + "; ".join(ficha.dudas_pendientes) + "." if ficha.dudas_pendientes else ""),
-        "Las cifras son las de las fichas oficiales. Ayúdame a decidir sin inventar datos.",
+        _("My car decision page (Aurea Motors), after my video call with {experto} on {fecha}.",
+          experto=experto, fecha=fecha),
+        _("What I need: {lista}.", lista="; ".join(
+            f"{n['nombre']}: {n['deseo']} ({n['etiqueta_importancia'].lower()})" for n in necesidades)),
+        _("Finalists: {lista}.", lista="; ".join(
+            _("{modelo} ({precio}, {plazas} seats, {km} km WLTP, {litros} l boot)", modelo=t["modelo"].nombre,
+              precio=t["precio"], plazas=t["modelo"].plazas, km=t["modelo"].autonomia_wltp_km,
+              litros=t["modelo"].maletero_litros) for t in tarjetas)),
+        (_("{experto}'s recommendation: {modelo}. “{motivo}”", experto=experto, modelo=modelo_recomendado.nombre,
+           motivo=_(ficha.recomendacion.motivo)) if modelo_recomendado else ""),
+        (_("Open questions: {lista}.", lista="; ".join(_(d) for d in ficha.dudas_pendientes))
+         if ficha.dudas_pendientes else ""),
+        _("The figures come from the official sheets. Help me decide without making up data."),
     ]).replace("\n\n", "\n").strip()
-    # Para la prueba: el coche que pidió probar, si no el recomendado.
+    # For the test drive: the car they asked to try, otherwise the recommended one.
     modelo_prueba = catalogo[(solicitud or {}).get("modelo") or recomendado or ficha.finalistas[0]]
     votos = votos or []
     recuento = {m: [v for v in votos if v["modelo"] == m] for m in ficha.finalistas}
@@ -169,7 +186,7 @@ def generar_html(
     else:
         decision = None
     if decision:
-        texto_asistente += f"\nYa he decidido: me quedo con el {decision['nombre']}."
+        texto_asistente += "\n" + _("I've decided: I'm going with the {modelo}.", modelo=decision["nombre"])
     return entorno.get_template("tu_decision.html").render(
         coste=comparar(ficha, catalogo),
         novedades=novedades(ficha, catalogo),
@@ -188,14 +205,14 @@ def generar_html(
         ficha=ficha,
         experto=experto,
         iniciales=experto[:1].upper(),
-        fecha=f"{ficha.fecha_llamada.day} de {MESES[ficha.fecha_llamada.month - 1]}",
+        fecha=fecha,
         criterios=[
             {
                 "nombre": nombre_criterio(c.criterio),
                 "deseo": describir_deseo(c),
                 "texto": f"{nombre_criterio(c.criterio)}: {describir_deseo(c)}",
                 "importancia": c.importancia.value,
-                "etiqueta_importancia": IMPORTANCIA[c.importancia.value],
+                "etiqueta_importancia": _(IMPORTANCIA[c.importancia.value]),
             }
             for c in sorted(ficha.criterios, key=lambda c: ORDEN_IMPORTANCIA[c.importancia.value])
         ],
@@ -205,9 +222,9 @@ def generar_html(
         recomendado=recomendado,
         modelo_recomendado=modelo_recomendado,
         nombre_recomendado=modelo_recomendado.nombre if modelo_recomendado else "",
-        motorizacion=MOTORIZACION.get(modelo_recomendado.motorizacion.value, "") if modelo_recomendado else "",
-        precio=f"{modelo_recomendado.precio_tarifa_eur:,} €".replace(",", ".") if modelo_recomendado else "",
-        paso_tres=PASO_TRES[ficha.siguiente_paso.tipo],
+        motorizacion=_(MOTORIZACION.get(modelo_recomendado.motorizacion.value, "")) if modelo_recomendado else "",
+        precio=euros(modelo_recomendado.precio_tarifa_eur) if modelo_recomendado else "",
+        paso_tres=_(PASO_TRES[ficha.siguiente_paso.tipo]),
         siguiente_paso=texto_paso,
         boton_principal=boton,
         preguntas=preguntas or [],
@@ -216,7 +233,7 @@ def generar_html(
         horas=HORAS,
         pide_modelo=PIDE[ficha.siguiente_paso.tipo][0],
         pide_cita=PIDE[ficha.siguiente_paso.tipo][1],
-        titulo_paso=TITULO[ficha.siguiente_paso.tipo],
+        titulo_paso=_(TITULO[ficha.siguiente_paso.tipo]),
         modelo_recomendado_id=recomendado,
         llamada=llamada,
     )
@@ -228,7 +245,7 @@ def main(argv: list[str]) -> int:
     for nombre in nombres:
         ruta = DIR_SALIDA / f"tu_decision_{nombre}.html"
         ruta.write_text(generar_html(cargar_ficha(nombre), catalogo), encoding="utf-8")
-        print(f"Escrita {ruta.relative_to(RAIZ)}")
+        print(f"Written {ruta.relative_to(RAIZ)}")
     return 0
 
 

@@ -1,11 +1,18 @@
-"""Finalistas y tabla comparativa: reglas, sin modelo de lenguaje."""
+"""Finalists and comparison table: rules, no language model."""
 
+import html as html_lib
 import re
 
 import pytest
 
 from hilo.catalogo import cargar_catalogo
-from hilo.comparativa import describir_deseo, elegir_finalistas, evaluar, tabla_comparativa
+from hilo.comparativa import (
+    describir_deseo,
+    elegir_finalistas,
+    evaluar,
+    tabla_comparativa,
+)
+from hilo.idioma import en_idioma
 from hilo.modelos import Criterio
 from hilo.pagina import cargar_ficha, generar_html
 
@@ -19,7 +26,7 @@ def crit(criterio, valor, importancia="alta"):
 
 @pytest.mark.parametrize("llamada", LLAMADAS)
 def test_finalistas_coinciden_con_el_experto(llamada):
-    """Las reglas proponen los mismos finalistas que eligió el experto a mano."""
+    """The rules propose the same finalists the expert picked by hand."""
     ficha = cargar_ficha(llamada)
     assert elegir_finalistas(ficha.criterios, CATALOGO) == ficha.finalistas
 
@@ -30,7 +37,7 @@ def test_un_criterio_alto_que_no_se_cumple_descarta():
 
 
 def test_el_presupuesto_se_puede_estirar_pero_las_plazas_no():
-    # Solo el Nube entra en 30.000 €; el Brisa solo falla en precio y queda de alternativa.
+    # Only the Nube fits €30,000; the Brisa only fails on price and stays as the alternative.
     finalistas = elegir_finalistas([crit("presupuesto_eur", "<= 30000"), crit("plazas", 4)], CATALOGO)
     assert finalistas == ["aurea_nube", "aurea_brisa_lr"]
 
@@ -58,10 +65,17 @@ def test_evaluar(criterio, valor, modelo, esperado):
 
 
 def test_describir_deseo():
-    assert describir_deseo(crit("presupuesto_eur", "<= 38000")) == "hasta 38.000 €"
-    assert describir_deseo(crit("autonomia_km", ">= 400")) == "al menos 400 km"
-    assert describir_deseo(crit("plazas", 5)) == "5 plazas"
-    assert describir_deseo(crit("carga", "garaje comunitario")) == "garaje comunitario"
+    assert describir_deseo(crit("presupuesto_eur", "<= 38000")) == "up to €38,000"
+    assert describir_deseo(crit("autonomia_km", ">= 400")) == "at least 400 km"
+    assert describir_deseo(crit("plazas", 5)) == "5 seats"
+    assert describir_deseo(crit("carga", "garaje comunitario")) == "garaje comunitario"  # unknown text: as said
+
+
+def test_describir_deseo_en_espanol():
+    with en_idioma("es"):
+        assert describir_deseo(crit("presupuesto_eur", "<= 38000")) == "hasta 38.000 €"
+        assert describir_deseo(crit("autonomia_km", ">= 400")) == "al menos 400 km"
+        assert describir_deseo(crit("plazas", 5)) == "5 plazas"
 
 
 def test_criterios_sin_regla_no_generan_fila():
@@ -69,11 +83,12 @@ def test_criterios_sin_regla_no_generan_fila():
     assert [f.criterio for f in filas] == ["plazas"]
 
 
-# --- Cero cifras inventadas ------------------------------------------------
+# --- Zero made-up figures -------------------------------------------------
 
 
 def _numeros(texto):
-    return {float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)*", texto)}
+    """Numbers as English writes them: 37,900 and 7.9."""
+    return {float(n.replace(",", "")) for n in re.findall(r"\d+(?:[.,]\d+)*", texto)}
 
 
 def _numeros_de_ficha(modelo):
@@ -88,7 +103,7 @@ def _numeros_de_ficha(modelo):
 
 @pytest.mark.parametrize("llamada", LLAMADAS)
 def test_cero_cifras_inventadas_en_la_tabla(llamada):
-    """Cada cifra de la tabla está en la ficha oficial de ese modelo."""
+    """Every figure in the table is on that model's official sheet."""
     ficha = cargar_ficha(llamada)
     for fila in tabla_comparativa(ficha.criterios, ficha.finalistas, CATALOGO):
         for modelo, texto in fila.valores.items():
@@ -98,19 +113,19 @@ def test_cero_cifras_inventadas_en_la_tabla(llamada):
 
 @pytest.mark.parametrize("llamada", LLAMADAS)
 def test_cero_cifras_inventadas_en_la_pagina(llamada):
-    """En las celdas de la página solo hay cifras de las fichas de los finalistas."""
+    """The page cells only hold figures from the finalists' sheets."""
     ficha = cargar_ficha(llamada)
     html = generar_html(ficha, CATALOGO)
     tbody = html.split("<tbody>")[1].split("</tbody>")[0]
     celdas = re.findall(r"<td[^>]*>(.*?)</td>", tbody, re.S)
     assert len(celdas) == len(ficha.finalistas) * len(tabla_comparativa(ficha.criterios, ficha.finalistas, CATALOGO))
     permitidas = set().union(*(_numeros_de_ficha(CATALOGO[m]) for m in ficha.finalistas))
-    assert _numeros(" ".join(celdas)) - permitidas == set()
+    assert _numeros(html_lib.unescape(" ".join(celdas))) - permitidas == set()  # &#39; is not a figure
 
 
 @pytest.mark.parametrize("llamada", LLAMADAS)
 def test_cero_cifras_inventadas_en_la_recomendacion(llamada):
-    """Los datos destacados del coche recomendado salen de su ficha."""
+    """The highlighted figures of the recommended car come from its sheet."""
     ficha = cargar_ficha(llamada)
     html = generar_html(ficha, CATALOGO)
     datos = html.split('<div class="datos num">')[1].split("</div>\n      </div>")[0]
@@ -121,8 +136,8 @@ def test_cero_cifras_inventadas_en_la_recomendacion(llamada):
 
 def test_pagina_muestra_lo_esencial():
     html = generar_html(cargar_ficha("llamada_01"), CATALOGO)
-    for texto in ("Hola, Marta", "Aurea Brisa Long Range", "★ Recomendado", "La recomendación de Laura",
-                  "Dudas pendientes", "Reservar prueba", "Compartir con la familia", "Borrador", "4 de 4"):
+    for texto in ("Hi, Marta", "Aurea Brisa Long Range", "★ Recommended", "Laura&#39;s recommendation",
+                  "Open questions", "Book a test drive", "Share with the family", "Draft", "4 of 4"):
         assert texto in html
 
 

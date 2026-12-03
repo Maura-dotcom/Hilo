@@ -1,5 +1,5 @@
 <script>
-/* Aparición suave al hacer scroll. Si el navegador no tiene IntersectionObserver, todo se ve sin más. */
+/* Soft fade-in on scroll. If the browser has no IntersectionObserver, everything is simply shown. */
 (function () {
   if (!("IntersectionObserver" in window)) { document.querySelectorAll(".revela").forEach((e) => e.classList.add("visible")); return; }
   const obs = new IntersectionObserver((entradas) => entradas.forEach((e) => {

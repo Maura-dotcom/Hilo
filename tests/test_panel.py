@@ -1,4 +1,4 @@
-"""Panel del experto: borrador, almacén y aprobación."""
+"""Expert panel: draft, storage and approval."""
 
 from fastapi.testclient import TestClient
 
@@ -51,12 +51,12 @@ def test_datos_del_panel():
 
 def test_pagina_del_panel():
     r = cliente.get("/panel/llamada_01")
-    assert r.status_code == 200 and "Panel del experto" in r.text
+    assert r.status_code == 200 and "Expert panel" in r.text
     assert cliente.get("/panel/llamada_99").status_code == 404
 
 
 def test_aprobar_envia_la_ficha_al_cliente():
-    assert "Borrador" in cliente.get("/decision/llamada_01").text
+    assert ">Draft<" in cliente.get("/decision/llamada_01").text
     r = cliente.post("/api/fichas/llamada_01/aprobar", json=APROBACION)
     assert r.status_code == 200, r.text
     assert r.json()["estado"] == "enviada"
@@ -64,7 +64,7 @@ def test_aprobar_envia_la_ficha_al_cliente():
     assert guardada.recomendacion.motivo == "Te encaja."
     assert guardada.dudas_pendientes == ["Cargador"]
     pagina = cliente.get("/decision/llamada_01").text
-    assert "Borrador" not in pagina and "Te encaja." in pagina
+    assert ">Draft<" not in pagina and "Te encaja." in pagina  # text typed by the expert: as written
 
 
 def test_no_se_aprueba_dos_veces():

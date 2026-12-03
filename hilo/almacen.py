@@ -1,7 +1,7 @@
-"""Guarda las fichas de decisión en SQLite (un solo archivo, cero configuración).
+"""Stores the decision records in SQLite (a single file, zero configuration).
 
-La base de datos está en ``data/hilo.sqlite3`` (fuera de Git); se puede
-cambiar con la variable ``HILO_DB``.
+The database lives in ``data/hilo.sqlite3`` (outside Git); it can be changed
+with the ``HILO_DB`` variable.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def borrar(llamada: str) -> None:
         c.execute("DELETE FROM fichas WHERE llamada = ?", (llamada,))
 
 
-# --- Preguntas del cliente al experto -----------------------------------------
+# --- The client's questions to the expert ------------------------------------
 
 
 def _conectar_preguntas() -> sqlite3.Connection:
@@ -107,7 +107,7 @@ def borrar_preguntas(llamada: str) -> None:
         c.execute("DELETE FROM preguntas WHERE llamada = ?", (llamada,))
 
 
-# --- Siguiente paso: lo que el cliente solicita (prueba, presupuesto, llamada) -----
+# --- Next step: what the client requests (test drive, quote, call) -----------
 
 
 def _conectar_solicitudes() -> sqlite3.Connection:
@@ -130,7 +130,7 @@ def _conectar_solicitudes() -> sqlite3.Connection:
 
 
 def guardar_solicitud(llamada: str, tipo: str, modelo: str | None, fecha: str | None, hora: str | None) -> dict:
-    """Una solicitud por cliente: si vuelve a pedir, se cambia y queda pendiente otra vez."""
+    """One request per client: if they ask again, it is replaced and is pending again."""
     with closing(_conectar_solicitudes()) as c, c:
         c.execute(
             """INSERT INTO solicitudes (llamada, tipo, modelo, fecha, hora) VALUES (?, ?, ?, ?, ?)
@@ -163,7 +163,7 @@ def borrar_solicitud(llamada: str) -> None:
         c.execute("DELETE FROM solicitudes WHERE llamada = ?", (llamada,))
 
 
-# --- Decidir en familia: cada uno elige su favorito y deja un comentario -------
+# --- Decide as a family: each person picks a favourite and leaves a comment --
 
 
 def _conectar_votos() -> sqlite3.Connection:
@@ -184,7 +184,7 @@ def _conectar_votos() -> sqlite3.Connection:
 
 
 def guardar_voto(llamada: str, nombre: str, modelo: str, comentario: str | None) -> list[dict]:
-    """Un voto por persona: si vuelve a votar, se cambia el suyo."""
+    """One vote per person: if they vote again, their vote is replaced."""
     with closing(_conectar_votos()) as c, c:
         c.execute(
             """INSERT INTO votos (llamada, clave, nombre, modelo, comentario) VALUES (?, ?, ?, ?, ?)
@@ -208,7 +208,7 @@ def borrar_votos(llamada: str) -> None:
         c.execute("DELETE FROM votos WHERE llamada = ?", (llamada,))
 
 
-# --- «Ya he decidido»: el cliente cierra su ficha con su elección --------------
+# --- "I've decided": the client closes their record with their choice --------
 
 
 def _conectar_decisiones() -> sqlite3.Connection:

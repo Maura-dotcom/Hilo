@@ -1,11 +1,11 @@
-"""Formatos de datos de Hilo.
+"""Hilo's data formats.
 
 Dos familias de objetos:
 
-* ``ModeloCoche``: la ficha oficial de un producto (datos de catálogo).
-  Es la única fuente de cifras: el modelo de lenguaje nunca las inventa.
-* ``FichaDecision``: el corazón de Hilo. Nace durante la videollamada,
-  la aprueba el experto y acompaña al cliente hasta que decide.
+* ``ModeloCoche``: the official sheet of a product (catalogue data).
+  It is the only source of figures: the language model never makes them up.
+* ``FichaDecision``: the heart of Hilo. It is born during the video call,
+  the expert approves it and it stays with the client until they decide.
 """
 
 from __future__ import annotations
@@ -16,27 +16,27 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-# "mm:ss" dentro de la llamada (por ejemplo "03:12").
+# "mm:ss" within the call (for example "03:12").
 Momento = Annotated[str, StringConstraints(pattern=r"^\d{2}:[0-5]\d$")]
 
-# Identificadores en minúsculas con guiones bajos (por ejemplo "aurea_brisa_lr").
+# Lowercase ids with underscores (for example "aurea_brisa_lr").
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(_[a-z0-9]+)*$")]
 
 
 def segundos(momento: str) -> int:
-    """Convierte "mm:ss" en segundos."""
+    """Converts "mm:ss" to seconds."""
     minutos, segs = momento.split(":")
     return int(minutos) * 60 + int(segs)
 
 
 class _Base(BaseModel):
-    # Rechaza campos desconocidos: si el modelo de lenguaje se inventa
-    # un campo, preferimos un error a perderlo en silencio.
+    # Rejects unknown fields: if the language model makes up a field,
+    # we'd rather get an error than lose it silently.
     model_config = ConfigDict(extra="forbid")
 
 
 # ---------------------------------------------------------------------------
-# Catálogo
+# Catalogue
 # ---------------------------------------------------------------------------
 
 
@@ -48,7 +48,7 @@ class Motorizacion(StrEnum):
 
 
 class ModeloCoche(_Base):
-    """Ficha oficial de un modelo de Aurea Motors (marca ficticia)."""
+    """Official sheet of an Aurea Motors model (fictional brand)."""
 
     id: Slug
     nombre: str
@@ -62,9 +62,9 @@ class ModeloCoche(_Base):
     aceleracion_0_100_s: float = Field(gt=0)
     traccion: Literal["delantera", "trasera", "total"]
     etiqueta_dgt: Literal["0", "ECO", "C", "B"]
-    # Autonomía total (WLTP). En un híbrido enchufable, la combinada.
+    # Total range (WLTP). For a plug-in hybrid, the combined one.
     autonomia_wltp_km: int = Field(gt=0)
-    # Solo en eléctrico, en modo 100% eléctrico para híbridos enchufables.
+    # Electric only: in 100% electric mode for plug-in hybrids.
     autonomia_electrica_km: int | None = Field(default=None, gt=0)
     bateria_kwh: float | None = Field(default=None, gt=0)
     carga_ac_kw: float | None = Field(default=None, gt=0)
@@ -84,14 +84,14 @@ class ModeloCoche(_Base):
             raise ValueError("un modelo enchufable necesita bateria_kwh y carga_ac_kw")
         if self.motorizacion == Motorizacion.ELECTRICO:
             if self.etiqueta_dgt != "0":
-                raise ValueError("un eléctrico lleva etiqueta 0")
+                raise ValueError("an electric car has the 0 label")
             if self.autonomia_electrica_km not in (None, self.autonomia_wltp_km):
-                raise ValueError("en un eléctrico, ambas autonomías coinciden")
+                raise ValueError("in an electric car, both ranges are the same")
         return self
 
 
 # ---------------------------------------------------------------------------
-# Ficha de decisión
+# Decision record
 # ---------------------------------------------------------------------------
 
 
@@ -113,19 +113,19 @@ class Cliente(_Base):
 
 
 class Criterio(_Base):
-    """Algo que el cliente necesita, tal y como lo dijo en la llamada."""
+    """Something the client needs, as they said it on the call."""
 
     criterio: Slug
-    # Texto libre o número: ">= 400", 5, "garaje comunitario"...
+    # Free text or a number: ">= 400", 5, "garaje comunitario"...
     valor: str | int | float
     importancia: Importancia
     momento: Momento
-    # Frase literal del cliente que justifica el criterio (opcional).
+    # The client's literal sentence that supports the criterion (optional).
     cita: str | None = None
 
 
 class Recomendacion(_Base):
-    """La recomendación es del experto; la IA solo la resume."""
+    """The recommendation is the expert's; the AI only summarises it."""
 
     modelo: Slug
     motivo: str = Field(min_length=1)
@@ -140,7 +140,7 @@ class Clip(_Base):
     @model_validator(mode="after")
     def _orden(self) -> Clip:
         if segundos(self.fin) <= segundos(self.inicio):
-            raise ValueError("el clip debe terminar después de empezar")
+            raise ValueError("the clip must end after it starts")
         return self
 
 
@@ -169,31 +169,31 @@ class FichaDecision(_Base):
             raise ValueError("finalistas repetidos")
         if self.recomendacion is not None:
             if self.recomendacion.modelo not in self.finalistas:
-                raise ValueError("la recomendación debe ser uno de los finalistas")
+                raise ValueError("the recommendation must be one of the finalists")
             if self.recomendacion.autor != self.experto:
-                raise ValueError("la recomendación debe ser del experto de la llamada")
+                raise ValueError("the recommendation must come from the call's expert")
         nombres = [c.criterio for c in self.criterios]
         if len(set(nombres)) != len(nombres):
             raise ValueError("criterios repetidos")
         if self.estado != EstadoFicha.BORRADOR and self.recomendacion is None:
-            raise ValueError("no se aprueba una ficha sin recomendación del experto")
+            raise ValueError("a record is not approved without the expert's recommendation")
         return self
 
-    # -- Ciclo de vida: borrador -> aprobada -> enviada -----------------------
+    # -- Lifecycle: draft -> approved -> sent ----------------------------------
 
     def aprobar(self) -> FichaDecision:
-        """El experto valida la ficha con un clic."""
+        """The expert approves the record with one click."""
         if self.estado != EstadoFicha.BORRADOR:
             raise ValueError(f"solo se aprueba un borrador (estado: {self.estado})")
         return self._con_estado(EstadoFicha.APROBADA)
 
     def enviar(self) -> FichaDecision:
-        """La ficha llega al cliente. Nunca sin aprobación del experto."""
+        """The record reaches the client. Never without the expert's approval."""
         if self.estado != EstadoFicha.APROBADA:
-            raise ValueError("solo se envía una ficha aprobada por el experto")
+            raise ValueError("only a record approved by the expert is sent")
         return self._con_estado(EstadoFicha.ENVIADA)
 
     def _con_estado(self, estado: EstadoFicha) -> FichaDecision:
-        # Revalida el objeto completo con el nuevo estado.
+        # Revalidates the whole object with the new state.
         return FichaDecision.model_validate({**self.model_dump(), "estado": estado})
 

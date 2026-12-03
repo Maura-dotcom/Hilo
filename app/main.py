@@ -1,12 +1,14 @@
-"""API web de Hilo (FastAPI).
+"""Hilo web API (FastAPI).
 
-Arranca en local con:  uv run uvicorn app.main:app --reload
+Run it locally with:  uv run uvicorn app.main:app --reload
 
-- Panel del experto:   http://127.0.0.1:8000/panel/llamada_01
-- Página del cliente:  http://127.0.0.1:8000/decision/llamada_01
+- Advisor panel:   http://127.0.0.1:8000/panel/llamada_01
+- Client page:     http://127.0.0.1:8000/decision/llamada_01
+
+English by default; ``?lang=es`` switches to Spanish and is remembered in a cookie.
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError
 
@@ -15,27 +17,55 @@ from hilo.borrador import crear_borrador, ficha_actual, finalistas_por_momento
 from hilo.catalogo import cargar_catalogo
 from hilo.comparativa import describir_deseo
 from hilo.escenarios import CriterioDesconocido, simular
+from hilo.idioma import COOKIE, IDIOMAS, _, elegir, restaurar, usar
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
-from hilo.pagina import NOMBRES, entorno, generar_html
+from hilo.pagina import entorno, generar_html, nombre_criterio
 from hilo.preguntas import responder_desde_ficha
 from hilo.transcripcion import leer, llamadas_disponibles, parsear
 
 app = FastAPI(
     title="Hilo",
-    description="La videollamada con un experto, convertida en una ficha de decisión.",
+    description="A video call with an expert, turned into a decision page.",
     version="0.2.0",
 )
 
 catalogo = cargar_catalogo()
 
 
+@app.middleware("http")
+async def idioma_de_la_peticion(request: Request, call_next):
+    """English by default; ``?lang=es`` switches language and a cookie remembers it."""
+    pedido = request.query_params.get("lang")
+    token = usar(pedido if pedido in IDIOMAS else elegir(request.cookies.get(COOKIE)))
+    try:
+        respuesta = await call_next(request)
+    finally:
+        restaurar(token)
+    if pedido in IDIOMAS:
+        respuesta.set_cookie(COOKIE, pedido, max_age=60 * 60 * 24 * 365, samesite="lax")
+    return respuesta
+
+
+def _borrador_traducido(borrador: FichaDecision) -> dict:
+    """The draft for the panel, with the call's content in the current language."""
+    datos = borrador.model_dump(mode="json")
+    for c in datos["criterios"]:
+        c["cita"] = _(c["cita"])
+    datos["dudas_pendientes"] = [_(d) for d in datos["dudas_pendientes"]]
+    for clip in datos["clips"]:
+        clip["tema"] = _(clip["tema"])
+    if datos.get("recomendacion"):
+        datos["recomendacion"]["motivo"] = _(datos["recomendacion"]["motivo"])
+    return datos
+
+
 def _comprobar_llamada(llamada: str) -> None:
     if llamada not in llamadas_disponibles():
-        raise HTTPException(status_code=404, detail="Llamada no encontrada")
+        raise HTTPException(status_code=404, detail=_("Call not found"))
 
 
 def _resumen_llamada(llamada: str) -> dict:
-    """Datos para la tarjeta de cada llamada en la página de inicio."""
+    """Data for each call's card on the home page."""
     texto = leer(llamada)
     caso = next((l.split(":", 1)[1].strip() for l in texto.splitlines() if l.startswith("# Caso")), "")
     ficha = ficha_actual(llamada)
@@ -44,7 +74,7 @@ def _resumen_llamada(llamada: str) -> dict:
         "cliente": ficha.cliente.nombre,
         "experto": ficha.experto.replace("_", " ").title(),
         "fecha": ficha.fecha_llamada,
-        "caso": caso or "El caso típico: no sabe cómo decidirse.",
+        "caso": _(caso) if caso else _("The typical case: they can't make up their mind."),
         "finalistas": [catalogo[m].nombre for m in ficha.finalistas],
         "finalistas_ids": list(ficha.finalistas),
         "enviada": ficha.estado != EstadoFicha.BORRADOR,
@@ -67,16 +97,16 @@ def listar_modelos() -> list[ModeloCoche]:
 @app.get("/modelos/{modelo_id}")
 def ver_modelo(modelo_id: str) -> ModeloCoche:
     if modelo_id not in catalogo:
-        raise HTTPException(status_code=404, detail="Modelo no encontrado")
+        raise HTTPException(status_code=404, detail=_("Model not found"))
     return catalogo[modelo_id]
 
 
-# --- Página del cliente ------------------------------------------------------
+# --- Client page ---------------------------------------------------------------
 
 
 @app.get("/decision/{llamada}", response_class=HTMLResponse)
 def tu_decision(llamada: str, invitado: bool = False) -> str:
-    """``?invitado=1`` es el enlace que el cliente comparte con su familia para que vote."""
+    """``?invitado=1`` is the link the client shares with their family so they can vote."""
     _comprobar_llamada(llamada)
     ficha = ficha_actual(llamada)
     return generar_html(ficha, catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada,
@@ -85,7 +115,7 @@ def tu_decision(llamada: str, invitado: bool = False) -> str:
                         decision=almacen.cargar_decision(llamada), invitado=invitado)
 
 
-# --- Panel del experto -------------------------------------------------------
+# --- Advisor panel ---------------------------------------------------------------
 
 
 @app.get("/panel/{llamada}", response_class=HTMLResponse)
@@ -96,21 +126,21 @@ def panel(llamada: str) -> str:
 
 @app.get("/api/panel/{llamada}")
 def datos_panel(llamada: str) -> dict:
-    """Todo lo que el panel necesita para «reproducir» la llamada."""
+    """Everything the panel needs to "replay" the call, in the current language."""
     _comprobar_llamada(llamada)
     borrador = crear_borrador(llamada)
     guardada = almacen.cargar(llamada)
     return {
         "llamada": llamada,
-        "lineas": [l.__dict__ for l in parsear(leer(llamada))],
+        "lineas": [{**l.__dict__, "texto": _(l.texto)} for l in parsear(leer(llamada))],
         "criterios": [
-            {**c.model_dump(mode="json"),
-             "nombre": NOMBRES.get(c.criterio, c.criterio.replace("_", " ").capitalize()),
+            {**c.model_dump(mode="json"), "cita": _(c.cita),
+             "nombre": nombre_criterio(c.criterio),
              "deseo": describir_deseo(c)}
             for c in borrador.criterios
         ],
         "finalistas_por_momento": finalistas_por_momento(borrador.criterios),
-        "borrador": borrador.model_dump(mode="json"),
+        "borrador": _borrador_traducido(borrador),
         "estado": (guardada or borrador).estado.value,
         "modelos": {m.id: {"nombre": m.nombre, "precio": m.precio_tarifa_eur, "plazas": m.plazas,
                            "autonomia": m.autonomia_wltp_km} for m in catalogo.values()},
@@ -118,7 +148,7 @@ def datos_panel(llamada: str) -> dict:
 
 
 class Aprobacion(BaseModel):
-    """Lo que el experto revisa y confirma antes de enviar la ficha."""
+    """What the advisor reviews and confirms before sending the page."""
 
     recomendado: str
     motivo: str = Field(min_length=1)
@@ -127,11 +157,11 @@ class Aprobacion(BaseModel):
 
 @app.post("/api/fichas/{llamada}/aprobar")
 def aprobar(llamada: str, datos: Aprobacion) -> dict:
-    """El experto aprueba con un clic: la ficha pasa a «aprobada» y luego a «enviada»."""
+    """The advisor approves with one click: the record goes to "approved" and then "sent"."""
     _comprobar_llamada(llamada)
     guardada = almacen.cargar(llamada)
     if guardada and guardada.estado != EstadoFicha.BORRADOR:
-        raise HTTPException(status_code=409, detail="Esta ficha ya está aprobada")
+        raise HTTPException(status_code=409, detail=_("This page is already approved"))
     borrador = guardada or crear_borrador(llamada)
     try:
         editada = FichaDecision.model_validate(
@@ -151,7 +181,7 @@ def aprobar(llamada: str, datos: Aprobacion) -> dict:
 
 @app.post("/api/fichas/{llamada}/reiniciar")
 def reiniciar(llamada: str) -> RedirectResponse:
-    """Borra la ficha guardada para repetir la demo desde cero."""
+    """Deletes the saved record to replay the demo from scratch."""
     _comprobar_llamada(llamada)
     almacen.borrar(llamada)
     almacen.borrar_preguntas(llamada)
@@ -161,7 +191,7 @@ def reiniciar(llamada: str) -> RedirectResponse:
     return RedirectResponse(f"/panel/{llamada}", status_code=303)
 
 
-# --- Preguntas del cliente al experto ----------------------------------------
+# --- Client questions to the advisor ----------------------------------------------
 
 
 class Pregunta(BaseModel):
@@ -176,30 +206,30 @@ def ver_preguntas(llamada: str) -> list[dict]:
 
 @app.post("/api/preguntas/{llamada}", status_code=201)
 def preguntar(llamada: str, pregunta: Pregunta) -> dict:
-    """El cliente pregunta desde «Tu decisión».
+    """The client asks from "Your decision".
 
-    Si la respuesta está en las fichas oficiales, Hilo contesta al momento (sin API).
-    La pregunta llega siempre al panel del experto.
+    If the answer is on the official sheets, Hilo answers right away (no API).
+    The question always reaches the expert's panel.
     """
     _comprobar_llamada(llamada)
     texto = pregunta.texto.strip()
     if not texto:
-        raise HTTPException(status_code=422, detail="Escribe tu pregunta")
+        raise HTTPException(status_code=422, detail=_("Write your question"))
     respuesta = responder_desde_ficha(texto, ficha_actual(llamada), catalogo)
     return almacen.guardar_pregunta(llamada, texto, respuesta)
 
 
 @app.post("/api/preguntas/{llamada}/{pregunta_id}/responder")
 def responder(llamada: str, pregunta_id: int, respuesta: Pregunta) -> dict:
-    """El experto contesta desde su panel."""
+    """The advisor answers from their panel."""
     _comprobar_llamada(llamada)
     guardada = almacen.responder_pregunta(llamada, pregunta_id, respuesta.texto.strip())
     if guardada is None:
-        raise HTTPException(status_code=404, detail="Pregunta no encontrada")
+        raise HTTPException(status_code=404, detail=_("Question not found"))
     return guardada
 
 
-# --- Siguiente paso: reservar prueba, pedir presupuesto o volver a hablar ------
+# --- Next step: book a test drive, ask for a quote or talk again --------------------
 
 
 def _solicitud(llamada: str) -> dict | None:
@@ -228,7 +258,7 @@ def ver_solicitud(llamada: str) -> dict | None:
 
 @app.post("/api/solicitud/{llamada}", status_code=201)
 def solicitar(llamada: str, datos: Solicitud) -> dict:
-    """El cliente pide el siguiente paso; le llega al experto en su panel."""
+    """The client requests the next step; the advisor gets it in their panel."""
     _comprobar_llamada(llamada)
     ficha = ficha_actual(llamada)
     try:
@@ -241,15 +271,15 @@ def solicitar(llamada: str, datos: Solicitud) -> dict:
 
 @app.post("/api/solicitud/{llamada}/confirmar")
 def confirmar(llamada: str, datos: Confirmacion) -> dict:
-    """El experto confirma desde su panel."""
+    """The advisor confirms from their panel."""
     _comprobar_llamada(llamada)
     if almacen.cargar_solicitud(llamada) is None:
-        raise HTTPException(status_code=404, detail="El cliente aún no ha pedido nada")
+        raise HTTPException(status_code=404, detail=_("The client hasn't requested anything yet"))
     almacen.confirmar_solicitud(llamada, (datos.nota or "").strip())
     return _solicitud(llamada)
 
 
-# --- «¿Y si…?» -----------------------------------------------------------------
+# --- "What if…?" ---------------------------------------------------------------------
 
 
 class YSi(BaseModel):
@@ -259,7 +289,7 @@ class YSi(BaseModel):
 
 @app.post("/api/y_si/{llamada}")
 def y_si(llamada: str, datos: YSi) -> dict:
-    """Simula un cambio en una necesidad con las mismas reglas de la llamada. No guarda nada."""
+    """Simulates a change in one need with the same rules as the call. Saves nothing."""
     _comprobar_llamada(llamada)
     try:
         return simular(ficha_actual(llamada), catalogo, datos.criterio, datos.valor)
@@ -267,7 +297,7 @@ def y_si(llamada: str, datos: YSi) -> dict:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
 
-# --- Decidir en familia ----------------------------------------------------------
+# --- Decide as a family ------------------------------------------------------------
 
 
 class Voto(BaseModel):
@@ -278,7 +308,7 @@ class Voto(BaseModel):
 
 def _es_finalista(llamada: str, modelo: str) -> None:
     if modelo not in ficha_actual(llamada).finalistas:
-        raise HTTPException(status_code=422, detail="Elige uno de los finalistas")
+        raise HTTPException(status_code=422, detail=_("Choose one of the finalists"))
 
 
 @app.get("/api/familia/{llamada}")
@@ -289,16 +319,16 @@ def ver_votos(llamada: str) -> list[dict]:
 
 @app.post("/api/familia/{llamada}", status_code=201)
 def votar(llamada: str, voto: Voto) -> list[dict]:
-    """Cada persona de la familia elige su favorito y deja un comentario. Un voto por nombre."""
+    """Each family member picks a favourite and leaves a comment. One vote per name."""
     _comprobar_llamada(llamada)
     nombre = voto.nombre.strip()
     if not nombre:
-        raise HTTPException(status_code=422, detail="Escribe tu nombre")
+        raise HTTPException(status_code=422, detail=_("Write your name"))
     _es_finalista(llamada, voto.modelo)
     return almacen.guardar_voto(llamada, nombre, voto.modelo, (voto.comentario or "").strip())
 
 
-# --- «Ya he decidido» ------------------------------------------------------------
+# --- "I've decided" -----------------------------------------------------------------
 
 
 class Eleccion(BaseModel):
@@ -314,7 +344,7 @@ def ver_decision(llamada: str) -> dict | None:
 
 @app.post("/api/decision/{llamada}", status_code=201)
 def decidir(llamada: str, eleccion: Eleccion) -> dict:
-    """El cliente cierra su ficha con su elección; el experto lo ve y prepara la oferta."""
+    """The client closes their page with their choice; the advisor sees it and prepares the offer."""
     _comprobar_llamada(llamada)
     _es_finalista(llamada, eleccion.modelo)
     return almacen.guardar_decision(llamada, eleccion.modelo, (eleccion.comentario or "").strip())

@@ -1,13 +1,13 @@
-"""Respuestas al momento a las dudas del cliente, sin modelo de lenguaje.
+"""Instant answers to the client's questions, without a language model.
 
-Cuando el cliente pregunta algo que ya está en las fichas oficiales (precio,
-autonomía, maletero…), Hilo contesta al instante con esas cifras. Todo lo demás
-lo contesta el experto desde su panel; y aunque Hilo conteste, el experto ve
-siempre la pregunta por si quiere añadir algo.
+When the client asks something that is already on the official sheets (price,
+range, boot…), Hilo answers right away with those figures. Everything else is
+answered by the advisor from their panel; and even when Hilo answers, the
+advisor always sees the question in case they want to add something.
 
-Son reglas por palabras clave a propósito: cero gasto de API y cero cifras
-inventadas. En modo real se podría cambiar por el modelo de lenguaje con las
-mismas herramientas que el conector MCP.
+These are keyword rules on purpose: zero API spend and zero made-up figures.
+They understand questions in English and Spanish. In real mode they could be
+replaced by the language model with the same tools as the MCP connector.
 """
 
 from __future__ import annotations
@@ -16,35 +16,41 @@ import re
 import unicodedata
 
 from hilo.comparativa import _formatear
+from hilo.idioma import _
 from hilo.modelos import FichaDecision, ModeloCoche
 
-# tema -> (palabras clave sin tildes, cómo se escribe el dato de un modelo)
+# topic -> (keywords without accents, in Spanish and English; how a model's figure is written)
 TEMAS: dict[str, tuple[tuple[str, ...], callable]] = {
-    "precio": (("precio", "cuesta", "cuest", "vale ", "dinero", "euros", "€", "pagar", "caro", "barato"),
-               lambda m: _formatear(m.precio_tarifa_eur, "€") + " de tarifa"),
-    "autonomia": (("autonomia", "kilometros", " km", "llegar", "viaje", "aguanta", "bateria"),
+    "precio": (("precio", "cuesta", "cuest", "vale ", "dinero", "euros", "€", "pagar", "caro", "barato",
+                "price", "cost", "how much", "money", "expensive", "cheap"),
+               lambda m: _("{precio} list price", precio=_formatear(m.precio_tarifa_eur, "€"))),
+    "autonomia": (("autonomia", "kilometros", " km", "llegar", "viaje", "aguanta", "bateria",
+                   "range", "battery", "trip", "kilometres", "kilometers", "miles"),
                   lambda m: _formatear(m.autonomia_wltp_km, "km") + " WLTP"
-                  + (f" ({_formatear(m.autonomia_electrica_km, 'km')} en eléctrico)"
+                  + (_(" ({km} electric)", km=_formatear(m.autonomia_electrica_km, "km"))
                      if m.autonomia_electrica_km and m.autonomia_electrica_km != m.autonomia_wltp_km else "")),
-    "carga": (("carga", "cargar", "enchuf", "cargador", "wallbox"),
-              lambda m: f"carga en casa a {_formatear(m.carga_ac_kw, 'kW')}"
-              + (f", rápida del 10 al 80 % en {_formatear(m.carga_dc_10_80_min, 'min')}" if m.carga_dc_10_80_min else "")
-              if m.carga_ac_kw else "no se enchufa"),
-    "maletero": (("maletero", "equipaje", "maleta", "litros", "carrito", "cabe"),
-                 lambda m: _formatear(m.maletero_litros, "l") + " de maletero"),
-    "plazas": (("plazas", "asientos", "sentar", "caben", "siete", "cinco", "ninos", "familia"),
-               lambda m: f"{m.plazas} plazas"),
-    "etiqueta": (("etiqueta", "dgt", "zona de bajas", "zbe", "centro"),
-                 lambda m: f"etiqueta {m.etiqueta_dgt}"),
-    "garantia": (("garantia",),
-                 lambda m: f"{m.garantia_anos} años de garantía"
-                 + (f" y {m.garantia_bateria_anos} de batería" if m.garantia_bateria_anos else "")),
-    "potencia": (("potencia", "caballos", " cv", "acelera", "corre "),
-                 lambda m: f"{m.potencia_cv} CV, de 0 a 100 en {_formatear(m.aceleracion_0_100_s, 's')}"),
-    "tamano": (("largo", "mide", "medida", "tamano", "aparcar"),
-               lambda m: f"{_formatear(m.longitud_mm, 'mm')} de largo"),
+    "carga": (("carga", "cargar", "enchuf", "cargador", "wallbox", "charg", "plug"),
+              lambda m: (_("home charging at {kw}", kw=_formatear(m.carga_ac_kw, "kW"))
+                         + (_(", fast 10 to 80% in {min}", min=_formatear(m.carga_dc_10_80_min, "min"))
+                            if m.carga_dc_10_80_min else ""))
+              if m.carga_ac_kw else _("it doesn't plug in")),
+    "maletero": (("maletero", "equipaje", "maleta", "litros", "carrito", "cabe",
+                  "boot", "trunk", "luggage", "suitcase", "litres", "liters", "pushchair", "stroller", "fit"),
+                 lambda m: _("{litros} boot", litros=_formatear(m.maletero_litros, "l"))),
+    "plazas": (("plazas", "asientos", "sentar", "caben", "siete", "cinco", "ninos", "familia",
+                "seats", "seat ", "seven", "five", "kids", "children", "family"),
+               lambda m: _("{n} seats", n=m.plazas)),
+    "etiqueta": (("etiqueta", "dgt", "zona de bajas", "zbe", "centro", "label", "low emission", "city centre"),
+                 lambda m: _("{etiqueta} label", etiqueta=m.etiqueta_dgt)),
+    "garantia": (("garantia", "warranty", "guarantee"),
+                 lambda m: _("{anos}-year warranty", anos=m.garantia_anos)
+                 + (_(" and {anos} on the battery", anos=m.garantia_bateria_anos) if m.garantia_bateria_anos else "")),
+    "potencia": (("potencia", "caballos", " cv", "acelera", "corre ", "power", "horsepower", " hp", "accelerat", "fast "),
+                 lambda m: _("{cv} hp, 0 to 100 in {s}", cv=m.potencia_cv, s=_formatear(m.aceleracion_0_100_s, "s"))),
+    "tamano": (("largo", "mide", "medida", "tamano", "aparcar", "long", "length", "size", "park"),
+               lambda m: _("{mm} long", mm=_formatear(m.longitud_mm, "mm"))),
 }
-POR_QUE = ("por que", "recomend", "elegir", "decidir")
+POR_QUE = ("por que", "recomend", "elegir", "decidir", "why", "choose", "decide")
 
 
 def _normalizar(texto: str) -> str:
@@ -53,9 +59,9 @@ def _normalizar(texto: str) -> str:
 
 
 def responder_desde_ficha(texto: str, ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> str | None:
-    """Una respuesta con cifras de las fichas oficiales, o None si no se sabe."""
+    """An answer with figures from the official sheets, or None if Hilo doesn't know."""
     t = _normalizar(texto)
-    temas = [tema for tema, (claves, _) in TEMAS.items() if any(c in t for c in claves)]
+    temas = [tema for tema, (claves, _escribir) in TEMAS.items() if any(c in t for c in claves)]
     partes = []
     if temas:
         for mid in ficha.finalistas:
@@ -65,7 +71,8 @@ def responder_desde_ficha(texto: str, ficha: FichaDecision, catalogo: dict[str, 
     rec = ficha.recomendacion
     if rec and any(c in t for c in POR_QUE):
         experto = ficha.experto.replace("_", " ").title()
-        partes.append(f"{experto} te recomendó el {catalogo[rec.modelo].nombre}: «{rec.motivo}»")
+        partes.append(_("{experto} recommended the {modelo} to you: “{motivo}”", experto=experto,
+                        modelo=catalogo[rec.modelo].nombre, motivo=_(rec.motivo)))
     if not partes:
         return None
     return re.sub(r"\s+", " ", " ".join(partes)).strip()

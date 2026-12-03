@@ -1,4 +1,4 @@
-"""Carga las fichas oficiales de producto desde ``data/fichas``."""
+"""Loads the official product sheets from ``data/fichas``."""
 
 from __future__ import annotations
 
@@ -12,18 +12,18 @@ DIR_FICHAS = RAIZ / "data" / "fichas"
 
 
 def cargar_catalogo(directorio: Path = DIR_FICHAS) -> dict[str, ModeloCoche]:
-    """Devuelve {id: ModeloCoche}. Falla si un archivo no cumple el formato."""
+    """Returns {id: ModeloCoche}. Fails if a file does not match the format."""
     catalogo: dict[str, ModeloCoche] = {}
     for ruta in sorted(directorio.glob("*.json")):
         modelo = ModeloCoche.model_validate(json.loads(ruta.read_text(encoding="utf-8")))
         if modelo.id != ruta.stem:
-            raise ValueError(f"{ruta.name}: el id «{modelo.id}» no coincide con el nombre del archivo")
+            raise ValueError(f"{ruta.name}: the id \"{modelo.id}\" does not match the file name")
         catalogo[modelo.id] = modelo
     return catalogo
 
 
 def comprobar_contra_catalogo(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> None:
-    """Falla si la ficha menciona modelos que no existen en el catálogo."""
+    """Fails if the record mentions models that are not in the catalogue."""
     desconocidos = [m for m in ficha.finalistas if m not in catalogo]
     if desconocidos:
-        raise ValueError(f"finalistas fuera del catálogo: {', '.join(desconocidos)}")
+        raise ValueError(f"finalists not in the catalogue: {', '.join(desconocidos)}")

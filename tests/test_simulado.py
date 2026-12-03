@@ -15,7 +15,7 @@ def test_modo_simulado_extrae_sin_api(llamada):
 
 
 def test_modo_simulado_no_acepta_otras_llamadas():
-    with pytest.raises(ErrorLLM, match="modo simulado"):
+    with pytest.raises(ErrorLLM, match="simulated mode"):
         extraer_criterios("[00:01] A: hola", cliente=ClienteSimulado(), modelo="claude-opus-5-5")
 
 

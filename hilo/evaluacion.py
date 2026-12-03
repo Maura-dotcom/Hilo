@@ -1,12 +1,12 @@
-"""Mide la extracción de criterios contra las fichas escritas a mano.
+"""Measures criteria extraction against the hand-written records.
 
-Uso (en modo simulado no gasta nada; con HILO_MODO=real necesita credenciales y gasta tokens):
+Usage (simulated mode costs nothing; HILO_MODO=real needs credentials and spends tokens):
 
-    uv run python -m hilo.evaluacion            # todas las llamadas
-    uv run python -m hilo.evaluacion llamada_01 # solo una
+    uv run python -m hilo.evaluacion            # all calls
+    uv run python -m hilo.evaluacion llamada_01 # just one
 
-Guarda lo extraído en ``data/extraidos/`` y muestra la métrica del plan:
-criterios bien extraídos = criterios correctos / criterios esperados (objetivo: 90%).
+Saves what was extracted in ``data/extraidos/`` and shows the plan's metric:
+criteria extracted correctly = correct criteria / expected criteria (target: 90%).
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ class Resultado:
 
 
 def comparar(llamada: str, extraidos: list[Criterio], esperados: list[Criterio]) -> Resultado:
-    """Compara por nombre de criterio y, si coincide, revisa la importancia."""
+    """Compares by criterion name and, if it matches, checks the importance."""
     por_nombre = {c.criterio: c for c in extraidos}
     r = Resultado(llamada=llamada, esperados=len(esperados))
     for e in esperados:
@@ -64,8 +64,8 @@ def main(argv: list[str]) -> int:
     from hilo.llm import crear_cliente, modo
 
     if modo() == "simulado":
-        print("Modo simulado: las respuestas salen de data/evaluacion, así que el resultado")
-        print("siempre es perfecto. Sirve para probar el sistema, no el modelo.\n")
+        print("Simulated mode: the answers come from data/evaluacion, so the result")
+        print("is always perfect. It tests the system, not the model.\n")
     llamadas = argv or sorted(p.stem for p in DIR_TRANSCRIPCIONES.glob("*.txt"))
     cliente = crear_cliente()
     DIR_EXTRAIDOS.mkdir(exist_ok=True)
@@ -81,13 +81,13 @@ def main(argv: list[str]) -> int:
         total_esperados += r.esperados
         print(f"{llamada}: {len(r.aciertos)}/{r.esperados} ({r.cobertura:.0%})")
         if r.faltan:
-            print(f"  faltan: {', '.join(r.faltan)}")
+            print(f"  missing: {', '.join(r.faltan)}")
         if r.sobran:
-            print(f"  sobran: {', '.join(r.sobran)}")
+            print(f"  extra: {', '.join(r.sobran)}")
         if r.importancia_distinta:
-            print(f"  importancia distinta: {', '.join(r.importancia_distinta)}")
+            print(f"  different importance: {', '.join(r.importancia_distinta)}")
     if total_esperados:
-        print(f"\nTotal: {total_aciertos}/{total_esperados} ({total_aciertos / total_esperados:.0%}) · objetivo 90%")
+        print(f"\nTotal: {total_aciertos}/{total_esperados} ({total_aciertos / total_esperados:.0%}) · target 90%")
     return 0
 
 

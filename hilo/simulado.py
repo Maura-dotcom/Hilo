@@ -1,11 +1,11 @@
-"""Modo simulado: responde como el modelo de lenguaje sin llamar a la API.
+"""Simulated mode: answers like the language model without calling the API.
 
-Sirve para desarrollar, hacer la demo y ejecutar todo sin clave ni gasto.
-Las respuestas salen de las fichas escritas a mano en ``data/evaluacion``,
-así que solo funciona con las llamadas de ``data/transcripciones``.
+Used to develop, run the demo and run everything with no key and no cost.
+The answers come from the hand-written records in ``data/evaluacion``,
+so it only works with the calls in ``data/transcripciones``.
 
-Ojo: en este modo la evaluación siempre sale perfecta. No mide nada del
-modelo; solo comprueba que el resto del sistema funciona.
+Note: in this mode the evaluation always comes out perfect. It measures nothing
+about the model; it only checks that the rest of the system works.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ DIR_EVALUACION = RAIZ / "data" / "evaluacion"
 
 
 class ClienteSimulado:
-    """Imita ``anthropic.Anthropic().beta.messages.parse``."""
+    """Mimics ``anthropic.Anthropic().beta.messages.parse``."""
 
     def __init__(self) -> None:
         self.beta = SimpleNamespace(messages=SimpleNamespace(parse=self._parse))
@@ -43,8 +43,8 @@ def _llamada_en(texto: str) -> str:
     from hilo.llm import ErrorLLM
 
     raise ErrorLLM(
-        "en modo simulado solo se pueden usar las llamadas de data/transcripciones; "
-        "pon HILO_MODO=real para usar la API"
+        "in simulated mode only the calls in data/transcripciones can be used; "
+        "set HILO_MODO=real to use the API"
     )
 
 
@@ -63,5 +63,5 @@ def _criterios(esperada: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-# Un generador de respuesta por cada formato que se le pide al modelo.
+# One answer generator for each format the model is asked for.
 _RESPUESTAS = {"CriteriosExtraidos": _criterios}

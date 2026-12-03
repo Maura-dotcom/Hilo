@@ -1,8 +1,8 @@
-"""«Qué ha cambiado desde tu llamada»: precio, stock y ofertas de tus finalistas.
+""""What's changed since your call": price, stock and offers for your finalists.
 
-En el prototipo los avisos son simulados (``data/aurea/novedades.json``). En un
-concesionario real vendrían de su sistema de stock y tarifas. Si un precio baja,
-se vuelve a comprobar con la misma regla si ahora entra en el presupuesto.
+In the prototype the notices are simulated (``data/aurea/novedades.json``). At a
+real dealership they would come from its stock and pricing system. If a price
+drops, the same rule checks again whether it now fits the budget.
 """
 
 from __future__ import annotations
@@ -13,10 +13,10 @@ from functools import lru_cache
 
 from hilo.catalogo import RAIZ
 from hilo.comparativa import evaluar
+from hilo.idioma import _, euros, fecha_corta
 from hilo.modelos import FichaDecision, ModeloCoche
 
 RUTA = RAIZ / "data" / "aurea" / "novedades.json"
-MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
 @lru_cache
@@ -24,12 +24,8 @@ def _todas() -> list[dict]:
     return json.loads(RUTA.read_text(encoding="utf-8"))["novedades"]
 
 
-def _euros(n: int) -> str:
-    return f"{n:,} €".replace(",", ".")
-
-
 def novedades(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> list[dict]:
-    """Las novedades de los finalistas del cliente, las más recientes primero."""
+    """News about the client's finalists, most recent first."""
     presupuesto = next((c for c in ficha.criterios if c.criterio == "presupuesto_eur"), None)
     salida = []
     for n in _todas():
@@ -37,18 +33,19 @@ def novedades(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> list[di
             continue
         modelo = catalogo[n["modelo"]]
         dia = ficha.fecha_llamada + timedelta(days=n["dias_despues"])
-        aviso = {**n, "nombre_modelo": modelo.nombre, "fecha": f"{dia.day} {MESES[dia.month - 1]}", "orden": n["dias_despues"]}
+        aviso = {**n, "titulo": _(n["titulo"]), "texto": _(n["texto"]), "nombre_modelo": modelo.nombre,
+                 "fecha": fecha_corta(dia), "orden": n["dias_despues"]}
         if n.get("precio_nuevo_eur"):
             antes, ahora = modelo.precio_tarifa_eur, n["precio_nuevo_eur"]
-            aviso.update(precio_antes=_euros(antes), precio_ahora=_euros(ahora), ahorro=_euros(antes - ahora))
+            aviso.update(precio_antes=euros(antes), precio_ahora=euros(ahora), ahorro=euros(antes - ahora))
             if presupuesto:
                 cumplia = evaluar(modelo, presupuesto)
                 cumple = evaluar(modelo.model_copy(update={"precio_tarifa_eur": ahora}), presupuesto)
                 if cumple and not cumplia:
-                    aviso["efecto"] = "Ahora entra en tu presupuesto."
+                    aviso["efecto"] = _("It now fits your budget.")
                 elif cumple:
-                    aviso["efecto"] = "Sigue dentro de tu presupuesto, con más margen."
+                    aviso["efecto"] = _("Still within your budget, with more room to spare.")
                 elif cumple is False:
-                    aviso["efecto"] = "Aun así, sigue por encima de tu presupuesto."
+                    aviso["efecto"] = _("Even so, it's still over your budget.")
         salida.append(aviso)
     return sorted(salida, key=lambda a: -a["orden"])

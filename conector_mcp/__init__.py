@@ -1,1 +1,1 @@
-"""Conector MCP: el asistente de IA del cliente consulta su ficha de decisión."""
+"""MCP connector: the client's AI assistant reads their decision record."""

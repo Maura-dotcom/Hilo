@@ -1,10 +1,10 @@
-"""Extrae los criterios del cliente a partir de la transcripción de una llamada.
+"""Extracts the client's criteria from a call transcript.
 
-Flujo:
-1. El modelo lee la transcripción y devuelve criterios con un formato fijo.
-2. Nuestro código los valida con Pydantic (``hilo.modelos.Criterio``) y
-   comprueba que cada «momento» existe de verdad en la llamada.
-3. Si algo falla, se reintenta una vez explicándole al modelo el error.
+Flow:
+1. The model reads the transcript and returns criteria in a fixed format.
+2. Our code validates them with Pydantic (``hilo.modelos.Criterio``) and
+   checks that each "momento" (timestamp) really exists in the call.
+3. If something fails, it retries once, explaining the error to the model.
 """
 
 from __future__ import annotations
@@ -18,45 +18,45 @@ from pydantic import BaseModel, Field, ValidationError
 from hilo.llm import ClienteLLM, ErrorLLM, crear_cliente, pedir_estructurado
 from hilo.modelos import Criterio
 
-# Nombres recomendados. El modelo puede crear otros (en snake_case) si
-# ninguno encaja, pero así las llamadas se pueden comparar entre sí.
+# Recommended names. The model can create others (in snake_case) if
+# none fits, but this way calls can be compared with each other.
 VOCABULARIO = {
-    "presupuesto_eur": "dinero máximo que quiere gastar (valor tipo '<= 38000')",
-    "plazas": "número de plazas que necesita (valor numérico)",
-    "autonomia_km": "autonomía mínima que pide (valor tipo '>= 400')",
-    "carga": "dónde puede cargar el coche (garaje, calle, trabajo...)",
-    "maletero": "necesidad de espacio de carga",
-    "km_diarios": "kilómetros que hace en un día normal (valor numérico)",
-    "facil_de_aparcar": "necesita un coche pequeño o fácil de aparcar",
-    "posicion_conduccion": "preferencia de altura al volante",
-    "etiqueta_dgt": "etiqueta ambiental que necesita (por ejemplo '0')",
-    "traccion": "necesidad de tracción total",
+    "presupuesto_eur": "most money they want to spend (value like '<= 38000')",
+    "plazas": "number of seats they need (numeric value)",
+    "autonomia_km": "minimum range they ask for (value like '>= 400')",
+    "carga": "where they can charge the car (garage, street, work...)",
+    "maletero": "need for luggage space",
+    "km_diarios": "kilometres they drive on a normal day (numeric value)",
+    "facil_de_aparcar": "needs a small car or one that is easy to park",
+    "posicion_conduccion": "preference for a high or low driving position",
+    "etiqueta_dgt": "environmental label they need (for example '0')",
+    "traccion": "need for all-wheel drive",
 }
 
-SISTEMA = """Eres el asistente de un experto de ventas de coches durante una videollamada.
-Tu trabajo es leer la transcripción y anotar los CRITERIOS DEL CLIENTE: lo que el cliente
-necesita o quiere, tal y como lo dice él.
+SISTEMA = """You are the assistant of a car sales expert during a video call.
+Your job is to read the transcript and note down the CLIENT'S CRITERIA: what the client
+needs or wants, as they put it.
 
-Reglas:
-- Solo criterios del cliente. No anotes lo que propone el experto ni datos de los coches.
-- Un criterio por tema. Si el cliente cambia de opinión, quédate con lo último que decide.
-- "momento" es la marca de tiempo [mm:ss] de la línea donde el cliente lo dice, copiada tal cual.
-- "importancia": "alta" si el cliente lo presenta como imprescindible o lo repite;
-  "media" si es una preferencia clara pero negociable; "baja" si es contexto útil.
-- "valor" en texto breve. Si es un número exacto, escribe solo el número ("5").
-  Para límites usa ">= 400" o "<= 38000". No inventes cifras que el cliente no dijo.
-- "cita": copia literal y corta de la frase del cliente que lo justifica.
-- Usa estos nombres de criterio cuando encajen; si no, crea uno en snake_case:
+Rules:
+- Only the client's criteria. Don't note what the expert suggests or facts about the cars.
+- One criterion per topic. If the client changes their mind, keep the last thing they decide.
+- "momento" is the [mm:ss] timestamp of the line where the client says it, copied as is.
+- "importancia": "alta" if the client presents it as a must-have or repeats it;
+  "media" if it is a clear but negotiable preference; "baja" if it is useful context.
+- "valor" as short text, in the language of the call. If it is an exact number, write only
+  the number ("5"). For limits use ">= 400" or "<= 38000". Don't make up figures the client didn't say.
+- "cita": a short, literal copy of the client's sentence that supports it, in the language of the call.
+- Use these criterion names when they fit; otherwise, create one in snake_case:
 {vocabulario}"""
 
 
 class CriterioExtraido(BaseModel):
-    """Formato que pedimos al modelo (simple a propósito)."""
+    """The format we ask the model for (simple on purpose)."""
 
-    criterio: str = Field(description="nombre en snake_case")
+    criterio: str = Field(description="name in snake_case")
     valor: str
     importancia: Literal["alta", "media", "baja"]
-    momento: str = Field(description="marca de tiempo mm:ss de la transcripción")
+    momento: str = Field(description="mm:ss timestamp from the transcript")
     cita: str
 
 
@@ -65,7 +65,7 @@ class CriteriosExtraidos(BaseModel):
 
 
 def momentos_de(transcripcion: str) -> set[str]:
-    """Marcas de tiempo [mm:ss] que aparecen al principio de cada línea."""
+    """[mm:ss] timestamps at the start of each line."""
     return set(re.findall(r"^\[(\d{2}:\d{2})\]", transcripcion, re.M))
 
 
@@ -85,7 +85,7 @@ def _a_criterio(extraido: CriterioExtraido) -> Criterio:
 
 
 def validar(extraidos: CriteriosExtraidos, transcripcion: str) -> tuple[list[Criterio], list[str]]:
-    """Convierte y valida. Devuelve (criterios válidos, errores encontrados)."""
+    """Converts and validates. Returns (valid criteria, errors found)."""
     momentos = momentos_de(transcripcion)
     criterios: list[Criterio] = []
     errores: list[str] = []
@@ -94,18 +94,18 @@ def validar(extraidos: CriteriosExtraidos, transcripcion: str) -> tuple[list[Cri
         try:
             c = _a_criterio(e)
         except ValidationError as err:
-            errores.append(f"criterio {i} ({e.criterio}): {err.errors()[0]['msg']}")
+            errores.append(f"criterion {i} ({e.criterio}): {err.errors()[0]['msg']}")
             continue
         if c.momento not in momentos:
-            errores.append(f"criterio {c.criterio}: el momento {c.momento} no existe en la transcripción")
+            errores.append(f"criterion {c.criterio}: the timestamp {c.momento} does not exist in the transcript")
             continue
         if c.criterio in vistos:
-            errores.append(f"criterio {c.criterio}: está repetido")
+            errores.append(f"criterion {c.criterio}: it is repeated")
             continue
         vistos.add(c.criterio)
         criterios.append(c)
     if not criterios:
-        errores.append("no se ha extraído ningún criterio")
+        errores.append("no criterion was extracted")
     return criterios, errores
 
 
@@ -115,12 +115,12 @@ def extraer_criterios(
     cliente: ClienteLLM | None = None,
     modelo: str | None = None,
 ) -> list[Criterio]:
-    """Extrae y valida los criterios. Reintenta una vez si hay errores."""
+    """Extracts and validates the criteria. Retries once if there are errors."""
     cliente = cliente or crear_cliente()
     sistema = SISTEMA.format(
         vocabulario="\n".join(f"  - {k}: {v}" for k, v in VOCABULARIO.items())
     )
-    peticion = f"<transcripcion>\n{transcripcion}\n</transcripcion>\n\nExtrae los criterios del cliente."
+    peticion = f"<transcripcion>\n{transcripcion}\n</transcripcion>\n\nExtract the client's criteria."
 
     errores: list[str] = []
     for intento in range(2):
@@ -132,13 +132,13 @@ def extraer_criterios(
         if not errores:
             return criterios
         if intento == 0:
-            # Un único mensaje nuevo con la respuesta anterior y sus errores.
+            # A single new message with the previous answer and its errors.
             peticion += (
-                f"\n\nUn primer intento devolvió:\n<intento>\n{extraidos.model_dump_json()}\n</intento>\n"
-                "Tiene estos errores:\n- " + "\n- ".join(errores) + "\n"
-                "Corrígelos y devuelve la lista completa de criterios."
+                f"\n\nA first attempt returned:\n<intento>\n{extraidos.model_dump_json()}\n</intento>\n"
+                "It has these errors:\n- " + "\n- ".join(errores) + "\n"
+                "Fix them and return the full list of criteria."
             )
-    raise ErrorLLM("extracción no válida tras reintentar: " + "; ".join(errores))
+    raise ErrorLLM("invalid extraction after retrying: " + "; ".join(errores))
 
 
 def extraer_de_archivo(ruta: Path, **kwargs) -> list[Criterio]:

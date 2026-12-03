@@ -1,11 +1,16 @@
-"""Extracción de criterios con un modelo falso (sin llamar a la API)."""
+"""Criteria extraction with a fake model (without calling the API)."""
 
 from types import SimpleNamespace
 
 import pytest
 
 from hilo.evaluacion import DIR_TRANSCRIPCIONES, comparar, esperados_de
-from hilo.extraccion import CriterioExtraido, CriteriosExtraidos, extraer_criterios, momentos_de
+from hilo.extraccion import (
+    CriterioExtraido,
+    CriteriosExtraidos,
+    extraer_criterios,
+    momentos_de,
+)
 from hilo.llm import ErrorLLM
 
 TRANSCRIPCION = """[00:57] Marta: Unos sesenta kilómetros al día.
@@ -72,13 +77,13 @@ def test_reintenta_si_el_momento_no_existe():
     assert len(criterios) == 3
     assert len(modelo.llamadas) == 2
     segundo = modelo.llamadas[1]["messages"][0]["content"]
-    assert "07:00 no existe" in segundo
+    assert "07:00 does not exist" in segundo
 
 
 def test_falla_tras_dos_intentos_malos():
     mala = CriteriosExtraidos(criterios=[ext("plazas", "5", "07:00")])
     modelo = ModeloFalso(mala, mala)
-    with pytest.raises(ErrorLLM, match="tras reintentar"):
+    with pytest.raises(ErrorLLM, match="after retrying"):
         extraer_criterios(TRANSCRIPCION, cliente=modelo, modelo="claude-opus-5-5")
 
 
@@ -86,12 +91,12 @@ def test_criterios_repetidos_cuentan_como_error():
     repetida = CriteriosExtraidos(criterios=[ext("plazas", "5", "01:35"), ext("plazas", "4", "01:35")])
     modelo = ModeloFalso(repetida, BUENA)
     extraer_criterios(TRANSCRIPCION, cliente=modelo, modelo="claude-opus-5-5")
-    assert "repetido" in modelo.llamadas[1]["messages"][0]["content"]
+    assert "repeated" in modelo.llamadas[1]["messages"][0]["content"]
 
 
 def test_rechazo_del_modelo():
     modelo = ModeloFalso(BUENA, stop_reason="refusal")
-    with pytest.raises(ErrorLLM, match="rechazó"):
+    with pytest.raises(ErrorLLM, match="refused"):
         extraer_criterios(TRANSCRIPCION, cliente=modelo, modelo="claude-opus-5-5")
 
 
