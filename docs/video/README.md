@@ -11,8 +11,8 @@ después de cambiar algo (necesita Node.js con Playwright y ffmpeg):
 ```bash
 HILO_DB=/tmp/demo.sqlite3 uv run uvicorn app.main:app --port 8000 &
 node docs/video/grabar_demo.js /tmp/video http://127.0.0.1:8000
-ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/1.1" -an -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart docs/video/demo.mp4
-ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/3.2,fps=6,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/video/demo.gif
+ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/1.12" -an -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart docs/video/demo.mp4
+ffmpeg -i /tmp/video/demo.webm -vf "setpts=PTS/3.3,fps=6,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/video/demo.gif
 ```
 
 Usa una base de datos aparte (`HILO_DB`) para no tocar tus datos, y deja la llamada 1 como al principio.

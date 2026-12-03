@@ -126,6 +126,9 @@ function cartela(titulo, subtitulo, pie) {
   await bajar(p, "#titulo-finalistas");
   await rotulo(p, "3", "Sus finalistas, comparados con lo que pidió. Las cifras salen de las fichas, nunca de la IA");
   await espera(4500);
+  await bajar(p, "#titulo-ysi", "start");
+  await rotulo(p, "3", "¿Y si un día fueran siete? Hilo lo recalcula con las mismas reglas, sin tocar la ficha");
+  await pulsar(p, ".opciones-ysi .boton"); await espera(3800);
   await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await espera(900);
 
   // 4 · Preguntar a Laura

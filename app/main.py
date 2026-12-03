@@ -14,6 +14,7 @@ from hilo import almacen
 from hilo.borrador import crear_borrador, ficha_actual, finalistas_por_momento
 from hilo.catalogo import cargar_catalogo
 from hilo.comparativa import describir_deseo
+from hilo.escenarios import CriterioDesconocido, simular
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
 from hilo.pagina import NOMBRES, entorno, generar_html
 from hilo.preguntas import responder_desde_ficha
@@ -78,7 +79,8 @@ def tu_decision(llamada: str) -> str:
     _comprobar_llamada(llamada)
     ficha = ficha_actual(llamada)
     return generar_html(ficha, catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada,
-                        solicitud=_solicitud(llamada), dias=reservas.dias_disponibles(ficha))
+                        solicitud=_solicitud(llamada), dias=reservas.dias_disponibles(ficha),
+                        lineas=parsear(leer(llamada)))
 
 
 # --- Panel del experto -------------------------------------------------------
@@ -241,3 +243,21 @@ def confirmar(llamada: str, datos: Confirmacion) -> dict:
         raise HTTPException(status_code=404, detail="El cliente aún no ha pedido nada")
     almacen.confirmar_solicitud(llamada, (datos.nota or "").strip())
     return _solicitud(llamada)
+
+
+# --- «¿Y si…?» -----------------------------------------------------------------
+
+
+class YSi(BaseModel):
+    criterio: str
+    valor: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/y_si/{llamada}")
+def y_si(llamada: str, datos: YSi) -> dict:
+    """Simula un cambio en una necesidad con las mismas reglas de la llamada. No guarda nada."""
+    _comprobar_llamada(llamada)
+    try:
+        return simular(ficha_actual(llamada), catalogo, datos.criterio, datos.valor)
+    except (CriterioDesconocido, ValidationError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e

@@ -86,8 +86,13 @@ def generar_html(
     llamada: str | None = None,
     solicitud: dict | None = None,
     dias: list | None = None,
+    lineas: list | None = None,
 ) -> str:
-    """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas."""
+    """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas.
+    Con ``lineas`` (la transcripción) se citan las palabras literales del experto en los momentos clave."""
+    from hilo.comparativa import evaluar, puntuar
+    from hilo.escenarios import propuestas
+
     comprobar_contra_catalogo(ficha, catalogo)
     experto = ficha.experto.replace("_", " ").title()
     texto_paso, boton = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
@@ -101,7 +106,60 @@ def generar_html(
         }
         for m in ficha.finalistas
     }
+    ordenados = sorted(ficha.criterios, key=lambda c: ORDEN_IMPORTANCIA[c.importancia.value])
+    necesidades = [
+        {
+            "nombre": nombre_criterio(c.criterio), "deseo": describir_deseo(c), "cita": c.cita, "momento": c.momento,
+            "importancia": c.importancia.value, "etiqueta_importancia": IMPORTANCIA[c.importancia.value],
+            "cumple": evaluar(modelo_recomendado, c) if modelo_recomendado else None,
+        }
+        for c in ordenados
+    ]
+    tarjetas = []
+    for m in ficha.finalistas:
+        cand = puntuar(catalogo[m], ficha.criterios)
+        comprobables = [c for c in ordenados if evaluar(catalogo[m], c) is not None]
+        tarjetas.append({
+            "modelo": catalogo[m], "es_rec": m == recomendado,
+            "motorizacion": MOTORIZACION.get(catalogo[m].motorizacion.value, ""),
+            "precio": f"{catalogo[m].precio_tarifa_eur:,} €".replace(",", "."),
+            "cumple": [nombre_criterio(c.criterio) for c in comprobables if evaluar(catalogo[m], c)],
+            "falla": [nombre_criterio(c) for c in cand.falla],
+            "puntos_fuertes": catalogo[m].puntos_fuertes[:3],
+        })
+    citas = []
+    if lineas:
+        for clip in ficha.clips:
+            dichas = [l.texto for l in lineas
+                      if l.hablante.lower() == ficha.experto and clip.inicio <= l.momento <= clip.fin]
+            if dichas:
+                texto = " ".join(dichas)
+                citas.append({"tema": clip.tema, "inicio": clip.inicio,
+                              "texto": texto if len(texto) <= 320 else texto[:317].rsplit(" ", 1)[0] + "…"})
+    if modelo_recomendado:
+        r = resumen[recomendado]
+        resumen_corto = (f"{experto} te recomienda el {modelo_recomendado.nombre}: cumple {r['si']} de {r['total']} "
+                         "de lo que pediste que se puede medir con las fichas oficiales.")
+    else:
+        resumen_corto = f"Tus finalistas, comparados con lo que le contaste a {experto}."
+    texto_asistente = "\n".join([
+        (f"Mi ficha de decisión de coche (Aurea Motors), tras mi videollamada con {experto} el "
+         f"{ficha.fecha_llamada.day} de {MESES[ficha.fecha_llamada.month - 1]}."),
+        "Lo que necesito: " + "; ".join(f"{n['nombre']}: {n['deseo']} ({n['etiqueta_importancia'].lower()})" for n in necesidades) + ".",
+        "Finalistas: " + "; ".join(
+            f"{t['modelo'].nombre} ({t['precio']}, {t['modelo'].plazas} plazas, {t['modelo'].autonomia_wltp_km} km WLTP, "
+            f"maletero {t['modelo'].maletero_litros} l)" for t in tarjetas) + ".",
+        (f"Recomendación de {experto}: {modelo_recomendado.nombre}. «{ficha.recomendacion.motivo}»" if modelo_recomendado else ""),
+        ("Dudas pendientes: " + "; ".join(ficha.dudas_pendientes) + "." if ficha.dudas_pendientes else ""),
+        "Las cifras son las de las fichas oficiales. Ayúdame a decidir sin inventar datos.",
+    ]).replace("\n\n", "\n").strip()
     return entorno.get_template("tu_decision.html").render(
+        necesidades=necesidades,
+        tarjetas=tarjetas,
+        citas=citas,
+        resumen_corto=resumen_corto,
+        texto_asistente=texto_asistente,
+        escenarios=propuestas(ficha) if llamada else [],
         ficha=ficha,
         experto=experto,
         iniciales=experto[:1].upper(),

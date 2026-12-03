@@ -168,6 +168,84 @@
 
   .barra-movil { display: none; }
 
+  /* En resumen */
+  .en-resumen { display: flex; gap: 14px; align-items: center; margin-top: 22px; padding: 14px 18px 14px 14px; max-width: 560px;
+    background: var(--superficie); border-radius: 18px; box-shadow: 0 1px 2px rgba(25,26,26,.04), 0 10px 30px rgba(25,26,26,.07); }
+  .en-resumen .avatar { width: 48px; height: 48px; }
+  .en-resumen small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
+  .en-resumen b { display: block; font-size: 16px; line-height: 1.35; }
+  .en-resumen span:last-child { display: block; color: var(--suave); font-size: 14px; margin-top: 2px; }
+  .intro { margin: -8px 0 18px; color: var(--suave); }
+
+  /* Lo que te dijo en la llamada */
+  .dijo { border-top: 1px solid var(--linea); padding: 18px 22px 22px; display: grid; gap: 12px; }
+  .cita-llamada { margin: 0; display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: start; }
+  .cita-llamada figcaption { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .cita-llamada blockquote { margin: 0; color: var(--tinta-2); font-size: 14.5px; line-height: 1.55; }
+  .mini-video { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #242930; }
+  .mini-video .retrato { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; filter: brightness(.75); }
+  .mini-video .play { position: relative; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); }
+  .mini-video .play::after { content: ""; position: absolute; left: 12px; top: 9px; border-left: 11px solid var(--acento); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .mini-video time { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+
+  /* Lo que nos contaste */
+  .necesidad { display: flex; flex-direction: column; gap: 6px; }
+  .necesidad.alta { border-color: color-mix(in srgb, var(--acento) 30%, var(--linea)); }
+  .tus-palabras { margin: 2px 0 0; font-size: 13.5px; color: var(--tinta-2); font-style: italic; line-height: 1.45; }
+  .tus-palabras time { font-style: normal; color: var(--suave); font-size: 12px; margin-left: 4px; }
+  .veredicto { margin-top: auto; padding-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .veredicto.si { color: var(--ok); } .veredicto.no { color: var(--no); } .veredicto.ver { color: var(--suave); font-weight: 600; }
+
+  /* Finalistas en tarjetas */
+  .finalistas-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 26px; }
+  .finalista { border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; background: var(--superficie); transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
+  .finalista:hover { transform: translateY(-3px); box-shadow: var(--sombra-l); }
+  .finalista.es-rec { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+  .foto-finalista { position: relative; }
+  .foto-finalista .foto-coche { aspect-ratio: 16 / 9; }
+  .sello-mini { position: absolute; left: 10px; top: 10px; background: var(--acento); color: #fff; font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 8px; }
+  .cuerpo-finalista { padding: 14px 16px 16px; }
+  .cuerpo-finalista h3 { font-size: 17px; }
+  .sub-finalista { color: var(--suave); font-size: 13px; margin: 2px 0 10px; }
+  .sub-finalista b { color: var(--tinta); }
+  .medidor { display: flex; gap: 4px; margin-bottom: 10px; }
+  .medidor i { flex: 1; height: 6px; border-radius: 3px; background: var(--ok); }
+  .medidor i.no { background: color-mix(in srgb, var(--no) 70%, transparent); }
+  .pros { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+  .pros li { display: flex; gap: 8px; align-items: center; }
+  .pros li.contra { color: var(--no); }
+  .fuertes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .fuertes .chip { white-space: normal; line-height: 1.25; text-align: left; }
+  .sub-seccion { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 6px; }
+
+  /* ¿Y si…? */
+  .opciones-ysi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opciones-ysi .boton[aria-pressed=true] { background: var(--oscuro); border-color: var(--oscuro); color: #fff; }
+  .resultado-ysi { margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--info-tinte); animation: aparece .45s cubic-bezier(.2,.7,.2,1); }
+  .resultado-ysi .cambio { font-size: 12.5px; color: var(--suave); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .resultado-ysi .quedan { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .resultado-ysi .quedan .chip { font-size: 13px; padding: 7px 11px; }
+  .resultado-ysi p { margin: 6px 0 0; }
+  .resultado-ysi .aviso-ysi { color: var(--suave); font-size: 12.5px; }
+
+  .dudas li { align-items: center; }
+  .dudas li > span:nth-child(2) { flex: 1; }
+  .dudas .js-preguntar { flex: none; color: var(--aviso); }
+
+  /* Asistente de IA */
+  .asistente { padding: 20px; background: linear-gradient(160deg, #2f353e, #242930); color: #fff; border: 0; }
+  .asistente .etiqueta-seccion { color: #ff8f85; }
+  .asistente h2 { font-size: 18px; margin: 6px 0 8px; color: #fff; }
+  .asistente p { margin: 0 0 14px; color: #d6d7d9; font-size: 14px; }
+  .asistente .boton { width: 100%; }
+  .asistente .ideas { display: grid; gap: 6px; margin-top: 14px; font-size: 13px; color: #e2e3e5; }
+  .asistente .ideas small { color: #9a9ca3; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+  .asistente .ideas span { background: rgba(255,255,255,.08); border-radius: 10px; padding: 8px 10px; }
+  .asistente details { margin-top: 12px; font-size: 13px; color: #b5b5b5; }
+  .asistente summary { cursor: pointer; color: #fff; font-weight: 600; }
+  .asistente details p { margin: 8px 0 0; font-size: 13px; color: #b5b5b5; }
+  @media (max-width: 560px) { .cita-llamada { grid-template-columns: 96px 1fr; } }
+
   /* Cabecera clara y cálida: más cómoda para el cliente que una banda oscura. */
   .banda-clara { background: radial-gradient(70% 120% at 92% -10%, #ffe3de 0%, rgba(255,227,222,0) 60%),
                  radial-gradient(60% 90% at 0% 0%, #fff6ec 0%, rgba(255,246,236,0) 70%), var(--papel); }
@@ -243,6 +321,11 @@
     <div class="etiqueta-seccion">Tu decisión</div>
     <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
     <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
+    <div class="en-resumen">
+      <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
+      <div><small>En resumen</small><b>{{ resumen_corto }}</b>
+        <span>{% if solicitud and solicitud.estado == "confirmada" %}Tu {{ paso_tres | lower }} está confirmada: ya solo te queda decidir.{% elif solicitud %}{{ experto }} está confirmando tu {{ paso_tres | lower }}.{% else %}Te queda: {{ paso_tres | lower }}.{% endif %}</span></div>
+    </div>
     <ol class="pasos" aria-label="En qué punto estás">
       {% set confirmada = solicitud and solicitud.estado == "confirmada" %}
       <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}</li>
@@ -264,11 +347,12 @@
 
 <nav class="indice" aria-label="Partes de tu página"><div class="dentro">
   {% if ficha.recomendacion and modelo_recomendado %}<a href="#titulo-rec">Recomendación</a>{% endif %}
-  <a href="#titulo-necesitas">Lo que necesitas</a>
-  <a href="#titulo-finalistas">Comparativa</a>
-  {% if ficha.clips %}<a href="#titulo-clips">Momentos clave</a>{% endif %}
+  <a href="#titulo-necesitas">Lo que nos contaste</a>
+  <a href="#titulo-finalistas">Finalistas</a>
+  {% if escenarios %}<a href="#titulo-ysi">¿Y si…?</a>{% endif %}
   {% if ficha.dudas_pendientes %}<a href="#titulo-dudas">Dudas</a>{% endif %}
   {% if llamada %}<a href="#texto-pregunta">Preguntar a {{ experto }}</a>{% endif %}
+  <a href="#titulo-asistente">Tu asistente de IA</a>
 </div></nav>
 
 <main class="contenedor">
@@ -301,6 +385,17 @@
           <div class="firma">{{ experto }}, con sus palabras</div>
         </div>
       </div>
+      {% if citas %}
+      <div class="dijo">
+        <div class="etiqueta-seccion" id="titulo-clips">Lo que te dijo en la llamada</div>
+        {% for c in citas %}
+        <figure class="cita-llamada">
+          <div class="mini-video" aria-hidden="true">{{ ilu.retrato(experto) }}<span class="play"></span><time>{{ c.inicio }}</time></div>
+          <div><figcaption>{{ c.tema }}</figcaption><blockquote>«{{ c.texto }}»</blockquote></div>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
     </section>
     {% endif %}
 
@@ -342,16 +437,39 @@
           <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
         </div>
       </div>
+      <div class="tarjeta asistente">
+        <div class="etiqueta-seccion">Sigue pensándolo con</div>
+        <h2 id="titulo-asistente" class="display">Tu asistente de IA</h2>
+        <p>Copia tu ficha y pégala en el asistente que uses. Lleva tus necesidades, tus finalistas con las cifras oficiales y la recomendación de {{ experto }}.</p>
+        <textarea class="oculto" id="texto-asistente" readonly aria-hidden="true">{{ texto_asistente }}</textarea>
+        <button type="button" class="boton" id="copiar-asistente">Copiar mi ficha</button>
+        <div class="ideas">
+          <small>Prueba a preguntarle</small>
+          <span>«¿Por qué me recomendó {{ experto }} el {{ nombre_recomendado.split(' ')[1] if nombre_recomendado else 'que me recomendó' }}?»</span>
+          <span>«Hazme una lista de preguntas para la prueba.»</span>
+        </div>
+        <details class="mcp"><summary>¿Usas Claude escritorio? Conéctalo</summary>
+          <p>Con el conector MCP de Hilo, tu asistente consulta la ficha directamente y siempre con las cifras oficiales. Las instrucciones están en el README del proyecto.</p></details>
+      </div>
     </aside>
 
     <div class="principal">
       <section class="tarjeta revela" aria-labelledby="titulo-necesitas">
-        <h2 id="titulo-necesitas" class="display">Lo que necesitas</h2>
+        <h2 id="titulo-necesitas" class="display">Lo que nos contaste</h2>
+        <p class="intro">Con tus palabras, tal y como se lo dijiste a {{ experto }}{% if modelo_recomendado %}, y si el {{ modelo_recomendado.nombre }} lo cumple{% endif %}.</p>
         <div class="necesidades">
-          {% for c in criterios %}
-          <div class="necesidad">
+          {% for c in necesidades %}
+          <div class="necesidad {{ c.importancia }}">
             <div class="que"><span>{{ c.nombre }}</span><span class="chip {{ c.importancia }}">{{ c.etiqueta_importancia }}</span></div>
             <div class="cuanto">{{ c.deseo }}</div>
+            {% if c.cita %}<blockquote class="tus-palabras">«{{ c.cita }}» <time>{{ c.momento }}</time></blockquote>{% endif %}
+            {% if modelo_recomendado %}
+            <div class="veredicto {{ 'si' if c.cumple is true else ('no' if c.cumple is false else 'ver') }}">
+              {% if c.cumple is true %}<span class="icono-ok">✓</span>El {{ modelo_recomendado.nombre.split(' ')[1] }} lo cumple
+              {% elif c.cumple is false %}<span class="icono-no">✕</span>El {{ modelo_recomendado.nombre.split(' ')[1] }} no lo cumple
+              {% else %}<span class="icono-neutro">·</span>Lo compruebas en la prueba o con {{ experto }}{% endif %}
+            </div>
+            {% endif %}
           </div>
           {% endfor %}
         </div>
@@ -359,6 +477,24 @@
 
       <section class="tarjeta revela" aria-labelledby="titulo-finalistas">
         <h2 id="titulo-finalistas" class="display">Tus finalistas, comparados con lo que pediste</h2>
+        <div class="finalistas-tarjetas">
+          {% for t in tarjetas %}
+          <article class="finalista {{ 'es-rec' if t.es_rec }}">
+            <div class="foto-finalista">{{ ilu.coche(t.modelo.id) }}{% if t.es_rec %}<span class="sello-mini">★ La elección de {{ experto }}</span>{% endif %}</div>
+            <div class="cuerpo-finalista">
+              <h3>{{ t.modelo.nombre }}</h3>
+              <div class="sub-finalista">{{ t.modelo.carroceria }} · {{ t.motorizacion }} · <b class="num">{{ t.precio }}</b></div>
+              <div class="medidor" role="img" aria-label="Cumple {{ t.cumple | length }} de {{ t.cumple | length + t.falla | length }}">
+                {% for _ in t.cumple %}<i class="si"></i>{% endfor %}{% for _ in t.falla %}<i class="no"></i>{% endfor %}
+              </div>
+              <ul class="pros">{% for c in t.cumple %}<li><span class="icono-ok">✓</span>{{ c }}</li>{% endfor %}
+                {% for c in t.falla %}<li class="contra"><span class="icono-no">✕</span>{{ c }}</li>{% endfor %}</ul>
+              {% if t.puntos_fuertes %}<div class="fuertes">{% for p in t.puntos_fuertes %}<span class="chip">{{ p }}</span>{% endfor %}</div>{% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <h3 class="sub-seccion">La comparativa completa</h3>
         <div class="tabla">
           <table class="num">
             <thead>
@@ -395,7 +531,18 @@
         <p class="nota">Todas las cifras salen de las fichas oficiales de cada modelo.</p>
       </section>
 
-      {% if ficha.clips %}
+      {% if escenarios %}
+      <section class="tarjeta revela y-si" aria-labelledby="titulo-ysi">
+        <h2 id="titulo-ysi" class="display">¿Y si…?</h2>
+        <p class="intro">Prueba un cambio y mira cómo quedarían tus finalistas con las mismas reglas. No cambia tu ficha ni la recomendación de {{ experto }}.</p>
+        <div class="opciones-ysi">
+          {% for e in escenarios %}<button type="button" class="boton secundario pequeno" data-criterio="{{ e.criterio }}" data-valor="{{ e.valor }}">{{ e.pregunta }}</button>{% endfor %}
+        </div>
+        <div class="resultado-ysi" id="resultado-ysi" aria-live="polite" hidden></div>
+      </section>
+      {% endif %}
+
+      {% if ficha.clips and not citas %}
       <section class="tarjeta revela" aria-labelledby="titulo-clips">
         <h2 id="titulo-clips" class="display">Momentos clave de la llamada</h2>
         <div class="clips">
@@ -413,7 +560,7 @@
       {% if ficha.dudas_pendientes %}
       <section class="tarjeta revela" aria-labelledby="titulo-dudas">
         <h2 id="titulo-dudas" class="display">Dudas pendientes</h2>
-        <ul class="dudas">{% for d in ficha.dudas_pendientes %}<li><span class="q" aria-hidden="true">?</span><span>{{ d }}</span></li>{% endfor %}</ul>
+        <ul class="dudas">{% for d in ficha.dudas_pendientes %}<li><span class="q" aria-hidden="true">?</span><span>{{ d }}</span>{% if llamada %}<button type="button" class="boton fantasma pequeno js-preguntar" data-texto="{{ d }}">Preguntárselo a {{ experto }}</button>{% endif %}</li>{% endfor %}</ul>
       </section>
       {% endif %}
     </div>
@@ -521,6 +668,36 @@
   }));
 </script>
 {% include "_movimiento.html" %}
+<script>
+/* ¿Y si…?, preguntar una duda pendiente y copiar la ficha para el asistente de IA. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const LLAMADA = {{ llamada | tojson }};
+  document.querySelectorAll(".opciones-ysi .boton").forEach((b) => b.addEventListener("click", async () => {
+    document.querySelectorAll(".opciones-ysi .boton").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const r = await fetch(`/api/y_si/${LLAMADA}`, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                  body: JSON.stringify({ criterio: b.dataset.criterio, valor: b.dataset.valor }) });
+    if (!r.ok) return;
+    const e = await r.json(), caja = $("resultado-ysi");
+    caja.hidden = false; caja.style.animation = "none"; void caja.offsetWidth; caja.style.animation = "";
+    caja.innerHTML = `<div class="cambio">${esc(e.cambio)}</div>
+      <div class="quedan">${e.finalistas_despues.map((n) => `<span class="chip ${e.finalistas_antes.includes(n) ? "" : "ok"}">${esc(n)}</span>`).join("")}</div>
+      <p>${esc(e.que_cambia)}</p><p class="aviso-ysi">${esc(e.aviso)}</p>`;
+  }));
+  document.querySelectorAll(".js-preguntar").forEach((b) => b.addEventListener("click", () => {
+    const t = $("texto-pregunta"); if (!t) return;
+    t.value = b.dataset.texto.replace(/^./, (c) => "¿" + c.toLowerCase()).replace(/\.?$/, "?");
+    t.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => t.focus(), 400);
+  }));
+  $("copiar-asistente")?.addEventListener("click", async (ev) => {
+    const texto = $("texto-asistente").value;
+    try { await navigator.clipboard.writeText(texto); } catch (e) { $("texto-asistente").select(); document.execCommand("copy"); }
+    ev.target.textContent = "✓ Copiada. Pégala en tu asistente";
+    setTimeout(() => (ev.target.textContent = "Copiar mi ficha"), 2600);
+  });
+})();
+</script>
 <script>
 /* Marca en el índice la parte que se está leyendo. */
 (function () {
