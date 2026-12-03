@@ -33,8 +33,15 @@ uv run pytest                            # ejecuta las pruebas
 uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000/docs
 ```
 
-Con el servidor en marcha, la página «Tu decisión» de cada llamada está en
-http://127.0.0.1:8000/decision/llamada_01 (prueba también `llamada_02` y `llamada_03`).
+Con el servidor en marcha, abre http://127.0.0.1:8000:
+
+1. **Panel del experto** (`/panel/llamada_01`): pulsa «Empezar la llamada». La transcripción
+   avanza como si fuera en directo, aparecen los criterios del cliente y los finalistas se
+   van reduciendo. Al terminar, el experto revisa su recomendación y pulsa «Aprobar y enviar».
+2. **Tu decisión** (`/decision/llamada_01`): la página que recibe el cliente. Antes de la
+   aprobación muestra un aviso de borrador.
+
+Las fichas aprobadas se guardan en `data/hilo.sqlite3` (fuera de Git). «Repetir la demo» las borra.
 También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
 
 Por defecto Hilo funciona en **modo simulado**: no llama a la API, no necesita clave y no
@@ -63,8 +70,11 @@ hilo/extraccion.py     criterios del cliente desde la transcripción, validados 
 hilo/evaluacion.py     compara lo extraído con data/evaluacion
 hilo/comparativa.py    finalistas y tabla con reglas: las cifras se copian de las fichas
 hilo/pagina.py         genera la página «Tu decisión»
+hilo/transcripcion.py  lee las transcripciones línea a línea
+hilo/borrador.py       borrador de la ficha que revisa el experto
+hilo/almacen.py        guarda las fichas en SQLite
 app/main.py            API web (FastAPI)
-app/templates/         plantilla de «Tu decisión» (Jinja2, pensada para el móvil)
+app/templates/         inicio, panel del experto y «Tu decisión» (Jinja2)
 conector_mcp/          servidor MCP (fase 4)
 tests/                 pytest
 ```
@@ -73,7 +83,7 @@ tests/                 pytest
 
 - [x] Fase 0 · Preparación: entorno, catálogo, 3 transcripciones y ficha de decisión
 - [x] Fase 1 · El cerebro: extracción de criterios, comparativa y página «Tu decisión» (con modo simulado)
-- [ ] Fase 2 · Panel del experto
+- [x] Fase 2 · Panel del experto
 - [ ] Fase 3 · «Tu decisión»
 - [ ] Fase 4 · Conector MCP
 - [ ] Fase 5 · Pruebas y ajustes
