@@ -1,0 +1,15 @@
+{
+  "_nota": "Avisos SIMULADOS para el prototipo: así se vería si Aurea Motors cambia un precio, el stock o una oferta después de la llamada.",
+  "novedades": [
+    {"modelo": "aurea_brisa_lr", "tipo": "precio", "dias_despues": 3, "titulo": "Baja de precio",
+     "texto": "Aurea rebaja el Brisa Long Range este mes.", "precio_nuevo_eur": 36700},
+    {"modelo": "aurea_brisa_lr", "tipo": "stock", "dias_despues": 5, "titulo": "Unidades disponibles",
+     "texto": "Hay 2 unidades en color arena en el concesionario: entrega en unas 3 semanas."},
+    {"modelo": "aurea_terra", "tipo": "oferta", "dias_despues": 4, "titulo": "Oferta",
+     "texto": "Cargador de casa instalado gratis si lo reservas antes del 31 de enero."},
+    {"modelo": "aurea_nube", "tipo": "stock", "dias_despues": 2, "titulo": "Plazo de entrega",
+     "texto": "Por la demanda, el plazo de entrega sube a unas 6 semanas."},
+    {"modelo": "aurea_nube", "tipo": "oferta", "dias_despues": 6, "titulo": "Kilómetro cero",
+     "texto": "Ha llegado una unidad de kilómetro cero en gris con 900 km.", "precio_nuevo_eur": 24900}
+  ]
+}

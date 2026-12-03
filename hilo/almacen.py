@@ -161,3 +161,87 @@ def confirmar_solicitud(llamada: str, nota: str | None) -> dict | None:
 def borrar_solicitud(llamada: str) -> None:
     with closing(_conectar_solicitudes()) as c, c:
         c.execute("DELETE FROM solicitudes WHERE llamada = ?", (llamada,))
+
+
+# --- Decidir en familia: cada uno elige su favorito y deja un comentario -------
+
+
+def _conectar_votos() -> sqlite3.Connection:
+    conexion = _conectar()
+    conexion.row_factory = sqlite3.Row
+    conexion.execute(
+        """CREATE TABLE IF NOT EXISTS votos (
+               llamada TEXT NOT NULL,
+               clave TEXT NOT NULL,
+               nombre TEXT NOT NULL,
+               modelo TEXT NOT NULL,
+               comentario TEXT,
+               creado TEXT NOT NULL DEFAULT (datetime('now')),
+               PRIMARY KEY (llamada, clave)
+           )"""
+    )
+    return conexion
+
+
+def guardar_voto(llamada: str, nombre: str, modelo: str, comentario: str | None) -> list[dict]:
+    """Un voto por persona: si vuelve a votar, se cambia el suyo."""
+    with closing(_conectar_votos()) as c, c:
+        c.execute(
+            """INSERT INTO votos (llamada, clave, nombre, modelo, comentario) VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(llamada, clave) DO UPDATE SET
+                 nombre = excluded.nombre, modelo = excluded.modelo, comentario = excluded.comentario,
+                 creado = datetime('now')""",
+            (llamada, nombre.casefold(), nombre, modelo, comentario or None),
+        )
+    return listar_votos(llamada)
+
+
+def listar_votos(llamada: str) -> list[dict]:
+    with closing(_conectar_votos()) as c:
+        filas = c.execute("SELECT nombre, modelo, comentario, creado FROM votos WHERE llamada = ? ORDER BY creado, nombre",
+                          (llamada,)).fetchall()
+    return [dict(f) for f in filas]
+
+
+def borrar_votos(llamada: str) -> None:
+    with closing(_conectar_votos()) as c, c:
+        c.execute("DELETE FROM votos WHERE llamada = ?", (llamada,))
+
+
+# --- «Ya he decidido»: el cliente cierra su ficha con su elección --------------
+
+
+def _conectar_decisiones() -> sqlite3.Connection:
+    conexion = _conectar()
+    conexion.row_factory = sqlite3.Row
+    conexion.execute(
+        """CREATE TABLE IF NOT EXISTS decisiones (
+               llamada TEXT PRIMARY KEY,
+               modelo TEXT NOT NULL,
+               comentario TEXT,
+               creada TEXT NOT NULL DEFAULT (datetime('now'))
+           )"""
+    )
+    return conexion
+
+
+def guardar_decision(llamada: str, modelo: str, comentario: str | None) -> dict:
+    with closing(_conectar_decisiones()) as c, c:
+        c.execute(
+            """INSERT INTO decisiones (llamada, modelo, comentario) VALUES (?, ?, ?)
+               ON CONFLICT(llamada) DO UPDATE SET modelo = excluded.modelo, comentario = excluded.comentario,
+                 creada = datetime('now')""",
+            (llamada, modelo, comentario or None),
+        )
+    return cargar_decision(llamada)
+
+
+def cargar_decision(llamada: str) -> dict | None:
+    with closing(_conectar_decisiones()) as c:
+        fila = c.execute("SELECT * FROM decisiones WHERE llamada = ?", (llamada,)).fetchone()
+    return dict(fila) if fila else None
+
+
+def borrar_decision(llamada: str) -> None:
+    with closing(_conectar_decisiones()) as c, c:
+        c.execute("DELETE FROM decisiones WHERE llamada = ?", (llamada,))

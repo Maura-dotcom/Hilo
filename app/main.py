@@ -10,14 +10,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from hilo import almacen
+from hilo import almacen, reservas
 from hilo.borrador import crear_borrador, ficha_actual, finalistas_por_momento
 from hilo.catalogo import cargar_catalogo
 from hilo.comparativa import describir_deseo
+from hilo.escenarios import CriterioDesconocido, simular
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
 from hilo.pagina import NOMBRES, entorno, generar_html
 from hilo.preguntas import responder_desde_ficha
-from hilo import reservas
 from hilo.transcripcion import leer, llamadas_disponibles, parsear
 
 app = FastAPI(
@@ -48,6 +48,7 @@ def _resumen_llamada(llamada: str) -> dict:
         "finalistas": [catalogo[m].nombre for m in ficha.finalistas],
         "finalistas_ids": list(ficha.finalistas),
         "enviada": ficha.estado != EstadoFicha.BORRADOR,
+        "decidido": catalogo[d["modelo"]].nombre if (d := almacen.cargar_decision(llamada)) else None,
     }
 
 
@@ -74,11 +75,14 @@ def ver_modelo(modelo_id: str) -> ModeloCoche:
 
 
 @app.get("/decision/{llamada}", response_class=HTMLResponse)
-def tu_decision(llamada: str) -> str:
+def tu_decision(llamada: str, invitado: bool = False) -> str:
+    """``?invitado=1`` es el enlace que el cliente comparte con su familia para que vote."""
     _comprobar_llamada(llamada)
     ficha = ficha_actual(llamada)
     return generar_html(ficha, catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada,
-                        solicitud=_solicitud(llamada), dias=reservas.dias_disponibles(ficha))
+                        solicitud=_solicitud(llamada), dias=reservas.dias_disponibles(ficha),
+                        lineas=parsear(leer(llamada)), votos=almacen.listar_votos(llamada),
+                        decision=almacen.cargar_decision(llamada), invitado=invitado)
 
 
 # --- Panel del experto -------------------------------------------------------
@@ -152,6 +156,8 @@ def reiniciar(llamada: str) -> RedirectResponse:
     almacen.borrar(llamada)
     almacen.borrar_preguntas(llamada)
     almacen.borrar_solicitud(llamada)
+    almacen.borrar_votos(llamada)
+    almacen.borrar_decision(llamada)
     return RedirectResponse(f"/panel/{llamada}", status_code=303)
 
 
@@ -241,3 +247,80 @@ def confirmar(llamada: str, datos: Confirmacion) -> dict:
         raise HTTPException(status_code=404, detail="El cliente aún no ha pedido nada")
     almacen.confirmar_solicitud(llamada, (datos.nota or "").strip())
     return _solicitud(llamada)
+
+
+# --- «¿Y si…?» -----------------------------------------------------------------
+
+
+class YSi(BaseModel):
+    criterio: str
+    valor: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/y_si/{llamada}")
+def y_si(llamada: str, datos: YSi) -> dict:
+    """Simula un cambio en una necesidad con las mismas reglas de la llamada. No guarda nada."""
+    _comprobar_llamada(llamada)
+    try:
+        return simular(ficha_actual(llamada), catalogo, datos.criterio, datos.valor)
+    except (CriterioDesconocido, ValidationError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+# --- Decidir en familia ----------------------------------------------------------
+
+
+class Voto(BaseModel):
+    nombre: str = Field(min_length=1, max_length=40)
+    modelo: str
+    comentario: str | None = Field(default=None, max_length=400)
+
+
+def _es_finalista(llamada: str, modelo: str) -> None:
+    if modelo not in ficha_actual(llamada).finalistas:
+        raise HTTPException(status_code=422, detail="Elige uno de los finalistas")
+
+
+@app.get("/api/familia/{llamada}")
+def ver_votos(llamada: str) -> list[dict]:
+    _comprobar_llamada(llamada)
+    return almacen.listar_votos(llamada)
+
+
+@app.post("/api/familia/{llamada}", status_code=201)
+def votar(llamada: str, voto: Voto) -> list[dict]:
+    """Cada persona de la familia elige su favorito y deja un comentario. Un voto por nombre."""
+    _comprobar_llamada(llamada)
+    nombre = voto.nombre.strip()
+    if not nombre:
+        raise HTTPException(status_code=422, detail="Escribe tu nombre")
+    _es_finalista(llamada, voto.modelo)
+    return almacen.guardar_voto(llamada, nombre, voto.modelo, (voto.comentario or "").strip())
+
+
+# --- «Ya he decidido» ------------------------------------------------------------
+
+
+class Eleccion(BaseModel):
+    modelo: str
+    comentario: str | None = Field(default=None, max_length=400)
+
+
+@app.get("/api/decision/{llamada}")
+def ver_decision(llamada: str) -> dict | None:
+    _comprobar_llamada(llamada)
+    return almacen.cargar_decision(llamada)
+
+
+@app.post("/api/decision/{llamada}", status_code=201)
+def decidir(llamada: str, eleccion: Eleccion) -> dict:
+    """El cliente cierra su ficha con su elección; el experto lo ve y prepara la oferta."""
+    _comprobar_llamada(llamada)
+    _es_finalista(llamada, eleccion.modelo)
+    return almacen.guardar_decision(llamada, eleccion.modelo, (eleccion.comentario or "").strip())
+
+
+@app.delete("/api/decision/{llamada}", status_code=204)
+def cambiar_de_opinion(llamada: str) -> None:
+    _comprobar_llamada(llamada)
+    almacen.borrar_decision(llamada)

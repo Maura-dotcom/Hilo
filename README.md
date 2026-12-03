@@ -7,13 +7,14 @@ cliente se lleva: una página personal con lo que necesita, sus finalistas compa
 oficiales y la recomendación del experto con sus palabras. Desde ahí puede preguntar dudas,
 reservar la prueba de conducción y consultarlo todo con su asistente de IA hasta que decide.
 
-> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios. Las fotos de
-> coches y personas están generadas con IA (`app/fotos`): no son modelos ni personas reales.
+> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios. Las fotos de los
+> coches están generadas con IA (`app/fotos`). Las personas se ven con un avatar con su inicial: en Hilo
+> solo el asistente es una IA. Marta, Javier y Rubén son los clientes; Laura y Daniel, los asesores de Aurea.
 > Sin relación oficial con Onlive.ai.
 
 ![Demo de Hilo: llamada en directo, aprobación del experto, «Tu decisión», preguntas y reserva de la prueba](docs/video/demo.gif)
 
-▶️ **[Ver la demo completa en 90 segundos (MP4)](docs/video/demo.mp4)**
+▶️ **[Ver la demo completa en 2 minutos (MP4)](docs/video/demo.mp4)**
 
 ## El problema
 
@@ -29,15 +30,20 @@ empezar, o no vuelve. La conversación, que es lo más valioso de la venta, se p
 |---|---|
 | **1. Durante la llamada**<br>Hilo escucha, anota lo que necesita el cliente (con su frase literal y el minuto) y reduce el catálogo a 2 o 3 finalistas en directo. | ![Panel del experto en directo](docs/capturas/2_panel_en_directo.png) |
 | **2. Al colgar**<br>El experto revisa la recomendación y las dudas pendientes y lo aprueba con un clic. Nada llega al cliente sin su visto bueno. | ![Revisar y enviar](docs/capturas/3_revisar_y_enviar.png) |
+| **«Tu decisión»**<br>Un resumen en una frase, lo que el cliente pidió con sus propias palabras (y si el recomendado lo cumple), la recomendación del experto con las frases literales que dijo en la llamada, tarjetas de finalistas con lo que cumplen y lo que no, la tabla completa con cifras oficiales y **«¿Y si…?»** para probar cambios sin tocar la ficha. | ![Tu decisión](docs/capturas/4_tu_decision.png) |
 | **3. Días después**<br>El cliente pregunta en su página. Si la respuesta está en las fichas, Hilo contesta al momento. Si no, le llega al experto, que responde desde su panel. | ![Preguntar a Laura](docs/capturas/5_preguntar_a_laura.png) |
 | **4. El siguiente paso**<br>Reserva la prueba de conducción (modelo, día y hora) y el experto la confirma con una nota. | ![Reservar prueba](docs/capturas/6_reservar_prueba.png) |
-| **5. Con su asistente de IA**<br>Un conector MCP deja que Claude (u otro asistente) consulte su ficha: «¿por qué me recomendó Laura el Brisa?», «¿y si fuéramos siete?». | ![En el móvil](docs/capturas/7_movil.png) |
+| **5. Hasta que decide**<br>**Qué ha cambiado desde tu llamada** (bajadas de precio, unidades y ofertas de sus finalistas, simuladas), **coste real a 5 años** con sus km (compra, energía, seguro y mantenimiento) y una **lista para la prueba** hecha con lo que contó: «lleva las sillitas», «que conduzca también tu marido». | ![Novedades y coste a 5 años](docs/capturas/8_novedades_y_coste.png) |
+| **6. Decidir en familia**<br>Comparte la página con un enlace: cada uno vota su favorito y deja un comentario, y el experto lo ve en su panel. Cuando lo tiene claro, pulsa **«Ya he decidido»** y el experto prepara la oferta final. | ![Decidir en familia y «Ya he decidido»](docs/capturas/9_familia_y_decidido.png) |
+| **7. Con su asistente de IA**<br>Un conector MCP deja que Claude (u otro asistente) consulte su ficha: «¿por qué me recomendó Laura el Brisa?», «¿y si fuéramos siete?». | ![En el móvil](docs/capturas/7_movil.png) |
 
 ### Tres reglas de diseño
 
 1. **Las cifras salen siempre de las fichas de producto, nunca del modelo de lenguaje.** El modelo
    solo extrae lo que el cliente necesita. Los finalistas, la tabla y las respuestas se calculan con
    reglas sobre `data/fichas`, y hay tests que fallan si aparece una cifra que no está en una ficha.
+   El coste a 5 años y las novedades usan datos ficticios de Aurea (`data/aurea`) y la página los
+   marca como estimación y como simulados.
 2. **El experto aprueba todo lo que llega al cliente.** La recomendación es suya y se muestra con sus
    palabras. El conector de IA no enseña fichas sin aprobar.
 3. **Funciona sin gastar.** Por defecto todo corre en *modo simulado*: sin clave de API y sin coste.
@@ -151,6 +157,7 @@ docs/                  capturas, vídeo de la demo y el script que lo graba
 - [x] Preguntar al experto, con respuesta al momento desde las fichas
 - [x] Reservar la prueba de conducción y confirmarla desde el panel
 - [x] Conector MCP para el asistente de IA
+- [x] Decidir en familia, novedades, coste a 5 años, lista para la prueba y «Ya he decidido»
 - [ ] Clips reales de la llamada en «Momentos clave» (ahora son simulados)
 - [ ] Probar la extracción con el modelo real (`HILO_MODO=real`)
 

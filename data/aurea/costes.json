@@ -1,0 +1,14 @@
+{
+  "_nota": "Datos FICTICIOS de Aurea Motors para estimar el coste de uso. No son cifras oficiales: sirven para comparar finalistas entre sí.",
+  "anos": 5,
+  "dias_de_uso_al_ano": 300,
+  "km_anuales_por_defecto": 15000,
+  "luz_en_casa_eur_kwh": 0.15,
+  "carga_publica_eur_kwh": 0.42,
+  "gasolina_eur_litro": 1.6,
+  "modelos": {
+    "aurea_brisa_lr": {"consumo_kwh_100km": 17.0, "seguro_anual_eur": 640, "mantenimiento_anual_eur": 190},
+    "aurea_terra": {"consumo_kwh_100km": 21.0, "consumo_litros_100km": 6.9, "seguro_anual_eur": 760, "mantenimiento_anual_eur": 410},
+    "aurea_nube": {"consumo_kwh_100km": 14.5, "seguro_anual_eur": 470, "mantenimiento_anual_eur": 150}
+  }
+}

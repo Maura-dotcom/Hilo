@@ -126,6 +126,9 @@ function cartela(titulo, subtitulo, pie) {
   await bajar(p, "#titulo-finalistas");
   await rotulo(p, "3", "Sus finalistas, comparados con lo que pidió. Las cifras salen de las fichas, nunca de la IA");
   await espera(4500);
+  await bajar(p, "#titulo-ysi", "start");
+  await rotulo(p, "3", "¿Y si un día fueran siete? Hilo lo recalcula con las mismas reglas, sin tocar la ficha");
+  await pulsar(p, ".opciones-ysi .boton"); await espera(3800);
   await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await espera(900);
 
   // 4 · Preguntar a Laura
@@ -160,8 +163,28 @@ function cartela(titulo, subtitulo, pie) {
 
   await p.goto(`${BASE}/decision/llamada_01`); await espera(800);
   await rotulo(p, "✓", "Prueba confirmada por Laura. Marta solo tiene que decidir");
-  await apuntar(p, ".pasos li:nth-child(3)"); await espera(3000);
-  await rotulo(p, "✓", "Y su asistente de IA también puede consultar la ficha, con un conector MCP");
+  await apuntar(p, ".pasos li:nth-child(3)"); await espera(2500);
+
+  // 6 · Hasta que decide: novedades, coste, familia y «Ya he decidido»
+  await bajar(p, "#titulo-novedades", "start");
+  await rotulo(p, "6", "Hilo vigila sus finalistas: si baja un precio, se lo cuenta (avisos simulados)"); await espera(3200);
+  await bajar(p, "#titulo-coste", "start");
+  await rotulo(p, "6", "Lo que le costaría de verdad en 5 años, con sus kilómetros");
+  await p.fill("#km-coste", "25000"); await p.dispatchEvent("#km-coste", "input"); await espera(3200);
+  await fetch(`${BASE}/api/familia/llamada_01`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nombre: "Andrés", modelo: "aurea_terra", comentario: "Voy a conducir yo hasta Asturias: quiero probar los dos." }) });
+  await bajar(p, "#titulo-familia", "start");
+  await rotulo(p, "6", "Lo deciden en familia: su marido no estuvo en la llamada y vota desde su móvil"); await espera(1800);
+  await escribir(p, "#voto-comentario", "Entra en presupuesto y el día a día sale más barato.");
+  await pulsar(p, '#form-voto label.opcion:has(input[value="aurea_brisa_lr"])');
+  await pulsar(p, "#enviar-voto"); await espera(2400);
+  await bajar(p, "#titulo-prueba", "start");
+  await rotulo(p, "6", "Y una lista para la prueba, hecha con lo que contó"); await espera(3000);
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await espera(900);
+  await rotulo(p, "✓", "Cuando lo tiene claro: «Ya he decidido»");
+  await pulsar(p, "#decidir .js-decidir"); await espera(700);
+  await pulsar(p, "#confirmar-decidir"); await espera(3200);
+  await rotulo(p, "✓", "Laura lo ve en su panel y prepara la oferta. Y su asistente de IA puede consultar la ficha con un conector MCP");
   await espera(3500);
 
   // Cartela final

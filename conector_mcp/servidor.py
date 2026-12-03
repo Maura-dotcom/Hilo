@@ -33,9 +33,20 @@ from pydantic import BaseModel, Field
 from hilo import almacen
 from hilo.borrador import crear_borrador
 from hilo.catalogo import cargar_catalogo
-from hilo.comparativa import _formatear, describir_deseo, elegir_finalistas, puntuar, tabla_comparativa
-from hilo.modelos import Criterio, EstadoFicha, FichaDecision, Importancia, ModeloCoche
-from hilo.pagina import IMPORTANCIA, MOTORIZACION, NOMBRES, ORDEN_IMPORTANCIA, SIGUIENTE_PASO, nombre_criterio
+from hilo.comparativa import (
+    _formatear,
+    describir_deseo,
+    tabla_comparativa,
+)
+from hilo.escenarios import CriterioDesconocido, simular
+from hilo.modelos import EstadoFicha, FichaDecision, Importancia, ModeloCoche
+from hilo.pagina import (
+    IMPORTANCIA,
+    MOTORIZACION,
+    ORDEN_IMPORTANCIA,
+    SIGUIENTE_PASO,
+    nombre_criterio,
+)
 from hilo.transcripcion import llamadas_disponibles
 
 INSTRUCCIONES = """\
@@ -295,37 +306,11 @@ def y_si_cambio(criterio: str, valor: str, importancia: Importancia | None = Non
         importancia: alta, media o baja. Si no se indica, se mantiene la que tenía (o media).
     """
     ficha = ficha_del_cliente()
-    if criterio not in NOMBRES:
-        validos = ", ".join(NOMBRES)
-        raise FichaNoDisponible(f"No sé comprobar «{criterio}». Los criterios son: {validos}.")
-    anterior = next((c for c in ficha.criterios if c.criterio == criterio), None)
-    nuevo = Criterio(criterio=criterio, valor=valor, momento="00:00",
-                     importancia=importancia or (anterior.importancia if anterior else Importancia.MEDIA))
-    criterios = [c for c in ficha.criterios if c.criterio != criterio] + [nuevo]
-    antes, despues = ficha.finalistas, elegir_finalistas(criterios, catalogo)
-    nombre = lambda ids: [catalogo[m].nombre for m in ids]  # noqa: E731
-
-    entran = [catalogo[m].nombre for m in despues if m not in antes]
-    salen = [m for m in antes if m not in despues]
-    partes = []
-    if entran:
-        partes.append("Entra " + " y ".join(entran) + ".")
-    for m in salen:
-        motivos = [nombre_criterio(c) for c in puntuar(catalogo[m], criterios).falla]
-        partes.append(f"Sale {catalogo[m].nombre}" + (f" (no cumple: {', '.join(motivos)})." if motivos else "."))
-    rec = ficha.recomendacion
-    if rec and rec.modelo not in despues:
-        partes.append(f"La recomendación de {_experto(ficha)} ({catalogo[rec.modelo].nombre}) ya no encajaría.")
-    return Escenario(
-        cambio=f"{nombre_criterio(criterio)}: "
-               + (f"antes {describir_deseo(anterior)}, ahora " if anterior else "nuevo, ")
-               + describir_deseo(nuevo),
-        finalistas_antes=nombre(antes),
-        finalistas_despues=nombre(despues),
-        que_cambia=" ".join(partes) or "Los finalistas no cambian.",
-        recomendacion_del_experto=catalogo[rec.modelo].nombre if rec else None,
-        aviso=f"Es una simulación con reglas: no cambia tu ficha. Coméntalo con {_experto(ficha)} si lo ves claro.",
-    )
+    try:
+        r = simular(ficha, catalogo, criterio, valor, importancia)
+    except CriterioDesconocido as e:
+        raise FichaNoDisponible(str(e)) from e
+    return Escenario(**{k: v for k, v in r.items() if k in Escenario.model_fields})
 
 
 def main() -> None:

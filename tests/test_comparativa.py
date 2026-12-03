@@ -122,7 +122,7 @@ def test_cero_cifras_inventadas_en_la_recomendacion(llamada):
 def test_pagina_muestra_lo_esencial():
     html = generar_html(cargar_ficha("llamada_01"), CATALOGO)
     for texto in ("Hola, Marta", "Aurea Brisa Long Range", "★ Recomendado", "La recomendación de Laura",
-                  "Dudas pendientes", "Reservar prueba", "Enviar a mi pareja", "Borrador", "4 de 4"):
+                  "Dudas pendientes", "Reservar prueba", "Compartir con la familia", "Borrador", "4 de 4"):
         assert texto in html
 
 

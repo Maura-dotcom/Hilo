@@ -1,4 +1,4 @@
-{# Imágenes de Hilo: fotos generadas con IA de coches y personas ficticias (la marca Aurea Motors es inventada).
+{# Imágenes de Hilo: fotos generadas con IA de los coches ficticios (la marca Aurea Motors es inventada) y avatares de las personas.
    Las fotos están en app/fotos y cada página las carga una sola vez con fotos_css() (ver _cabeza.html).
    Uso:  {% import "_ilustraciones.html" as ilu %}  …  {{ ilu.coche("aurea_terra") }}  {{ ilu.retrato("Laura") }} #}
 
@@ -8,15 +8,17 @@
   "aurea_nube":     {"foto": "coche_nube",  "nombre": "coral"},
 } %}
 
-{% set PERSONAS = {"Laura": "laura", "Marta": "marta", "Javier": "javier", "Rubén": "ruben", "Daniel": "daniel"} %}
-
 {% macro coche(modelo, clase="", titulo=none) -%}
 {%- set p = PINTURAS.get(modelo, PINTURAS["aurea_terra"]) -%}
 <span class="foto foto-coche foto-{{ p.foto }} {{ clase }}" role="img" aria-label="{{ titulo or ('Foto de un coche de Aurea Motors en color ' ~ p.nombre) }}" data-modelo="{{ modelo }}"></span>
 {%- endmacro %}
 
+{# Las personas no llevan foto: solo Hilo (el asistente) se ve como IA. Avatar con la inicial y el color de su papel. #}
+{% set PERSONAS = {"Laura": "asesor", "Daniel": "asesor", "Marta": "cliente", "Javier": "cliente", "Rubén": "cliente"} %}
+
+{# Cómo se nombra el papel de cada asesor en la interfaz. #}
+{% set ROLES = {"Laura": "asesora", "Daniel": "asesor"} %}
+
 {% macro retrato(nombre, clase="") -%}
-{%- set f = PERSONAS.get(nombre) -%}
-{%- if f -%}<span class="foto retrato foto-{{ f }} {{ clase }}" role="img" aria-label="{{ nombre }}"></span>
-{%- else -%}<span class="retrato retrato-inicial {{ clase }}" aria-hidden="true">{{ nombre[:1] }}</span>{%- endif -%}
+<span class="retrato avatar-persona rol-{{ PERSONAS.get(nombre, 'cliente') }} {{ clase }}" role="img" aria-label="{{ nombre }}"><span>{{ nombre[:1] }}</span></span>
 {%- endmacro %}
