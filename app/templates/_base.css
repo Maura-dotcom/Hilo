@@ -5,13 +5,13 @@
    typography, uppercase headings). Hilo uses its own logo and name: it is nobody's official material. */
 :root {
   color-scheme: light;
-  --papel: #f7f7f7;
+  --papel: #ffffff;
   --superficie: #ffffff;
-  --superficie-2: #fafafa;
+  --superficie-2: #f5f5f5;
   --tinta: #191a1a;
   --tinta-2: #242930;
   --suave: #6b6e73;
-  --linea: #ebebeb;
+  --linea: #ececec;
   --linea-fuerte: #d4d4d4;
 
   --acento: #f64c3f;          /* coral */
@@ -37,33 +37,8 @@
   --fuente: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --papel: #191a1a;
-    --superficie: #23272d;
-    --superficie-2: #2a2f36;
-    --tinta: #f5f5f5;
-    --tinta-2: #d6d7d9;
-    --suave: #a2a2a2;
-    --linea: #343a42;
-    --linea-fuerte: #444b55;
-    --acento: #f75a4e;
-    --acento-hover: #ff6f63;
-    --acento-tinte: #3b2220;
-    --acento-texto: #ff8f85;
-    --oscuro: #111213;
-    --oscuro-2: #1e2125;
-    --marca: #f5f5f5;
-    --marca-fondo: #111213;
-    --oro: #d8b665;
-    --ok: #5cc98f;   --ok-tinte: #183126;
-    --no: #f28b82;   --no-tinte: #3a1d1b;
-    --aviso: #f2c76b; --aviso-tinte: #352a12;
-    --info-tinte: #262b32;
-    --sombra-l: 0 12px 32px rgba(0, 0, 0, .35);
-  }
-}
+/* Always light, like the reference site: white sections that contrast with dark bands
+   (no automatic dark mode, so a computer in dark mode still sees the white parts). */
 
 /* Dark band (headers): the components inside adapt by themselves. */
 .banda-oscura {
@@ -155,7 +130,7 @@ a { color: var(--acento-texto); }
 
 .banda-oscura .marca-aurea .sello { background: #3a414b; }
 
-.pie { color: var(--suave); font-size: 12.5px; text-align: center; padding: 28px 16px 36px; }
+.pie { color: #a2a4a9; font-size: 12.5px; text-align: center; padding: 30px 16px 38px; background: var(--oscuro); margin-top: 48px; }
 
 /* --- Identity: glass scenes, orbits and motion ---------------------------- */
 
@@ -224,3 +199,61 @@ a { color: var(--acento-texto); }
 .idiomas a:hover { opacity: 1; }
 .idiomas a[aria-current] { opacity: 1; background: var(--superficie); color: var(--tinta); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .derecha-barra { display: inline-flex; align-items: center; gap: 10px; }
+
+/* --- Contrast and motion: dark bands next to white sections ------------------ */
+
+html { scroll-behavior: smooth; }
+.seccion-blanca { background: #fff; }
+/* A white island inside a dark band (cards that should stay white for contrast). */
+.zona-clara {
+  --superficie: #ffffff; --superficie-2: #f5f5f5; --tinta: #191a1a; --tinta-2: #242930; --suave: #6b6e73;
+  --linea: #ececec; --linea-fuerte: #d4d4d4; --acento-tinte: #feeceb; --acento-texto: #c4321f; --info-tinte: #eff1f4;
+  --ok: #1f7a4d; --ok-tinte: #e3f3ea; --aviso: #8a5a00; --aviso-tinte: #fff4d6; --marca: #191a1a;
+  color-scheme: light; color: var(--tinta);
+}
+.seccion-gris { background: var(--superficie-2); }
+
+/* Groups whose children appear one after another (enabled by _movimiento.html). */
+.js .revela-grupo > * { opacity: 0; transform: translateY(16px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+.js .revela-grupo.visible > * { opacity: 1; transform: none; }
+.revela-grupo.visible > :nth-child(2) { transition-delay: .07s; } .revela-grupo.visible > :nth-child(3) { transition-delay: .14s; }
+.revela-grupo.visible > :nth-child(4) { transition-delay: .21s; } .revela-grupo.visible > :nth-child(5) { transition-delay: .28s; }
+.revela-grupo.visible > :nth-child(6) { transition-delay: .35s; } .revela-grupo.visible > :nth-child(n+7) { transition-delay: .42s; }
+
+/* Reading progress: a thin coral line at the very top. */
+.progreso-lectura { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 50; background: linear-gradient(90deg, var(--acento), #ff9a6b);
+  transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+/* Back to the top: appears once you have scrolled down. */
+.arriba-btn { position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--oscuro); color: #fff; box-shadow: 0 10px 26px rgba(25,26,26,.25);
+  opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity .3s, transform .3s cubic-bezier(.2,.7,.2,1), background .2s; }
+.arriba-btn.ver { opacity: 1; transform: none; pointer-events: auto; }
+.arriba-btn:hover { background: var(--acento); }
+
+/* Folding blocks: show a bit, and the rest with “Show more”. */
+.plegable { position: relative; }
+.plegable .pliegue { overflow: hidden; transition: max-height .6s cubic-bezier(.2,.7,.2,1); }
+.plegable:not(.abierto) .pliegue { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.ver-mas { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px 8px 12px; border-radius: 999px; cursor: pointer;
+  font: 700 13.5px/1 var(--fuente); color: var(--tinta); background: var(--superficie-2); border: 1px solid var(--linea); transition: background .2s, border-color .2s; }
+.ver-mas:hover { border-color: var(--tinta-2); }
+.ver-mas svg { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.abierto > .ver-mas svg, .ver-mas[aria-expanded=true] svg { transform: rotate(180deg); }
+
+/* <details> that open smoothly. */
+details.desplegable { border: 1px solid var(--linea); border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .3s; }
+details.desplegable[open] { box-shadow: 0 10px 30px rgba(25,26,26,.06); }
+details.desplegable > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; font-weight: 700; }
+details.desplegable > summary::-webkit-details-marker { display: none; }
+details.desplegable > summary small { display: block; font-weight: 500; color: var(--suave); font-size: 13px; }
+details.desplegable > summary .flecha { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--superficie-2); transition: transform .35s cubic-bezier(.2,.7,.2,1), background .2s; }
+details.desplegable:hover > summary .flecha { background: var(--acento-tinte); color: var(--acento-texto); }
+details.desplegable[open] > summary .flecha { transform: rotate(180deg); }
+details.desplegable > .contenido { padding: 0 18px 16px; animation: aparece .45s cubic-bezier(.2,.7,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .revela-grupo > * { opacity: 1; transform: none; }
+  .progreso-lectura { display: none; }
+}

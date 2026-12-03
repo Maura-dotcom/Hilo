@@ -1,11 +1,66 @@
 <script>
-/* Soft fade-in on scroll. If the browser has no IntersectionObserver, everything is simply shown. */
+/* Motion on scroll. Without JS (or with reduced motion), everything is simply shown. */
 (function () {
-  if (!("IntersectionObserver" in window)) { document.querySelectorAll(".revela").forEach((e) => e.classList.add("visible")); return; }
-  const obs = new IntersectionObserver((entradas) => entradas.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
-  }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-  window.revelar = (raiz) => (raiz || document).querySelectorAll(".revela:not(.visible)").forEach((e) => obs.observe(e));
-  window.revelar();
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const todo = () => document.querySelectorAll(".revela, .revela-grupo").forEach((e) => e.classList.add("visible"));
+
+  /* 1. Things appear as they come into view (.revela), and groups appear one child after another (.revela-grupo). */
+  if (!("IntersectionObserver" in window)) { todo(); window.revelar = todo; }
+  else {
+    const obs = new IntersectionObserver((entradas) => entradas.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
+    }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    window.revelar = (raiz) => (raiz || document).querySelectorAll(".revela:not(.visible), .revela-grupo:not(.visible)").forEach((e) => obs.observe(e));
+    window.revelar();
+  }
+
+  /* 2. Numbers that count up when they appear: <b data-cuenta="140">140</b> (the final text is already in the HTML). */
+  const contar = (el) => {
+    const fin = +el.dataset.cuenta, texto = el.textContent, ini = performance.now(), dur = 1100;
+    if (quieto || !fin) return;
+    const paso = (t) => {
+      const k = Math.min(1, (t - ini) / dur), v = Math.round(fin * (1 - Math.pow(1 - k, 3)));
+      el.textContent = k < 1 ? texto.replace(String(fin), String(v)) : texto;
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  };
+  if ("IntersectionObserver" in window) {
+    const obsN = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { contar(e.target); obsN.unobserve(e.target); } }), { threshold: 0.6 });
+    document.querySelectorAll("[data-cuenta]").forEach((e) => obsN.observe(e));
+  }
+
+  /* 3. Reading progress, gentle parallax and the back-to-top button, all in one scroll handler. */
+  const barra = document.querySelector(".progreso-lectura");
+  const arriba = document.querySelector(".arriba-btn");
+  const capas = quieto ? [] : [...document.querySelectorAll("[data-paralaje]")];
+  let pendiente = false;
+  const pintar = () => {
+    pendiente = false;
+    const y = window.scrollY, alto = document.documentElement.scrollHeight - innerHeight;
+    if (barra) barra.style.transform = `scaleX(${alto > 0 ? Math.min(1, y / alto) : 0})`;
+    if (arriba) arriba.classList.toggle("ver", y > innerHeight * 0.9);
+    capas.forEach((c) => { if (y < innerHeight * 1.2) c.style.translate = `0 ${(y * +c.dataset.paralaje).toFixed(1)}px`; });
+  };
+  addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
+  pintar();
+  if (arriba) arriba.addEventListener("click", () => scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }));
+
+  /* 4. Folding blocks: <div class="plegable" data-alto="260"><div class="pliegue">…</div><button class="ver-mas">…</button></div> */
+  document.querySelectorAll(".plegable").forEach((p) => {
+    const pl = p.querySelector(".pliegue"), b = p.querySelector(".ver-mas"), alto = +(p.dataset.alto || 220);
+    if (!pl || !b) return;
+    if (pl.scrollHeight <= alto + 40) { b.remove(); p.classList.add("abierto"); return; }   // short enough: no button
+    pl.style.maxHeight = alto + "px";
+    const txt = b.querySelector("span");
+    b.addEventListener("click", () => {
+      const abrir = !p.classList.contains("abierto");
+      p.classList.toggle("abierto", abrir);
+      b.setAttribute("aria-expanded", abrir);
+      pl.style.maxHeight = abrir ? pl.scrollHeight + "px" : alto + "px";
+      if (txt) txt.textContent = abrir ? b.dataset.menos : b.dataset.mas;
+      if (!abrir) p.scrollIntoView({ block: "nearest", behavior: quieto ? "auto" : "smooth" });
+    });
+  });
 })();
 </script>
