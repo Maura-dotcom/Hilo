@@ -105,3 +105,59 @@ def responder_pregunta(llamada: str, pregunta_id: int, texto: str) -> dict | Non
 def borrar_preguntas(llamada: str) -> None:
     with closing(_conectar_preguntas()) as c, c:
         c.execute("DELETE FROM preguntas WHERE llamada = ?", (llamada,))
+
+
+# --- Siguiente paso: lo que el cliente solicita (prueba, presupuesto, llamada) -----
+
+
+def _conectar_solicitudes() -> sqlite3.Connection:
+    conexion = _conectar()
+    conexion.row_factory = sqlite3.Row
+    conexion.execute(
+        """CREATE TABLE IF NOT EXISTS solicitudes (
+               llamada TEXT PRIMARY KEY,
+               tipo TEXT NOT NULL,
+               modelo TEXT,
+               fecha TEXT,
+               hora TEXT,
+               estado TEXT NOT NULL DEFAULT 'pendiente',
+               nota_experto TEXT,
+               creada TEXT NOT NULL DEFAULT (datetime('now')),
+               confirmada TEXT
+           )"""
+    )
+    return conexion
+
+
+def guardar_solicitud(llamada: str, tipo: str, modelo: str | None, fecha: str | None, hora: str | None) -> dict:
+    """Una solicitud por cliente: si vuelve a pedir, se cambia y queda pendiente otra vez."""
+    with closing(_conectar_solicitudes()) as c, c:
+        c.execute(
+            """INSERT INTO solicitudes (llamada, tipo, modelo, fecha, hora) VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(llamada) DO UPDATE SET
+                 tipo = excluded.tipo, modelo = excluded.modelo, fecha = excluded.fecha, hora = excluded.hora,
+                 estado = 'pendiente', nota_experto = NULL, confirmada = NULL, creada = datetime('now')""",
+            (llamada, tipo, modelo, fecha, hora),
+        )
+    return cargar_solicitud(llamada)
+
+
+def cargar_solicitud(llamada: str) -> dict | None:
+    with closing(_conectar_solicitudes()) as c:
+        fila = c.execute("SELECT * FROM solicitudes WHERE llamada = ?", (llamada,)).fetchone()
+    return dict(fila) if fila else None
+
+
+def confirmar_solicitud(llamada: str, nota: str | None) -> dict | None:
+    with closing(_conectar_solicitudes()) as c, c:
+        c.execute(
+            """UPDATE solicitudes SET estado = 'confirmada', nota_experto = ?, confirmada = datetime('now')
+               WHERE llamada = ?""",
+            (nota or None, llamada),
+        )
+    return cargar_solicitud(llamada)
+
+
+def borrar_solicitud(llamada: str) -> None:
+    with closing(_conectar_solicitudes()) as c, c:
+        c.execute("DELETE FROM solicitudes WHERE llamada = ?", (llamada,))

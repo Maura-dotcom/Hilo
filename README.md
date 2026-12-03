@@ -46,6 +46,10 @@ Con el servidor en marcha, abre http://127.0.0.1:8000:
    La pregunta llega siempre al panel del experto, que puede responder y el cliente lo ve en su página.
    Prueba con *«¿Cabe el carrito en el maletero?»* y *«¿Me ayudáis con el seguro?»*.
 
+4. **Reservar prueba** (en «Tu decisión»): el cliente elige modelo, día y hora (o solo el modelo si
+   el siguiente paso es un presupuesto). La solicitud llega al panel del experto, que la confirma con
+   una nota, y el cliente ve «Confirmada» en su página.
+
 Las fichas aprobadas se guardan en `data/hilo.sqlite3` (fuera de Git). «Repetir la demo» las borra.
 También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
 
@@ -133,6 +137,7 @@ hilo/pagina.py         genera la página «Tu decisión»
 hilo/transcripcion.py  lee las transcripciones línea a línea
 hilo/borrador.py       borrador de la ficha que revisa el experto
 hilo/almacen.py        guarda las fichas y las preguntas del cliente en SQLite
+hilo/reservas.py       reservar prueba, pedir presupuesto o volver a hablar (huecos y validación)
 hilo/preguntas.py      respuestas al momento con las cifras de las fichas (sin API)
 app/main.py            API web (FastAPI)
 app/templates/         inicio, panel del experto y «Tu decisión» (Jinja2)

@@ -14,6 +14,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from hilo.catalogo import RAIZ, cargar_catalogo, comprobar_contra_catalogo
 from hilo.comparativa import describir_deseo, tabla_comparativa
 from hilo.modelos import FichaDecision, ModeloCoche
+from hilo.reservas import HORAS, PIDE, TITULO, dia_corto
 
 DIR_PLANTILLAS = RAIZ / "app" / "templates"
 DIR_FICHAS_DECISION = RAIZ / "data" / "evaluacion"
@@ -64,6 +65,8 @@ def generar_html(
     *,
     preguntas: list[dict] | None = None,
     llamada: str | None = None,
+    solicitud: dict | None = None,
+    dias: list | None = None,
 ) -> str:
     """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas."""
     comprobar_contra_catalogo(ficha, catalogo)
@@ -106,6 +109,13 @@ def generar_html(
         siguiente_paso=texto_paso,
         boton_principal=boton,
         preguntas=preguntas or [],
+        solicitud=solicitud,
+        dias=[{"valor": d.isoformat(), "texto": dia_corto(d)} for d in (dias or [])],
+        horas=HORAS,
+        pide_modelo=PIDE[ficha.siguiente_paso.tipo][0],
+        pide_cita=PIDE[ficha.siguiente_paso.tipo][1],
+        titulo_paso=TITULO[ficha.siguiente_paso.tipo],
+        modelo_recomendado_id=recomendado,
         llamada=llamada,
     )
 

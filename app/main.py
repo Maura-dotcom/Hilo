@@ -17,6 +17,7 @@ from hilo.comparativa import describir_deseo
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
 from hilo.pagina import NOMBRES, entorno, generar_html
 from hilo.preguntas import responder_desde_ficha
+from hilo import reservas
 from hilo.transcripcion import leer, llamadas_disponibles, parsear
 
 app = FastAPI(
@@ -74,7 +75,9 @@ def ver_modelo(modelo_id: str) -> ModeloCoche:
 @app.get("/decision/{llamada}", response_class=HTMLResponse)
 def tu_decision(llamada: str) -> str:
     _comprobar_llamada(llamada)
-    return generar_html(ficha_actual(llamada), catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada)
+    ficha = ficha_actual(llamada)
+    return generar_html(ficha, catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada,
+                        solicitud=_solicitud(llamada), dias=reservas.dias_disponibles(ficha))
 
 
 # --- Panel del experto -------------------------------------------------------
@@ -147,6 +150,7 @@ def reiniciar(llamada: str) -> RedirectResponse:
     _comprobar_llamada(llamada)
     almacen.borrar(llamada)
     almacen.borrar_preguntas(llamada)
+    almacen.borrar_solicitud(llamada)
     return RedirectResponse(f"/panel/{llamada}", status_code=303)
 
 
@@ -186,3 +190,53 @@ def responder(llamada: str, pregunta_id: int, respuesta: Pregunta) -> dict:
     if guardada is None:
         raise HTTPException(status_code=404, detail="Pregunta no encontrada")
     return guardada
+
+
+# --- Siguiente paso: reservar prueba, pedir presupuesto o volver a hablar ------
+
+
+def _solicitud(llamada: str) -> dict | None:
+    s = almacen.cargar_solicitud(llamada)
+    if s:
+        s["resumen"] = reservas.describir(s, catalogo)
+        s["titulo"] = reservas.TITULO[s["tipo"]]
+    return s
+
+
+class Solicitud(BaseModel):
+    modelo: str | None = None
+    fecha: str | None = None
+    hora: str | None = None
+
+
+class Confirmacion(BaseModel):
+    nota: str | None = Field(default=None, max_length=500)
+
+
+@app.get("/api/solicitud/{llamada}")
+def ver_solicitud(llamada: str) -> dict | None:
+    _comprobar_llamada(llamada)
+    return _solicitud(llamada)
+
+
+@app.post("/api/solicitud/{llamada}", status_code=201)
+def solicitar(llamada: str, datos: Solicitud) -> dict:
+    """El cliente pide el siguiente paso; le llega al experto en su panel."""
+    _comprobar_llamada(llamada)
+    ficha = ficha_actual(llamada)
+    try:
+        modelo, fecha, hora = reservas.validar(ficha, datos.modelo, datos.fecha, datos.hora)
+    except reservas.SolicitudNoValida as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    almacen.guardar_solicitud(llamada, ficha.siguiente_paso.tipo, modelo, fecha, hora)
+    return _solicitud(llamada)
+
+
+@app.post("/api/solicitud/{llamada}/confirmar")
+def confirmar(llamada: str, datos: Confirmacion) -> dict:
+    """El experto confirma desde su panel."""
+    _comprobar_llamada(llamada)
+    if almacen.cargar_solicitud(llamada) is None:
+        raise HTTPException(status_code=404, detail="El cliente aún no ha pedido nada")
+    almacen.confirmar_solicitud(llamada, (datos.nota or "").strip())
+    return _solicitud(llamada)
