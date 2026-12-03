@@ -33,6 +33,10 @@ uv run pytest                            # ejecuta las pruebas
 uv run uvicorn app.main:app --reload     # API en http://127.0.0.1:8000/docs
 ```
 
+Con el servidor en marcha, la página «Tu decisión» de cada llamada está en
+http://127.0.0.1:8000/decision/llamada_01 (prueba también `llamada_02` y `llamada_03`).
+También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
+
 Copia `.env.example` como `.env` y añade tu clave cuando empieces a usar el modelo de lenguaje.
 
 ## Estructura
@@ -43,7 +47,10 @@ data/transcripciones/  llamadas inventadas (incluye casos «trampa»)
 data/evaluacion/       la ficha de decisión correcta de cada llamada, escrita a mano
 hilo/modelos.py        FichaDecision, ModeloCoche… (Pydantic)
 hilo/catalogo.py       carga y valida las fichas de producto
+hilo/comparativa.py    finalistas y tabla con reglas: las cifras se copian de las fichas
+hilo/pagina.py         genera la página «Tu decisión»
 app/main.py            API web (FastAPI)
+app/templates/         plantilla de «Tu decisión» (Jinja2, pensada para el móvil)
 conector_mcp/          servidor MCP (fase 4)
 tests/                 pytest
 ```

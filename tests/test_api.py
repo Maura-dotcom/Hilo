@@ -19,3 +19,13 @@ def test_lista_y_detalle_de_modelos():
 
 def test_modelo_inexistente_da_404():
     assert cliente.get("/modelos/aurea_cohete").status_code == 404
+
+
+def test_pagina_tu_decision():
+    r = cliente.get("/decision/llamada_01")
+    assert r.status_code == 200
+    assert "Tu decisión, Marta" in r.text
+
+
+def test_pagina_tu_decision_inexistente():
+    assert cliente.get("/decision/llamada_99").status_code == 404
