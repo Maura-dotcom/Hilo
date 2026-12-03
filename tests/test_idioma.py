@@ -72,3 +72,11 @@ def test_los_catalogos_conservan_los_huecos(idioma):
     for original, traducido in catalogo.items():
         assert traducido.strip(), original
         assert set(re.findall(r"\{(\w+)\}", original)) == set(re.findall(r"\{(\w+)\}", traducido)), original
+
+
+def test_inicio_cuenta_el_recorrido_en_tres_pasos():
+    en = TestClient(app).get("/").text
+    assert "From the call to the decision" in en and en.count('class="paso-r"') == 3
+    assert "After the call" in en
+    es = TestClient(app).get("/?lang=es").text
+    assert "De la llamada a la decisión" in es and "Al colgar" in es

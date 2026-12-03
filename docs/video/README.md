@@ -3,8 +3,8 @@
 - `demo.mp4`: the full demo in about 2 minutes, with no voice and with captions (Marta's story).
 - `demo.gif`: the same story sped up (about 30 seconds), for the README.
 
-It starts on the home page and follows Marta's story, in English (the default language). The car photos
-are AI-generated; people are shown with an avatar.
+It starts on the home page and follows Marta's story, in English (the default language). The photos of
+the cars and the people are AI-generated (fictional).
 
 It is recorded automatically with Playwright, following [the script](../guion_video.md). To record it
 again after changing something (you need Node.js with Playwright, and ffmpeg):

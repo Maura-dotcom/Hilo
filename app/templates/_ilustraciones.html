@@ -13,13 +13,17 @@
 <span class="foto foto-coche foto-{{ p.foto }} {{ clase }}" role="img" aria-label="{{ titulo or _('Photo of an Aurea Motors car in {color}', color=_(p.nombre)) }}" data-modelo="{{ modelo }}"></span>
 {%- endmacro %}
 
-{# People have no photo: only Hilo (the assistant) looks like AI. An avatar with their initial and the colour of their role. #}
+{# People in the demo have an AI-generated portrait (fictional people, in app/fotos) with a ring in the colour of their role.
+   Anyone else (for example, a relative who votes) gets an avatar with their initial. #}
 {% set PERSONAS = {"Laura": "asesor", "Daniel": "asesor", "Marta": "cliente", "Javier": "cliente", "Rubén": "cliente"} %}
+{% set FOTOS_PERSONAS = {"Laura": "laura", "Daniel": "daniel", "Marta": "marta", "Javier": "javier", "Rubén": "ruben"} %}
 
 {# How each advisor's role is named in Spanish (in English it is always "advisor"). #}
 {% set ROLES = {"Laura": "asesora", "Daniel": "asesor"} %}
 {% macro rol(nombre) -%}{{ _("advisor") if idioma() == "en" else ROLES.get(nombre, "asesora") }}{%- endmacro %}
 
 {% macro retrato(nombre, clase="") -%}
-<span class="retrato avatar-persona rol-{{ PERSONAS.get(nombre, 'cliente') }} {{ clase }}" role="img" aria-label="{{ nombre }}"><span>{{ nombre[:1] }}</span></span>
+{%- set f = FOTOS_PERSONAS.get(nombre) -%}
+{%- if f -%}<span class="retrato foto con-foto foto-{{ f }} rol-{{ PERSONAS[nombre] }} {{ clase }}" role="img" aria-label="{{ _('Photo of {nombre} (AI-generated)', nombre=nombre) }}"></span>
+{%- else -%}<span class="retrato avatar-persona rol-{{ PERSONAS.get(nombre, 'cliente') }} {{ clase }}" role="img" aria-label="{{ nombre }}"><span>{{ nombre[:1] }}</span></span>{%- endif -%}
 {%- endmacro %}
