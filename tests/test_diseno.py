@@ -35,3 +35,23 @@ def test_panel_con_video_compacto_y_columna_lateral_tranquila():
     assert "height: clamp(180px, 25vh, 250px)" in html            # the call no longer takes over the screen
     assert 'class="criterio ${c.importancia}' in html              # importance shown as a thin bar, not a red box
     assert "scrollbar-width: thin" in html                         # discreet scrollbars
+
+
+def test_cada_persona_de_cada_llamada_tiene_voz_en_los_dos_idiomas():
+    from hilo.transcripcion import leer, llamadas_disponibles, parsear
+    from hilo.voces import VOCES
+
+    for llamada in llamadas_disponibles():
+        for linea in parsear(leer(llamada)):
+            assert all(linea.hablante in VOCES[i] for i in ("en", "es")), (llamada, linea.hablante)
+
+
+def test_el_panel_reproduce_las_voces_y_se_pueden_silenciar():
+    cliente = TestClient(app)
+    html = cliente.get("/panel/llamada_01").text
+    assert 'id="sonido"' in html and ">Voices<" in html and 'data-ritmo="1"' in html
+    lineas = cliente.get("/api/panel/llamada_01").json()["lineas"]
+    assert lineas[0]["audio"] == "/voces/llamada_01/en/000.mp3"
+    assert cliente.get("/api/panel/llamada_01?lang=es").json()["lineas"][0]["audio"] == "/voces/llamada_01/es/000.mp3"
+    respuesta = cliente.get(lineas[0]["audio"])
+    assert respuesta.status_code == 200 and respuesta.headers["content-type"] == "audio/mpeg"

@@ -1,9 +1,11 @@
-// Records Hilo's demo video (Marta's story) with Playwright, with no voice and with captions.
+// Records Hilo's demo video (Marta's story) with Playwright, with captions and the call's AI voices.
 //
 //   1. Start the web app with an empty database:
 //        HILO_DB=/tmp/demo.sqlite3 uv run uvicorn app.main:app --port 8000
 //   2. node docs/video/grabar_demo.js [output_folder] [base_url]
-//   3. ffmpeg turns the .webm into MP4 and GIF (see docs/video/README.md).
+//   3. python docs/video/mezclar_voces.py [output_folder] puts the voices that played into an audio track
+//      (Playwright records the screen but not the sound).
+//   4. ffmpeg turns the .webm and the audio into MP4 and GIF (see docs/video/README.md).
 //
 // The pages are recorded in English (the default). Add ?lang=es to the URLs for a Spanish version.
 const { chromium } = require("playwright");
@@ -93,7 +95,21 @@ function cartela(titulo, subtitulo, pie) {
     viewport: { width: ANCHO, height: ALTO }, deviceScaleFactor: 1,
     recordVideo: { dir: SALIDA, size: { width: ANCHO, height: ALTO } },
   });
+  // Note when each voice starts, pauses or ends, so mezclar_voces.py can rebuild the sound.
+  const voces = [];
+  await contexto.addInitScript(() => {
+    // The panel's Audio objects are not in the page, so their events are caught on the elements themselves.
+    const nota = (a, ev) => console.log("VOZ " + JSON.stringify({ ev, t: Date.now(), src: a.currentSrc || a.src, desde: a.currentTime, ritmo: a.playbackRate }));
+    const { play, pause } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = function () {
+      if (!this.__nota) { this.__nota = true; this.addEventListener("playing", () => nota(this, "play")); this.addEventListener("ended", () => nota(this, "ended")); }
+      return play.call(this);
+    };
+    HTMLMediaElement.prototype.pause = function () { if (!this.paused) nota(this, "pause"); return pause.call(this); };
+  });
   const p = await contexto.newPage();
+  const inicio = Date.now();
+  p.on("console", (m) => { if (m.text().startsWith("VOZ ")) { const v = JSON.parse(m.text().slice(4)); v.t -= inicio; voces.push(v); } });
   const AVISO = "Personal project · Fictional brand, people and data · No official relationship with Onlive.ai";
 
   // 0 · Title card
@@ -108,15 +124,14 @@ function cartela(titulo, subtitulo, pie) {
 
   // 1 · Expert panel, live
   await p.waitForURL(`${BASE}/panel/llamada_01`); await espera(800);
-  await rotulo(p, "1", "During the video call, Hilo notes what Marta needs");
-  await pulsar(p, '.velocidad button[data-ms="250"]');
+  await rotulo(p, "1", "During the video call, Hilo notes what Marta needs (with AI voices)");
   await pulsar(p, "#reproducir");
-  await espera(6000);
+  await espera(24000);
+  await pulsar(p, "#final"); await espera(900);
   await rotulo(p, "1", "…in her own words, and narrows the range down to the finalists that really suit her");
-  await espera(7000);
+  await apuntar(p, "#criterios"); await espera(5500);
 
   // 2 · Approve
-  await pulsar(p, "#final"); await espera(1200);
   await rotulo(p, "2", "After the call, Laura reviews her recommendation and approves it with one click");
   await apuntar(p, "#motivo"); await espera(1500);
   await pulsar(p, "#aprobar"); await espera(2200);
@@ -191,13 +206,14 @@ function cartela(titulo, subtitulo, pie) {
 
   // Closing card
   await p.setContent(cartela("The expert helps you decide. <em>Hilo makes sure nothing is forgotten.</em>",
-    "Python · FastAPI · Pydantic · SQLite · MCP · English & Spanish · 140+ tests", AVISO));
+    "Python · FastAPI · Pydantic · SQLite · MCP · English & Spanish · AI voices · 150+ tests", AVISO));
   await espera(4500);
 
   const video = p.video();
   await contexto.close();
   const destino = path.join(SALIDA, "demo.webm");
   fs.renameSync(await video.path(), destino);
+  fs.writeFileSync(path.join(SALIDA, "voces.json"), JSON.stringify(voces, null, 1));
   await navegador.close();
   await fetch(`${BASE}/api/fichas/llamada_01/reiniciar`, { method: "POST", redirect: "manual" });
   console.log(destino);

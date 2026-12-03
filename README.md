@@ -107,8 +107,9 @@ uv run pytest
 ### Demo walkthrough
 
 1. **Home**: pick Marta's call and open the **Expert panel**.
-2. Press **Start** (“Fast” goes quicker). The call plays as if it were live, Hilo takes notes and the
-   finalists change. Click a criterion to jump to the moment the client said it.
+2. Press **Start**. The call plays as if it were live, **with AI voices** for the client and the advisor
+   (the **Voices** button mutes them; “Fast” goes quicker). Hilo takes notes and the finalists change.
+   Click a criterion to jump to the moment the client said it.
 3. When it ends, review the recommendation and press **Approve and send “Your decision”**.
 4. Open **Your decision** in another tab. Ask *“Will the pushchair fit in the boot?”* (Hilo answers)
    and *“Can you help me with insurance?”* (Laura answers from the panel).
@@ -160,6 +161,9 @@ Quit Claude completely (also from the icon next to the clock), open it again and
   rest and explains why each model is out.
 - **MCP** with the official Python SDK (`MCPServer`, stdio transport).
 - **Languages**: English by default and Spanish, with one translation function and two catalogues (see above).
+- **AI voices** for the demo calls: one voice per person and language, made once with Microsoft Edge's free
+  neural voices (no key, no cost) and saved as small MP3s in `app/voces`. To make them again:
+  `uv run --with edge-tts python -m hilo.voces` ([`hilo/voces.py`](hilo/voces.py)).
 - **Tests**: over 140 pytest tests on GitHub Actions. They include “zero made-up figures” tests, both
   languages, and an evaluation of the extraction against hand-written records (`python -m hilo.evaluacion`).
 
@@ -170,6 +174,7 @@ data/evaluacion/       the correct decision record for each call, written by han
 hilo/                  extraction, comparison, page, questions, bookings, storage (SQLite) and languages
 hilo/idiomas/          translation catalogues (es.json, en.json)
 app/                   web: home, expert panel and “Your decision” (FastAPI + Jinja2)
+app/voces/             the AI voices of each call line, in English and Spanish
 conector_mcp/          MCP connector for the client's AI assistant
 tests/                 pytest
 docs/                  screenshots, the demo video and the script that records it

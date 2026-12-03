@@ -10,6 +10,7 @@ English by default; ``?lang=es`` switches to Spanish and is remembered in a cook
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
 from hilo import almacen, reservas
@@ -17,11 +18,12 @@ from hilo.borrador import crear_borrador, ficha_actual, finalistas_por_momento
 from hilo.catalogo import cargar_catalogo
 from hilo.comparativa import describir_deseo
 from hilo.escenarios import CriterioDesconocido, simular
-from hilo.idioma import COOKIE, IDIOMAS, _, elegir, restaurar, usar
+from hilo.idioma import COOKIE, IDIOMAS, _, elegir, idioma, restaurar, usar
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
 from hilo.pagina import entorno, generar_html, nombre_criterio
 from hilo.preguntas import responder_desde_ficha
 from hilo.transcripcion import leer, llamadas_disponibles, parsear
+from hilo.voces import DIR_VOCES, url_voz
 
 app = FastAPI(
     title="Hilo",
@@ -30,6 +32,10 @@ app = FastAPI(
 )
 
 catalogo = cargar_catalogo()
+
+# The AI voices of the demo calls (see hilo/voces.py). Without the folder, the calls just play silently.
+DIR_VOCES.mkdir(parents=True, exist_ok=True)
+app.mount("/voces", StaticFiles(directory=DIR_VOCES), name="voces")
 
 
 @app.middleware("http")
@@ -132,7 +138,8 @@ def datos_panel(llamada: str) -> dict:
     guardada = almacen.cargar(llamada)
     return {
         "llamada": llamada,
-        "lineas": [{**l.__dict__, "texto": _(l.texto)} for l in parsear(leer(llamada))],
+        "lineas": [{**l.__dict__, "texto": _(l.texto), "audio": url_voz(llamada, idioma(), i)}
+                   for i, l in enumerate(parsear(leer(llamada)))],
         "criterios": [
             {**c.model_dump(mode="json"), "cita": _(c.cita),
              "nombre": nombre_criterio(c.criterio),
