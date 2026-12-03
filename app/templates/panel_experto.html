@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del experto · Hilo</title>
+<style>
+  :root {
+    --fondo: #f6f4ef; --tarjeta: #ffffff; --texto: #1f1d1a; --suave: #6b665e;
+    --linea: #e4e0d8; --acento: #b4532a; --acento-suave: #f6e6dc; --si: #2f7d4f; --no: #b3261e;
+    --cliente: #eef3f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #171614; --tarjeta: #221f1c; --texto: #f1ede6; --suave: #a8a196;
+      --linea: #38332d; --acento: #e58a5c; --acento-suave: #3a2a20; --si: #6cc28f; --no: #f08a82;
+      --cliente: #1d2630;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+           padding: 12px 16px; border-bottom: 1px solid var(--linea); background: var(--tarjeta); position: sticky; top: 0; z-index: 1; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .reloj { font-variant-numeric: tabular-nums; color: var(--acento); font-weight: 700; }
+  .controles { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select { font: inherit; border-radius: 8px; padding: 7px 12px; border: 1px solid var(--acento);
+                   background: transparent; color: var(--acento); cursor: pointer; }
+  button.principal { background: var(--acento); color: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .rejilla { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; padding: 16px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 800px) { .rejilla { grid-template-columns: 1fr; } #transcripcion { max-height: 45vh; } }
+  .caja { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
+  h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+  #transcripcion { max-height: calc(100vh - 120px); overflow-y: auto; scroll-behavior: smooth; }
+  .linea { padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; animation: entra .3s ease; }
+  .linea.cliente { background: var(--cliente); }
+  .linea time { color: var(--suave); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .linea b { margin-right: 4px; }
+  .linea.marcada { outline: 2px solid var(--acento); }
+  .columna { display: grid; gap: 12px; align-content: start; }
+  .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; }
+  .tarjeta.nueva { animation: entra .4s ease; border-color: var(--acento); }
+  .tarjeta .cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .chip { font-size: 12px; border-radius: 999px; padding: 1px 8px; background: var(--acento-suave); color: var(--acento); white-space: nowrap; }
+  .cita { color: var(--suave); font-size: 13px; font-style: italic; }
+  .vacio { color: var(--suave); font-size: 14px; }
+  .finalista { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--linea); }
+  .finalista:first-of-type { border-top: 0; }
+  .finalista small { color: var(--suave); }
+  .descartado { text-decoration: line-through; color: var(--suave); }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  textarea { width: 100%; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--linea);
+             background: var(--fondo); color: var(--texto); min-height: 110px; }
+  #revision[hidden] { display: none; }
+  .ok { color: var(--si); font-weight: 600; } .error { color: var(--no); }
+  @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Panel del experto · <span id="titulo">{{ llamada }}</span></h1>
+  <div class="controles">
+    <span class="reloj" id="reloj">00:00</span>
+    <button class="principal" id="reproducir">▶ Empezar la llamada</button>
+    <select id="velocidad" aria-label="Velocidad">
+      <option value="1500">Lento</option><option value="700" selected>Normal</option><option value="250">Rápido</option>
+    </select>
+    <button id="final">Saltar al final</button>
+  </div>
+</header>
+
+<div class="rejilla">
+  <section class="caja" id="transcripcion" aria-live="polite">
+    <h2>La llamada</h2>
+    <p class="vacio" id="aviso-vacio">Pulsa «Empezar la llamada». La transcripción avanza como si fuera en directo y Hilo va anotando.</p>
+  </section>
+
+  <div class="columna">
+    <section class="caja">
+      <h2>Lo que necesita el cliente</h2>
+      <div id="criterios"><p class="vacio">Aún no ha dicho nada que anotar.</p></div>
+    </section>
+    <section class="caja">
+      <h2>Finalistas</h2>
+      <div id="finalistas"><p class="vacio">Aparecerán cuando haya criterios.</p></div>
+    </section>
+    <section class="caja" id="revision" hidden>
+      <h2>Revisar y enviar al cliente</h2>
+      <div id="formulario">
+        <label for="recomendado">Tu recomendación</label>
+        <select id="recomendado"></select>
+        <label for="motivo">Por qué (tus palabras, las verá el cliente)</label>
+        <textarea id="motivo"></textarea>
+        <label for="dudas">Dudas pendientes (una por línea)</label>
+        <textarea id="dudas"></textarea>
+        <p><button class="principal" id="aprobar">Aprobar y enviar «Tu decisión»</button></p>
+        <p id="mensaje" role="status"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const LLAMADA = {{ llamada | tojson }};
+const $ = (id) => document.getElementById(id);
+const seg = (m) => { const [a, b] = m.split(":").map(Number); return a * 60 + b; };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const IMPORTANCIA = { alta: "Imprescindible", media: "Importante", baja: "A tener en cuenta" };
+
+let datos, paso = 0, temporizador = null, experto = "";
+
+async function cargar() {
+  datos = await (await fetch(`/api/panel/${LLAMADA}`)).json();
+  experto = datos.borrador.experto;
+  $("titulo").textContent = `${datos.borrador.cliente.nombre} con ${experto[0].toUpperCase() + experto.slice(1)}`;
+  if (datos.estado !== "borrador") {
+    $("reproducir").disabled = true;
+    hastaElFinal();
+  }
+}
+
+function mostrarLinea(linea) {
+  $("aviso-vacio")?.remove();
+  const esExperto = linea.hablante.toLowerCase() === experto;
+  const div = document.createElement("div");
+  div.className = "linea" + (esExperto ? "" : " cliente");
+  div.dataset.momento = linea.momento;
+  div.innerHTML = `<time>${linea.momento}</time><b>${esc(linea.hablante)}:</b>${esc(linea.texto)}`;
+  $("transcripcion").appendChild(div);
+  $("transcripcion").scrollTop = $("transcripcion").scrollHeight;
+  $("reloj").textContent = linea.momento;
+}
+
+let pintados = 0, ultimosFinalistas = "";
+
+function pintarHasta(momento) {
+  const t = seg(momento);
+  const criterios = datos.criterios.filter((c) => seg(c.momento) <= t);
+  if (criterios.length !== pintados) {
+    $("criterios").innerHTML = criterios.map((c, i) => `
+      <div class="tarjeta ${i >= pintados ? "nueva" : ""}" data-momento="${c.momento}" title="Ir al momento ${c.momento}">
+        <div class="cabeza"><b>${esc(c.nombre)}: ${esc(c.deseo)}</b><span class="chip">${IMPORTANCIA[c.importancia]}</span></div>
+        ${c.cita ? `<div class="cita">«${esc(c.cita)}» · ${c.momento}</div>` : ""}
+      </div>`).join("");
+    pintados = criterios.length;
+  }
+
+  const pasos = datos.finalistas_por_momento.filter((p) => seg(p.momento) <= t);
+  if (!pasos.length) return;
+  const actuales = pasos[pasos.length - 1].finalistas;
+  if (actuales.join() === ultimosFinalistas) return;
+  ultimosFinalistas = actuales.join();
+  const todos = Object.keys(datos.modelos);
+  $("finalistas").innerHTML = todos.map((id) => {
+    const m = datos.modelos[id];
+    const dentro = actuales.includes(id);
+    return `<div class="finalista ${dentro ? "" : "descartado"}"><span>${dentro ? "★ " : ""}${esc(m.nombre)}</span>
+      <small>${m.precio.toLocaleString("es-ES")} € · ${m.plazas} plazas · ${m.autonomia} km</small></div>`;
+  }).join("");
+}
+
+function avanzar() {
+  if (paso >= datos.lineas.length) { terminar(); return; }
+  const linea = datos.lineas[paso++];
+  mostrarLinea(linea);
+  pintarHasta(linea.momento);
+}
+
+function terminar() {
+  clearInterval(temporizador); temporizador = null;
+  $("reproducir").textContent = "Llamada terminada"; $("reproducir").disabled = true;
+  $("final").disabled = true;
+  prepararRevision();
+}
+
+function hastaElFinal() {
+  clearInterval(temporizador);
+  while (paso < datos.lineas.length) { const l = datos.lineas[paso++]; mostrarLinea(l); }
+  pintarHasta(datos.lineas[datos.lineas.length - 1].momento);
+  terminar();
+}
+
+function prepararRevision() {
+  const b = datos.borrador;
+  $("recomendado").innerHTML = b.finalistas.map((id) =>
+    `<option value="${id}" ${b.recomendacion?.modelo === id ? "selected" : ""}>${esc(datos.modelos[id].nombre)}</option>`).join("");
+  $("motivo").value = b.recomendacion?.motivo || "";
+  $("dudas").value = (b.dudas_pendientes || []).join("\n");
+  $("revision").hidden = false;
+  if (datos.estado !== "borrador") yaEnviada();
+}
+
+function yaEnviada() {
+  for (const id of ["recomendado", "motivo", "dudas", "aprobar"]) $(id).disabled = true;
+  $("mensaje").innerHTML = `<span class="ok">Enviada al cliente.</span> <a href="/decision/${LLAMADA}">Ver «Tu decisión»</a>
+    · <form method="post" action="/api/fichas/${LLAMADA}/reiniciar" style="display:inline"><button>Repetir la demo</button></form>`;
+}
+
+$("reproducir").addEventListener("click", () => {
+  if (temporizador) { clearInterval(temporizador); temporizador = null; $("reproducir").textContent = "▶ Seguir"; return; }
+  temporizador = setInterval(avanzar, Number($("velocidad").value));
+  $("reproducir").textContent = "❚❚ Pausa";
+});
+$("velocidad").addEventListener("change", () => {
+  if (temporizador) { clearInterval(temporizador); temporizador = setInterval(avanzar, Number($("velocidad").value)); }
+});
+$("final").addEventListener("click", hastaElFinal);
+$("criterios").addEventListener("click", (e) => {
+  const tarjeta = e.target.closest(".tarjeta"); if (!tarjeta) return;
+  document.querySelectorAll(".linea.marcada").forEach((l) => l.classList.remove("marcada"));
+  const linea = document.querySelector(`.linea[data-momento="${tarjeta.dataset.momento}"]`);
+  if (linea) { linea.classList.add("marcada"); linea.scrollIntoView({ block: "center" }); }
+});
+$("aprobar").addEventListener("click", async () => {
+  $("mensaje").textContent = "";
+  const respuesta = await fetch(`/api/fichas/${LLAMADA}/aprobar`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recomendado: $("recomendado").value, motivo: $("motivo").value,
+                           dudas_pendientes: $("dudas").value.split("\n") }),
+  });
+  if (respuesta.ok) { datos.estado = "enviada"; yaEnviada(); }
+  else { const e = await respuesta.json(); $("mensaje").innerHTML = `<span class="error">No se pudo enviar: ${esc(e.detail)}</span>`; }
+});
+
+cargar();
+</script>
+</body>
+</html>

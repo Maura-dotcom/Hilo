@@ -5,10 +5,10 @@ from app.main import app
 cliente = TestClient(app)
 
 
-def test_hola():
+def test_inicio_enlaza_las_llamadas():
     r = cliente.get("/")
     assert r.status_code == 200
-    assert r.json() == {"mensaje": "Hola, soy Hilo"}
+    assert "/panel/llamada_01" in r.text and "/decision/llamada_03" in r.text
 
 
 def test_lista_y_detalle_de_modelos():

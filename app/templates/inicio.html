@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilo · Demo</title>
+<style>
+  :root { --fondo: #f6f4ef; --tarjeta: #fff; --texto: #1f1d1a; --suave: #6b665e; --linea: #e4e0d8; --acento: #b4532a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #171614; --tarjeta: #221f1c; --texto: #f1ede6; --suave: #a8a196; --linea: #38332d; --acento: #e58a5c; }
+  }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+  h1 { margin: 0 0 4px; } p { color: var(--suave); margin-top: 0; }
+  .llamada { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+             display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  a { color: var(--acento); font-weight: 600; text-decoration: none; margin-left: 12px; }
+  footer { color: var(--suave); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hilo</h1>
+  <p>La videollamada con un experto, convertida en una ficha de decisión que no se pierde.</p>
+  {% for l in llamadas %}
+  <div class="llamada">
+    <strong>{{ l.replace("_", " ").capitalize() }}</strong>
+    <span><a href="/panel/{{ l }}">Panel del experto</a><a href="/decision/{{ l }}">Tu decisión</a></span>
+  </div>
+  {% endfor %}
+  <footer>Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+</main>
+</body>
+</html>
