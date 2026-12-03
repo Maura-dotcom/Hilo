@@ -257,3 +257,12 @@ details.desplegable > .contenido { padding: 0 18px 16px; animation: aparece .45s
   .js .revela-grupo > * { opacity: 1; transform: none; }
   .progreso-lectura { display: none; }
 }
+
+/* Discreet scrollbars: thin, grey and only darker on hover. */
+* { scrollbar-width: thin; scrollbar-color: #d2d2d2 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d6d6d6; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #b9b9b9; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+.banda-oscura ::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,.22); }

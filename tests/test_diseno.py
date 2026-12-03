@@ -28,3 +28,10 @@ def test_la_decision_despliega_lo_largo_bajo_demanda():
     assert 'class="progreso-lectura"' in html
     es = TestClient(app).get("/decision/llamada_01?lang=es").text
     assert "Ver las 9" in es and "Leer más de la llamada" in es and "Volver arriba" in es
+
+
+def test_panel_con_video_compacto_y_columna_lateral_tranquila():
+    html = TestClient(app).get("/panel/llamada_01").text
+    assert "height: clamp(180px, 25vh, 250px)" in html            # the call no longer takes over the screen
+    assert 'class="criterio ${c.importancia}' in html              # importance shown as a thin bar, not a red box
+    assert "scrollbar-width: thin" in html                         # discreet scrollbars
