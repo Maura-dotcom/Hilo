@@ -4,40 +4,43 @@
 {% include "_cabeza.html" %}
 <title>Tu decisión · {{ ficha.cliente.nombre }}</title>
 <style>
-  .barra { background: var(--superficie); border-bottom: 1px solid var(--linea); }
+  .cabecera { padding-bottom: 8px; }
+  .barra { border-bottom: 1px solid var(--linea); }
   .barra .dentro { max-width: 1080px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
   .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  .hero { padding: 36px 0 24px; }
-  .hero h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 800; margin: 6px 0 8px; }
-  .hero p.sub { color: var(--tinta-2); font-size: 17px; margin: 0; max-width: 56ch; }
+  .hero { padding-top: 44px; padding-bottom: 40px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 64px); margin: 10px 0 14px; }
+  .hero p.sub { color: var(--tinta-2); font-size: 18px; margin: 0; max-width: 56ch; }
 
-  .pasos { display: flex; gap: 8px; margin-top: 22px; padding: 0; list-style: none; flex-wrap: wrap; }
+  .pasos { display: flex; gap: 8px; margin-top: 28px; padding: 0; list-style: none; flex-wrap: wrap; }
   .pasos li { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--suave);
-              padding: 7px 12px 7px 8px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--linea); }
+              padding: 7px 12px 7px 8px; border-radius: var(--radio-s); background: var(--superficie); border: 1px solid var(--linea); }
   .pasos .punto { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
                   background: var(--superficie-2); border: 1px solid var(--linea-fuerte); color: var(--suave); }
   .pasos .hecho { color: var(--ok); } .pasos .hecho .punto { background: var(--ok); border-color: var(--ok); color: #fff; }
   .pasos .actual { color: var(--tinta); border-color: var(--acento); } .pasos .actual .punto { background: var(--acento); border-color: var(--acento); color: #fff; }
 
-  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; padding-bottom: 24px;
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; padding: 28px 0 24px;
              grid-template-areas: "rec lateral" "principal lateral"; }
   .rec { grid-area: rec; } .principal { grid-area: principal; display: grid; gap: 20px; }
   .lateral { grid-area: lateral; display: grid; gap: 16px; position: sticky; top: 16px; }
-  section.tarjeta { padding: 22px; }
-  section h2 { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+  section.tarjeta { padding: 24px; }
+  section h2 { font-size: 18px; margin-bottom: 16px; }
 
   /* Recomendación */
   section.tarjeta.rec { overflow: hidden; padding: 0; }
-  .rec .franja { background: linear-gradient(120deg, var(--marca-fondo), color-mix(in srgb, var(--marca-fondo) 70%, var(--acento))); color: #fff; padding: 22px 24px 20px; position: relative; }
+  .rec .franja { background: var(--oscuro); color: #fff; padding: 24px 24px 22px; position: relative; overflow: hidden; }
+  .rec .franja::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%;
+                        border: 1.5px dashed rgba(255,255,255,.18); pointer-events: none; }
   .rec .franja .etiqueta-seccion { color: color-mix(in srgb, currentColor 75%, transparent); }
-  .rec .franja h2 { font-size: 28px; font-weight: 800; margin: 6px 0 4px; color: inherit; }
+  .rec .franja h2 { font-size: 32px; margin: 8px 0 6px; color: inherit; }
   .rec .franja p { margin: 0; opacity: .85; }
-  .rec .sello-rec { position: absolute; top: 20px; right: 20px; background: var(--oro); color: #1f2a44; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; letter-spacing: .02em; }
+  .rec .sello-rec { position: absolute; top: 22px; right: 22px; z-index: 1; background: var(--acento); color: #fff; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: var(--radio-s); letter-spacing: .04em; text-transform: uppercase; }
   .datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--linea); }
-  .dato { padding: 16px 18px; border-right: 1px solid var(--linea); }
+  .dato { padding: 18px 20px; border-right: 1px solid var(--linea); }
   .dato:last-child { border-right: 0; }
-  .dato .valor { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .dato .valor { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   .dato .nombre { font-size: 12.5px; color: var(--suave); }
   .cita-experto { display: flex; gap: 14px; padding: 20px 22px 22px; }
   .cita-experto blockquote { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--tinta); }
@@ -45,7 +48,7 @@
 
   /* Necesidades */
   .necesidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .necesidad { padding: 12px 14px; border-radius: 12px; background: var(--superficie-2); border: 1px solid var(--linea); }
+  .necesidad { padding: 14px 16px; border-radius: 12px; background: var(--superficie-2); border: 1px solid var(--linea); }
   .necesidad .que { font-size: 12.5px; color: var(--suave); display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
   .necesidad .cuanto { font-weight: 600; }
 
@@ -69,26 +72,26 @@
   .dudas li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--aviso-tinte); }
   .dudas .q { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--aviso); color: var(--superficie); }
   .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .clip { border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: var(--superficie-2); }
+  .clip { border-radius: 16px; overflow: hidden; border: 1px solid var(--linea); background: var(--superficie-2); }
   .clip .mini { aspect-ratio: 16 / 9; position: relative; display: grid; place-items: center;
-                background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--acento) 35%, var(--marca-fondo)), var(--marca-fondo)); }
+                background: radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--acento) 28%, var(--oscuro)), var(--oscuro) 65%); }
   .clip .play { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; }
-  .clip .play::after { content: ""; border-left: 14px solid #1f2a44; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
+  .clip .play::after { content: ""; border-left: 14px solid var(--acento); border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
   .clip time { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
   .clip .tema { padding: 10px 12px; font-weight: 600; font-size: 14px; }
   .nota { color: var(--suave); font-size: 12.5px; margin: 10px 0 0; }
 
   /* Lateral */
-  .experto { padding: 18px; }
+  .experto { padding: 20px; }
   .experto .quien { display: flex; gap: 12px; align-items: center; }
   .experto .nombre { font-weight: 700; }
   .experto .rol { color: var(--suave); font-size: 13px; }
   .experto p { margin: 14px 0; color: var(--tinta-2); font-size: 14px; }
-  .paso { padding: 18px; }
-  .paso h2 { font-size: 17px; margin-bottom: 6px; }
+  .paso { padding: 20px; }
+  .paso h2 { font-size: 18px; margin: 6px 0 8px; }
   .paso p { margin: 0 0 14px; color: var(--tinta-2); font-size: 14px; }
   .paso .botones { display: grid; gap: 10px; }
-  .aviso { display: block; background: var(--aviso-tinte); color: var(--aviso); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 20px; }
+  .aviso-borrador { display: block; background: var(--aviso-tinte); color: var(--aviso); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin: 24px 0 -4px; }
 
   .barra-movil { display: none; }
 
@@ -103,7 +106,7 @@
   }
   @media (max-width: 560px) {
     .contenedor, .barra .dentro { padding-left: 16px; padding-right: 16px; }
-    .hero { padding-top: 26px; }
+    .hero { padding-top: 30px; padding-bottom: 32px; }
     .hero p.sub { font-size: 16px; }
     .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dato:nth-child(2) { border-right: 0; }
@@ -113,7 +116,7 @@
     .tabla { margin: 0 -18px; padding: 0 18px; }
     th, td { padding: 10px 6px; }
     th[scope=row] { width: auto; }
-    .rec .franja h2 { font-size: 24px; }
+    .rec .franja h2 { font-size: 26px; }
     .rec .sello-rec { position: static; display: inline-block; margin-bottom: 10px; }
     table { font-size: 13.5px; }
     th[scope=row] small { display: none; }
@@ -121,6 +124,7 @@
 </style>
 </head>
 <body>
+<div class="banda-oscura cabecera">
 <header class="barra">
   <div class="dentro">
     <span class="marca-aurea"><span class="sello">A</span>AUREA MOTORS</span>
@@ -132,10 +136,9 @@
   </div>
 </header>
 
-<main class="contenedor">
-  <section class="hero">
+<section class="contenedor hero">
     <div class="etiqueta-seccion">Tu decisión</div>
-    <h1>Hola, {{ ficha.cliente.nombre }}</h1>
+    <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
     <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
     <ol class="pasos" aria-label="En qué punto estás">
       <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}</li>
@@ -143,10 +146,13 @@
       <li><span class="punto">3</span>{{ paso_tres }}</li>
       <li><span class="punto">4</span>Decidir</li>
     </ol>
-  </section>
+</section>
+</div>
+
+<main class="contenedor">
 
   {% if ficha.estado.value == "borrador" %}
-  <div class="aviso" role="note"><strong>Vista previa.</strong> {{ experto }} aún no ha revisado esta página. Así es como la verá {{ ficha.cliente.nombre }} cuando la apruebe.</div>
+  <div class="aviso-borrador" role="note"><strong>Vista previa.</strong> {{ experto }} aún no ha revisado esta página. Así es como la verá {{ ficha.cliente.nombre }} cuando la apruebe.</div>
   {% endif %}
 
   <div class="rejilla">
@@ -156,7 +162,7 @@
       <div class="franja">
         <span class="sello-rec">★ Recomendado</span>
         <div class="etiqueta-seccion">La recomendación de {{ experto }}</div>
-        <h2 id="titulo-rec">{{ m.nombre }}</h2>
+        <h2 id="titulo-rec" class="display">{{ m.nombre }}</h2>
         <p>{{ m.carroceria }} · {{ motorizacion }}</p>
       </div>
       <div class="datos num">
@@ -179,14 +185,14 @@
       <div class="tarjeta experto">
         <div class="quien">
           <span class="avatar grande">{{ iniciales }}</span>
-          <div><div class="nombre">{{ experto }}</div><div class="rol">Tu asesora en Aurea Motors</div></div>
+          <div><div class="nombre">{{ experto }}</div><div class="rol">Te asesora en Aurea Motors</div></div>
         </div>
         <p>¿Te ha surgido otra duda? Escríbela aquí y te contesta {{ experto }}, sin que tengas que volver a contarle nada.</p>
         <button type="button" class="boton secundario" style="width:100%" disabled title="Disponible en la siguiente fase">Preguntar a {{ experto }}</button>
       </div>
       <div class="tarjeta paso">
         <div class="etiqueta-seccion">Siguiente paso</div>
-        <h2>{{ boton_principal }}</h2>
+        <h2 class="display">{{ boton_principal }}</h2>
         <p>{{ siguiente_paso }}</p>
         <div class="botones">
           <button type="button" class="boton" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
@@ -197,7 +203,7 @@
 
     <div class="principal">
       <section class="tarjeta" aria-labelledby="titulo-necesitas">
-        <h2 id="titulo-necesitas">Lo que necesitas</h2>
+        <h2 id="titulo-necesitas" class="display">Lo que necesitas</h2>
         <div class="necesidades">
           {% for c in criterios %}
           <div class="necesidad">
@@ -209,7 +215,7 @@
       </section>
 
       <section class="tarjeta" aria-labelledby="titulo-finalistas">
-        <h2 id="titulo-finalistas">Tus finalistas, comparados con lo que pediste</h2>
+        <h2 id="titulo-finalistas" class="display">Tus finalistas, comparados con lo que pediste</h2>
         <div class="tabla">
           <table class="num">
             <thead>
@@ -248,7 +254,7 @@
 
       {% if ficha.clips %}
       <section class="tarjeta" aria-labelledby="titulo-clips">
-        <h2 id="titulo-clips">Momentos clave de la llamada</h2>
+        <h2 id="titulo-clips" class="display">Momentos clave de la llamada</h2>
         <div class="clips">
           {% for clip in ficha.clips %}
           <div class="clip">
@@ -263,7 +269,7 @@
 
       {% if ficha.dudas_pendientes %}
       <section class="tarjeta" aria-labelledby="titulo-dudas">
-        <h2 id="titulo-dudas">Dudas pendientes</h2>
+        <h2 id="titulo-dudas" class="display">Dudas pendientes</h2>
         <ul class="dudas">{% for d in ficha.dudas_pendientes %}<li><span class="q" aria-hidden="true">?</span><span>{{ d }}</span></li>{% endfor %}</ul>
       </section>
       {% endif %}
