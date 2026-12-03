@@ -1,151 +1,292 @@
 <!doctype html>
 <html lang="{{ ficha.cliente.idioma }}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "_cabeza.html" %}
 <title>Tu decisión · {{ ficha.cliente.nombre }}</title>
 <style>
-  :root {
-    --fondo: #f6f4ef; --tarjeta: #ffffff; --texto: #1f1d1a; --suave: #6b665e;
-    --linea: #e4e0d8; --acento: #b4532a; --acento-suave: #f6e6dc;
-    --si: #2f7d4f; --no: #b3261e; --aviso: #8a5a00; --aviso-fondo: #fff4d6;
+  .barra { background: var(--superficie); border-bottom: 1px solid var(--linea); }
+  .barra .dentro { max-width: 1080px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+  .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .hero { padding: 36px 0 24px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 800; margin: 6px 0 8px; }
+  .hero p.sub { color: var(--tinta-2); font-size: 17px; margin: 0; max-width: 56ch; }
+
+  .pasos { display: flex; gap: 8px; margin-top: 22px; padding: 0; list-style: none; flex-wrap: wrap; }
+  .pasos li { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--suave);
+              padding: 7px 12px 7px 8px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--linea); }
+  .pasos .punto { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px;
+                  background: var(--superficie-2); border: 1px solid var(--linea-fuerte); color: var(--suave); }
+  .pasos .hecho { color: var(--ok); } .pasos .hecho .punto { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .pasos .actual { color: var(--tinta); border-color: var(--acento); } .pasos .actual .punto { background: var(--acento); border-color: var(--acento); color: #fff; }
+
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; padding-bottom: 24px;
+             grid-template-areas: "rec lateral" "principal lateral"; }
+  .rec { grid-area: rec; } .principal { grid-area: principal; display: grid; gap: 20px; }
+  .lateral { grid-area: lateral; display: grid; gap: 16px; position: sticky; top: 16px; }
+  section.tarjeta { padding: 22px; }
+  section h2 { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+
+  /* Recomendación */
+  section.tarjeta.rec { overflow: hidden; padding: 0; }
+  .rec .franja { background: linear-gradient(120deg, var(--marca-fondo), color-mix(in srgb, var(--marca-fondo) 70%, var(--acento))); color: #fff; padding: 22px 24px 20px; position: relative; }
+  .rec .franja .etiqueta-seccion { color: color-mix(in srgb, currentColor 75%, transparent); }
+  .rec .franja h2 { font-size: 28px; font-weight: 800; margin: 6px 0 4px; color: inherit; }
+  .rec .franja p { margin: 0; opacity: .85; }
+  .rec .sello-rec { position: absolute; top: 20px; right: 20px; background: var(--oro); color: #1f2a44; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; letter-spacing: .02em; }
+  .datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--linea); }
+  .dato { padding: 16px 18px; border-right: 1px solid var(--linea); }
+  .dato:last-child { border-right: 0; }
+  .dato .valor { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .dato .nombre { font-size: 12.5px; color: var(--suave); }
+  .cita-experto { display: flex; gap: 14px; padding: 20px 22px 22px; }
+  .cita-experto blockquote { margin: 0; font-size: 16.5px; line-height: 1.6; color: var(--tinta); }
+  .cita-experto .firma { color: var(--suave); font-size: 13px; margin-top: 8px; }
+
+  /* Necesidades */
+  .necesidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .necesidad { padding: 12px 14px; border-radius: 12px; background: var(--superficie-2); border: 1px solid var(--linea); }
+  .necesidad .que { font-size: 12.5px; color: var(--suave); display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .necesidad .cuanto { font-weight: 600; }
+
+  /* Comparativa */
+  .tabla { overflow-x: auto; margin: 0 -22px; padding: 0 22px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 12px 10px; border-top: 1px solid var(--linea); vertical-align: top; }
+  thead th { border-top: 0; padding-top: 4px; vertical-align: bottom; }
+  thead .coche { font-size: 15px; font-weight: 700; }
+  thead .coche small { display: block; font-weight: 500; color: var(--suave); font-size: 12.5px; margin-top: 2px; }
+  th[scope=row] { font-weight: 600; width: 38%; }
+  th[scope=row] small { display: block; color: var(--suave); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+  td .celda { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .col-rec { background: color-mix(in srgb, var(--acento-tinte) 55%, transparent); }
+  thead .col-rec { border-radius: 10px 10px 0 0; }
+  tfoot td { font-weight: 700; border-top: 1px solid var(--linea-fuerte); }
+  tfoot .col-rec { border-radius: 0 0 10px 10px; }
+
+  /* Dudas y clips */
+  .dudas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .dudas li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--aviso-tinte); }
+  .dudas .q { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--aviso); color: var(--superficie); }
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .clip { border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); background: var(--superficie-2); }
+  .clip .mini { aspect-ratio: 16 / 9; position: relative; display: grid; place-items: center;
+                background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--acento) 35%, var(--marca-fondo)), var(--marca-fondo)); }
+  .clip .play { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; }
+  .clip .play::after { content: ""; border-left: 14px solid #1f2a44; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 4px; }
+  .clip time { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
+  .clip .tema { padding: 10px 12px; font-weight: 600; font-size: 14px; }
+  .nota { color: var(--suave); font-size: 12.5px; margin: 10px 0 0; }
+
+  /* Lateral */
+  .experto { padding: 18px; }
+  .experto .quien { display: flex; gap: 12px; align-items: center; }
+  .experto .nombre { font-weight: 700; }
+  .experto .rol { color: var(--suave); font-size: 13px; }
+  .experto p { margin: 14px 0; color: var(--tinta-2); font-size: 14px; }
+  .paso { padding: 18px; }
+  .paso h2 { font-size: 17px; margin-bottom: 6px; }
+  .paso p { margin: 0 0 14px; color: var(--tinta-2); font-size: 14px; }
+  .paso .botones { display: grid; gap: 10px; }
+  .aviso { display: block; background: var(--aviso-tinte); color: var(--aviso); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 20px; }
+
+  .barra-movil { display: none; }
+
+  @media (max-width: 900px) {
+    .rejilla { grid-template-columns: 1fr; grid-template-areas: "rec" "lateral" "principal"; }
+    .lateral { position: static; }
+    .lateral .paso { display: none; }
+    .barra-movil { display: flex; gap: 10px; position: sticky; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+                   background: color-mix(in srgb, var(--superficie) 92%, transparent); backdrop-filter: blur(10px);
+                   border-top: 1px solid var(--linea); z-index: 2; }
+    .barra-movil .boton { flex: 1; }
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --fondo: #171614; --tarjeta: #221f1c; --texto: #f1ede6; --suave: #a8a196;
-      --linea: #38332d; --acento: #e58a5c; --acento-suave: #3a2a20;
-      --si: #6cc28f; --no: #f08a82; --aviso: #f2c76b; --aviso-fondo: #3a2f14;
-    }
+  @media (max-width: 560px) {
+    .contenedor, .barra .dentro { padding-left: 16px; padding-right: 16px; }
+    .hero { padding-top: 26px; }
+    .hero p.sub { font-size: 16px; }
+    .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dato:nth-child(2) { border-right: 0; }
+    .dato:nth-child(-n+2) { border-bottom: 1px solid var(--linea); }
+    .necesidades { grid-template-columns: 1fr; }
+    section.tarjeta { padding: 18px; }
+    .tabla { margin: 0 -18px; padding: 0 18px; }
+    th, td { padding: 10px 6px; }
+    th[scope=row] { width: auto; }
+    .rec .franja h2 { font-size: 24px; }
+    .rec .sello-rec { position: static; display: inline-block; margin-bottom: 10px; }
+    table { font-size: 13.5px; }
+    th[scope=row] small { display: none; }
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--texto);
-         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 16px; }
-  header { padding: 8px 0 16px; }
-  .marca { color: var(--acento); font-weight: 700; letter-spacing: .02em; font-size: 14px; }
-  h1 { font-size: 28px; line-height: 1.2; margin: 4px 0 6px; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
-  .sub { color: var(--suave); margin: 0; }
-  section { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px;
-            padding: 16px; margin: 0 0 14px; }
-  .aviso { background: var(--aviso-fondo); color: var(--aviso); border-radius: 10px;
-           padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
-  ul.criterios { list-style: none; padding: 0; margin: 0; }
-  ul.criterios li { display: flex; justify-content: space-between; gap: 12px;
-                    padding: 8px 0; border-top: 1px solid var(--linea); }
-  ul.criterios li:first-child { border-top: 0; }
-  .chip { font-size: 12px; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
-          background: var(--acento-suave); color: var(--acento); align-self: center; }
-  .chip.media { opacity: .8; } .chip.baja { opacity: .6; }
-  .tabla { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--linea); vertical-align: top; }
-  thead th { border-top: 0; font-size: 14px; }
-  th.recomendado { color: var(--acento); }
-  th small, td small { display: block; color: var(--suave); font-weight: 400; font-size: 13px; }
-  .si { color: var(--si); } .no { color: var(--no); }
-  blockquote { margin: 0; padding: 0 0 0 12px; border-left: 3px solid var(--acento); }
-  .autor { color: var(--suave); font-size: 14px; margin-top: 8px; }
-  ol, .lista { margin: 0; padding-left: 20px; }
-  .clip { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; }
-  .clip time { font-variant-numeric: tabular-nums; color: var(--acento); font-weight: 600; }
-  .botones { display: grid; gap: 10px; }
-  button { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid var(--acento);
-           background: var(--acento); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .55; cursor: not-allowed; }
-  button.secundario { background: transparent; color: var(--acento); }
-  footer { color: var(--suave); font-size: 13px; text-align: center; padding: 8px 0 24px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="marca">AUREA MOTORS</div>
-    <h1>Tu decisión, {{ ficha.cliente.nombre }}</h1>
-    <p class="sub">Lo que hablaste con {{ experto }} el {{ fecha }}.</p>
-  </header>
+<header class="barra">
+  <div class="dentro">
+    <span class="marca-aurea"><span class="sello">A</span>AUREA MOTORS</span>
+    {% if ficha.estado.value == "borrador" %}
+    <span class="chip aviso">Borrador</span>
+    {% else %}
+    <span class="chip ok">✓ Revisado por {{ experto }}</span>
+    {% endif %}
+  </div>
+</header>
+
+<main class="contenedor">
+  <section class="hero">
+    <div class="etiqueta-seccion">Tu decisión</div>
+    <h1>Hola, {{ ficha.cliente.nombre }}</h1>
+    <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
+    <ol class="pasos" aria-label="En qué punto estás">
+      <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}</li>
+      <li class="actual"><span class="punto">2</span>Comparar finalistas</li>
+      <li><span class="punto">3</span>{{ paso_tres }}</li>
+      <li><span class="punto">4</span>Decidir</li>
+    </ol>
+  </section>
 
   {% if ficha.estado.value == "borrador" %}
-  <div class="aviso">Borrador: {{ experto }} aún no lo ha revisado. Así es como lo verá el cliente cuando lo apruebe.</div>
+  <div class="aviso" role="note"><strong>Vista previa.</strong> {{ experto }} aún no ha revisado esta página. Así es como la verá {{ ficha.cliente.nombre }} cuando la apruebe.</div>
   {% endif %}
 
-  <section>
-    <h2>Lo que necesitas</h2>
-    <ul class="criterios">
-      {% for c in criterios %}
-      <li><span>{{ c.texto }}</span><span class="chip {{ c.importancia }}">{{ c.etiqueta_importancia }}</span></li>
-      {% endfor %}
-    </ul>
-  </section>
+  <div class="rejilla">
+    {% if ficha.recomendacion and modelo_recomendado %}
+    {% set m = modelo_recomendado %}
+    <section class="tarjeta rec" aria-labelledby="titulo-rec">
+      <div class="franja">
+        <span class="sello-rec">★ Recomendado</span>
+        <div class="etiqueta-seccion">La recomendación de {{ experto }}</div>
+        <h2 id="titulo-rec">{{ m.nombre }}</h2>
+        <p>{{ m.carroceria }} · {{ motorizacion }}</p>
+      </div>
+      <div class="datos num">
+        <div class="dato"><div class="valor">{{ precio }}</div><div class="nombre">Precio de tarifa</div></div>
+        <div class="dato"><div class="valor">{{ m.autonomia_wltp_km }} km</div><div class="nombre">Autonomía WLTP</div></div>
+        <div class="dato"><div class="valor">{{ m.plazas }}</div><div class="nombre">Plazas</div></div>
+        <div class="dato"><div class="valor">{{ m.maletero_litros }} l</div><div class="nombre">Maletero</div></div>
+      </div>
+      <div class="cita-experto">
+        <span class="avatar">{{ iniciales }}</span>
+        <div>
+          <blockquote>«{{ ficha.recomendacion.motivo }}»</blockquote>
+          <div class="firma">{{ experto }}, con sus palabras</div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
 
-  <section>
-    <h2>Tus finalistas</h2>
-    <div class="tabla">
-      <table>
-        <thead>
-          <tr><th></th>
-          {% for m in finalistas %}<th class="{{ 'recomendado' if m.id == recomendado }}">{{ m.nombre }}{% if m.id == recomendado %} ★{% endif %}</th>{% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for f in tabla %}
-          <tr>
-            <th>{{ f.etiqueta }}<small>Pediste: {{ f.deseo }}</small></th>
-            {% for m in finalistas %}
-            {% set ok = f.cumple[m.id] %}
-            <td>{{ f.valores[m.id] }}{% if ok is true %} <span class="si" aria-label="cumple">✓</span>{% elif ok is false %} <span class="no" aria-label="no cumple">✗</span>{% endif %}</td>
-            {% endfor %}
-          </tr>
+    <aside class="lateral">
+      <div class="tarjeta experto">
+        <div class="quien">
+          <span class="avatar grande">{{ iniciales }}</span>
+          <div><div class="nombre">{{ experto }}</div><div class="rol">Tu asesora en Aurea Motors</div></div>
+        </div>
+        <p>¿Te ha surgido otra duda? Escríbela aquí y te contesta {{ experto }}, sin que tengas que volver a contarle nada.</p>
+        <button type="button" class="boton secundario" style="width:100%" disabled title="Disponible en la siguiente fase">Preguntar a {{ experto }}</button>
+      </div>
+      <div class="tarjeta paso">
+        <div class="etiqueta-seccion">Siguiente paso</div>
+        <h2>{{ boton_principal }}</h2>
+        <p>{{ siguiente_paso }}</p>
+        <div class="botones">
+          <button type="button" class="boton" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
+          <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="principal">
+      <section class="tarjeta" aria-labelledby="titulo-necesitas">
+        <h2 id="titulo-necesitas">Lo que necesitas</h2>
+        <div class="necesidades">
+          {% for c in criterios %}
+          <div class="necesidad">
+            <div class="que"><span>{{ c.nombre }}</span><span class="chip {{ c.importancia }}">{{ c.etiqueta_importancia }}</span></div>
+            <div class="cuanto">{{ c.deseo }}</div>
+          </div>
           {% endfor %}
-        </tbody>
-      </table>
+        </div>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-finalistas">
+        <h2 id="titulo-finalistas">Tus finalistas, comparados con lo que pediste</h2>
+        <div class="tabla">
+          <table class="num">
+            <thead>
+              <tr>
+                <th><span class="etiqueta-seccion">Lo que pediste</span></th>
+                {% for fm in finalistas %}
+                <th class="coche {{ 'col-rec' if fm.id == recomendado }}">{{ fm.nombre }}<small>{% if fm.id == recomendado %}★ Recomendado{% else %}{{ fm.carroceria }}{% endif %}</small></th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in tabla %}
+              <tr>
+                <th scope="row">{{ f.etiqueta }}<small>{{ f.deseo }}</small></th>
+                {% for fm in finalistas %}
+                {% set ok = f.cumple[fm.id] %}
+                <td class="{{ 'col-rec' if fm.id == recomendado }}"><span class="celda">
+                  {% if ok is true %}<span class="icono-ok" aria-label="cumple">✓</span>{% elif ok is false %}<span class="icono-no" aria-label="no cumple">✕</span>{% endif %}
+                  <span>{{ f.valores[fm.id] }}</span></span></td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Cumple</td>
+                {% for fm in finalistas %}
+                <td class="{{ 'col-rec' if fm.id == recomendado }}">{{ resumen[fm.id].si }} de {{ resumen[fm.id].total }}</td>
+                {% endfor %}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="nota">Todas las cifras salen de las fichas oficiales de cada modelo.</p>
+      </section>
+
+      {% if ficha.clips %}
+      <section class="tarjeta" aria-labelledby="titulo-clips">
+        <h2 id="titulo-clips">Momentos clave de la llamada</h2>
+        <div class="clips">
+          {% for clip in ficha.clips %}
+          <div class="clip">
+            <div class="mini"><span class="play" aria-hidden="true"></span><time>{{ clip.inicio }}</time></div>
+            <div class="tema">{{ clip.tema }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="nota">{{ experto }} explicándolo en la llamada. En el prototipo los vídeos son simulados.</p>
+      </section>
+      {% endif %}
+
+      {% if ficha.dudas_pendientes %}
+      <section class="tarjeta" aria-labelledby="titulo-dudas">
+        <h2 id="titulo-dudas">Dudas pendientes</h2>
+        <ul class="dudas">{% for d in ficha.dudas_pendientes %}<li><span class="q" aria-hidden="true">?</span><span>{{ d }}</span></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
     </div>
-  </section>
-
-  {% if ficha.recomendacion %}
-  <section>
-    <h2>Lo que te recomienda {{ experto }}</h2>
-    <blockquote>{{ ficha.recomendacion.motivo }}</blockquote>
-    <div class="autor">Recomendación: <strong>{{ nombre_recomendado }}</strong> · palabras de {{ experto }}</div>
-  </section>
-  {% endif %}
-
-  {% if ficha.dudas_pendientes %}
-  <section>
-    <h2>Dudas pendientes</h2>
-    <ul class="lista">{% for d in ficha.dudas_pendientes %}<li>{{ d }}</li>{% endfor %}</ul>
-  </section>
-  {% endif %}
-
-  {% if ficha.clips %}
-  <section>
-    <h2>Momentos clave de la llamada</h2>
-    {% for clip in ficha.clips %}
-    <div class="clip"><time>{{ clip.inicio }}</time><span>{{ clip.tema }}</span></div>
-    {% endfor %}
-  </section>
-  {% endif %}
-
-  <section>
-    <h2>Siguiente paso</h2>
-    <p class="sub" style="margin-bottom:12px">{{ siguiente_paso }}</p>
-    <div class="botones">
-      <button type="button" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
-      <button type="button" class="secundario" id="compartir">Enviar a mi pareja</button>
-    </div>
-  </section>
-
-  <footer>Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+  </div>
 </main>
+
+<div class="barra-movil">
+  <button type="button" class="boton" disabled title="Disponible en la siguiente fase">{{ boton_principal }}</button>
+  <button type="button" class="boton secundario js-compartir">Enviar a mi pareja</button>
+</div>
+
+<footer class="pie">Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
+
 <script>
-  document.getElementById("compartir").addEventListener("click", async () => {
+  document.querySelectorAll(".js-compartir").forEach((boton) => boton.addEventListener("click", async () => {
     const datos = { title: document.title, url: location.href };
     try {
       if (navigator.share) { await navigator.share(datos); return; }
       await navigator.clipboard.writeText(location.href);
-      document.getElementById("compartir").textContent = "Enlace copiado";
+      boton.textContent = "Enlace copiado ✓";
     } catch (e) { /* el usuario canceló */ }
-  });
+  }));
 </script>
 </body>
 </html>

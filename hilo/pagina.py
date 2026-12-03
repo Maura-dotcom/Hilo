@@ -32,6 +32,11 @@ NOMBRES = {
     "traccion": "Tracción",
 }
 IMPORTANCIA = {"alta": "Imprescindible", "media": "Importante", "baja": "A tener en cuenta"}
+ORDEN_IMPORTANCIA = {"alta": 0, "media": 1, "baja": 2}
+MOTORIZACION = {"electrico": "100% eléctrico", "hibrido_enchufable": "Híbrido enchufable",
+                "hibrido": "Híbrido", "gasolina": "Gasolina"}
+PASO_TRES = {"prueba_conduccion": "Prueba de conducción", "nueva_llamada": "Volver a hablar",
+             "presupuesto": "Presupuesto final", "ninguno": "Pensarlo con calma"}
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 SIGUIENTE_PASO = {
@@ -40,6 +45,10 @@ SIGUIENTE_PASO = {
     "presupuesto": ("Un presupuesto del concesionario con el precio final.", "Pedir presupuesto"),
     "ninguno": ("Tómate tu tiempo. Si te surge algo, escríbenos.", "Hablar con mi experto"),
 }
+
+def nombre_criterio(criterio: str) -> str:
+    return NOMBRES.get(criterio, criterio.replace("_", " ").capitalize())
+
 
 entorno = Environment(loader=FileSystemLoader(DIR_PLANTILLAS), autoescape=select_autoescape(["html"]))
 
@@ -54,26 +63,42 @@ def generar_html(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> str:
     experto = ficha.experto.replace("_", " ").title()
     texto_paso, boton = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
     recomendado = ficha.recomendacion.modelo if ficha.recomendacion else None
+    modelo_recomendado = catalogo[recomendado] if recomendado else None
+    tabla = tabla_comparativa(ficha.criterios, ficha.finalistas, catalogo)
+    resumen = {
+        m: {
+            "si": sum(1 for f in tabla if f.cumple[m] is True),
+            "total": sum(1 for f in tabla if f.cumple[m] is not None),
+        }
+        for m in ficha.finalistas
+    }
     return entorno.get_template("tu_decision.html").render(
         ficha=ficha,
         experto=experto,
+        iniciales=experto[:1].upper(),
         fecha=f"{ficha.fecha_llamada.day} de {MESES[ficha.fecha_llamada.month - 1]}",
         criterios=[
             {
-                "texto": f"{NOMBRES.get(c.criterio, c.criterio.replace('_', ' ').capitalize())}: {describir_deseo(c)}",
+                "nombre": nombre_criterio(c.criterio),
+                "deseo": describir_deseo(c),
+                "texto": f"{nombre_criterio(c.criterio)}: {describir_deseo(c)}",
                 "importancia": c.importancia.value,
                 "etiqueta_importancia": IMPORTANCIA[c.importancia.value],
             }
-            for c in ficha.criterios
+            for c in sorted(ficha.criterios, key=lambda c: ORDEN_IMPORTANCIA[c.importancia.value])
         ],
         finalistas=[catalogo[m] for m in ficha.finalistas],
-        tabla=tabla_comparativa(ficha.criterios, ficha.finalistas, catalogo),
+        tabla=tabla,
+        resumen=resumen,
         recomendado=recomendado,
-        nombre_recomendado=catalogo[recomendado].nombre if recomendado else "",
+        modelo_recomendado=modelo_recomendado,
+        nombre_recomendado=modelo_recomendado.nombre if modelo_recomendado else "",
+        motorizacion=MOTORIZACION.get(modelo_recomendado.motorizacion.value, "") if modelo_recomendado else "",
+        precio=f"{modelo_recomendado.precio_tarifa_eur:,} €".replace(",", ".") if modelo_recomendado else "",
+        paso_tres=PASO_TRES[ficha.siguiente_paso.tipo],
         siguiente_paso=texto_paso,
         boton_principal=boton,
     )
-
 
 def main(argv: list[str]) -> int:
     nombres = argv or sorted(p.stem for p in DIR_FICHAS_DECISION.glob("*.json"))
