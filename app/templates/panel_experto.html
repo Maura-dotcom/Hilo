@@ -34,12 +34,13 @@
   .ventana.pip { position: absolute; right: calc(clamp(16px, 3vw, 36px) + 16px); bottom: 16px; width: 22%; min-width: 130px; aspect-ratio: 4 / 3;
     border-radius: 16px; border: 2px solid rgba(255,255,255,.85); box-shadow: 0 14px 30px rgba(0,0,0,.35); z-index: 3; }
   .ventana.habla { box-shadow: 0 0 0 3px var(--acento), 0 18px 36px rgba(246,76,63,.25); }
-  .ventana .cara { position: absolute; inset: 0; overflow: hidden; }
-  .ventana .cara .retrato { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background-position: center 30%; transition: transform 8s ease-out; }
-  /* La foto es vertical: se ve entera en el centro y un desenfoque de la misma foto rellena los lados, como en una videollamada desde el móvil. */
-  .ventana.principal .cara .retrato:not(.relleno) { position: absolute; top: 0; bottom: 0; left: 50%; width: auto; height: 100%; aspect-ratio: 1; translate: -50% 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  .ventana .cara .relleno { position: absolute; inset: -30px; width: auto; height: auto; filter: blur(26px) brightness(.75) saturate(1.1); }
+  /* Cámara apagada: avatar con la inicial en el centro, como en cualquier videollamada. Solo Hilo se ve como IA. */
+  .ventana .cara { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 42%, #3b434e, #1d2127 72%); }
+  .ventana#ventana-cliente .cara { background: radial-gradient(circle at 50% 42%, #5a3d33, #241c19 72%); }
+  .ventana .cara .retrato { width: auto; height: 46%; box-shadow: 0 10px 40px rgba(0,0,0,.35); transition: transform .4s; }
+  .ventana.pip .cara .retrato { height: 52%; }
+  .ventana.habla .cara .retrato { transform: scale(1.06); }
   .ventana::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.28), transparent 26%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
   .ventana > :not(.cara) { z-index: 2; }
   .ventana .nombre-v { position: absolute; left: 14px; top: 12px; font-size: 12.5px; font-weight: 700; color: #fff;
@@ -170,7 +171,7 @@
     <span class="separador"></span>
     <div class="llamada-info">
       <span class="avatar ilustrado" id="avatar-cliente"></span>
-      <div><div class="titulo" id="titulo">Cargando…</div><div class="sub">Videollamada · Aurea Motors</div></div>
+      <div><div class="titulo" id="titulo">Cargando…</div><div class="sub" id="sub-titulo">Videollamada · Aurea Motors</div></div>
     </div>
     <div class="derecha">
       <span class="estado" id="estado">Preparada</span>
@@ -259,16 +260,18 @@ const retrato = (nombre) => ilustracion("retrato", nombre) || `<span class="avat
 let datos, paso = 0, temporizador = null, experto = "", ms = 700, duracion = 1;
 let pintados = 0, ultimosFinalistas = "";
 const nombreCriterio = {};
+const ROL = { laura: "asesora", daniel: "asesor" };
 
 async function cargar() {
   datos = await (await fetch(`/api/panel/${LLAMADA}`)).json();
   const b = datos.borrador;
   experto = b.experto;
   const nombreExperto = experto[0].toUpperCase() + experto.slice(1);
-  $("titulo").textContent = `${b.cliente.nombre} con ${nombreExperto}`;
+  $("titulo").textContent = `Llamada con ${b.cliente.nombre} (cliente)`;
+  $("sub-titulo").textContent = `Tú eres ${nombreExperto}, ${ROL[experto] || "asesora"} de Aurea Motors`;
   $("avatar-cliente").innerHTML = retrato(b.cliente.nombre);
-  for (const [id, nombre, rol] of [["ventana-experto", nombreExperto, "Tú"], ["ventana-cliente", b.cliente.nombre, "Cliente"]]) {
-    $(id).querySelector(".cara").innerHTML = (id === "ventana-cliente" ? retrato(nombre).replace('class="foto retrato', 'class="foto retrato relleno') : "") + retrato(nombre);
+  for (const [id, nombre, rol] of [["ventana-experto", nombreExperto, `Tú, ${ROL[experto] || "asesora"}`], ["ventana-cliente", b.cliente.nombre, "Cliente"]]) {
+    $(id).querySelector(".cara").innerHTML = retrato(nombre);
     $(id).querySelector(".nombre-v").textContent = `${nombre} · ${rol}`;
   }
   duracion = seg(datos.lineas[datos.lineas.length - 1].momento) || 1;
@@ -300,7 +303,7 @@ function mostrarLinea(linea) {
   $("ventana-experto").classList.toggle("habla", esExperto);
   $("ventana-cliente").classList.toggle("habla", !esExperto);
   div.innerHTML = `<span class="avatar ilustrado">${retrato(linea.hablante)}</span>
-    <div class="cuerpo"><div class="quien">${esc(linea.hablante)}<time>${linea.momento}</time></div>
+    <div class="cuerpo"><div class="quien">${esc(linea.hablante)}<span class="papel ${esExperto ? "asesor" : "cliente"}">${esExperto ? (ROL[experto] || "asesora") : "cliente"}</span><time>${linea.momento}</time></div>
     <div class="texto">${esc(linea.texto)}</div>
     ${anotados.map((c) => `<div class="anotado">✦ Hilo anotó: ${esc(c.nombre)}</div>`).join(" ")}</div>`;
   $("transcripcion").appendChild(div);

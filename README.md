@@ -7,8 +7,9 @@ cliente se lleva: una página personal con lo que necesita, sus finalistas compa
 oficiales y la recomendación del experto con sus palabras. Desde ahí puede preguntar dudas,
 reservar la prueba de conducción y consultarlo todo con su asistente de IA hasta que decide.
 
-> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios. Las fotos de
-> coches y personas están generadas con IA (`app/fotos`): no son modelos ni personas reales.
+> **Proyecto personal.** La marca Aurea Motors, las personas y los datos son ficticios. Las fotos de los
+> coches están generadas con IA (`app/fotos`). Las personas se ven con un avatar con su inicial: en Hilo
+> solo el asistente es una IA. Marta, Javier y Rubén son los clientes; Laura y Daniel, los asesores de Aurea.
 > Sin relación oficial con Onlive.ai.
 
 ![Demo de Hilo: llamada en directo, aprobación del experto, «Tu decisión», preguntas y reserva de la prueba](docs/video/demo.gif)

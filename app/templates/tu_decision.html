@@ -3,6 +3,7 @@
 <head>
 {% include "_cabeza.html" %}
 {% import "_ilustraciones.html" as ilu %}
+{% set rol_experto = ilu.ROLES.get(experto, "asesora") %}
 <title>Tu decisión · {{ ficha.cliente.nombre }}</title>
 <style>
   .cabecera { padding-bottom: 8px; }
@@ -104,9 +105,9 @@
   .clip { border-radius: 16px; overflow: hidden; border: 1px solid var(--linea); background: var(--superficie-2); }
   .clip .mini { aspect-ratio: 16 / 9; position: relative; display: grid; place-items: center;
                 background: radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--acento) 28%, var(--oscuro)), var(--oscuro) 65%); }
-  .clip .mini .cara { position: absolute; inset: 0; overflow: hidden; }
-  .clip .mini .cara .retrato { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; filter: brightness(.72); transition: transform .6s; }
-  .clip:hover .mini .cara .retrato { transform: scale(1.06); }
+  .clip .mini .cara { position: absolute; inset: 0; display: grid; place-items: center; }
+  .clip .mini .cara .retrato { width: auto; height: 50%; opacity: .55; transition: transform .6s, opacity .3s; }
+  .clip:hover .mini .cara .retrato { transform: scale(1.06); opacity: .7; }
   .clip .mini .play { position: relative; z-index: 1; transition: transform .25s; }
   .clip:hover .play { transform: scale(1.12); }
   .clip { transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s; }
@@ -174,7 +175,7 @@
   .en-resumen .avatar { width: 48px; height: 48px; }
   .en-resumen small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acento-texto); }
   .en-resumen b { display: block; font-size: 16px; line-height: 1.35; }
-  .en-resumen span:last-child { display: block; color: var(--suave); font-size: 14px; margin-top: 2px; }
+  .en-resumen > div > span:last-child { display: block; color: var(--suave); font-size: 14px; margin-top: 2px; }
   .intro { margin: -8px 0 18px; color: var(--suave); }
 
   /* Lo que te dijo en la llamada */
@@ -183,7 +184,7 @@
   .cita-llamada figcaption { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
   .cita-llamada blockquote { margin: 0; color: var(--tinta-2); font-size: 14.5px; line-height: 1.55; }
   .mini-video { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: #242930; }
-  .mini-video .retrato { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; filter: brightness(.75); }
+  .mini-video .retrato { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: auto; height: 62%; opacity: .55; }
   .mini-video .play { position: relative; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); }
   .mini-video .play::after { content: ""; position: absolute; left: 12px; top: 9px; border-left: 11px solid var(--acento); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
   .mini-video time { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
@@ -320,7 +321,7 @@
   <div>
     <div class="etiqueta-seccion">Tu decisión</div>
     <h1 class="display">Hola, {{ ficha.cliente.nombre }}</h1>
-    <p class="sub">Esto es lo que hablaste con {{ experto }} el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
+    <p class="sub">Esto es lo que hablaste con {{ experto }}, tu {{ rol_experto }} en Aurea Motors, el {{ fecha }}, ordenado para que decidas con calma. No tienes que acordarte de nada.</p>
     <div class="en-resumen">
       <span class="avatar ilustrado">{{ ilu.retrato(experto) }}</span>
       <div><small>En resumen</small><b>{{ resumen_corto }}</b>
@@ -328,7 +329,7 @@
     </div>
     <ol class="pasos" aria-label="En qué punto estás">
       {% set confirmada = solicitud and solicitud.estado == "confirmada" %}
-      <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}</li>
+      <li class="hecho"><span class="punto">✓</span>Llamada con {{ experto }}, tu {{ rol_experto }}</li>
       <li class="{{ 'hecho' if solicitud else 'actual' }}"><span class="punto">{{ '✓' if solicitud else '2' }}</span>Comparar finalistas</li>
       <li class="{{ 'hecho' if confirmada else ('actual' if solicitud else '') }}"><span class="punto">{{ '✓' if confirmada else '3' }}</span>{{ paso_tres }}</li>
       <li class="{{ 'actual' if confirmada else '' }}"><span class="punto">4</span>Decidir</li>
@@ -339,7 +340,7 @@
     <div class="forma">{{ ilu.coche(modelo_recomendado.id) }}</div>
     <svg class="orbita" viewBox="0 0 580 400"><ellipse cx="300" cy="210" rx="272" ry="176"/></svg>
     <div class="experta">{{ ilu.retrato(experto) }}</div>
-    <div class="cristal claro flotante"><small>La elección de {{ experto }}</small><b>★</b> {{ modelo_recomendado.nombre }}</div>
+    <div class="cristal claro flotante"><small>La elección de {{ experto }}, tu {{ rol_experto }}</small><b>★</b> {{ modelo_recomendado.nombre }}</div>
   </div>
   {% endif %}
 </section>
@@ -382,7 +383,7 @@
         <span class="avatar ilustrado grande">{{ ilu.retrato(experto) }}</span>
         <div>
           <blockquote>«{{ ficha.recomendacion.motivo }}»</blockquote>
-          <div class="firma">{{ experto }}, con sus palabras</div>
+          <div class="firma">{{ experto }}, tu {{ rol_experto }}, con sus palabras</div>
         </div>
       </div>
       {% if citas %}
@@ -403,7 +404,7 @@
       <div class="tarjeta experto">
         <div class="quien">
           <span class="avatar ilustrado grande">{{ ilu.retrato(experto) }}</span>
-          <div><div class="nombre">{{ experto }}</div><div class="rol">Te asesora en Aurea Motors</div></div>
+          <div><div class="nombre">{{ experto }}</div><div class="rol"><span class="papel asesor">Tu {{ rol_experto }}</span> en Aurea Motors</div></div>
         </div>
         <p>¿Te ha surgido otra duda? Escríbela aquí y te contesta {{ experto }}, sin que tengas que volver a contarle nada.</p>
         {% if llamada %}
