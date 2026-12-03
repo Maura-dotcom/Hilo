@@ -5,8 +5,8 @@
 <title>Panel del experto · Hilo</title>
 <style>
   body { height: 100vh; display: flex; flex-direction: column; }
-  .superior { background: var(--superficie); border-bottom: 1px solid var(--linea); position: sticky; top: 0; z-index: 3; }
-  .superior .fila { display: flex; align-items: center; gap: 16px; padding: 10px 20px; flex-wrap: wrap; }
+  .superior { position: sticky; top: 0; z-index: 3; }
+  .superior .fila { display: flex; align-items: center; gap: 16px; padding: 12px 20px; flex-wrap: wrap; }
   .separador { width: 1px; height: 24px; background: var(--linea); }
   .llamada-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .llamada-info .titulo { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -15,15 +15,15 @@
   .estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
             background: var(--superficie-2); color: var(--suave); border: 1px solid var(--linea); text-transform: uppercase; letter-spacing: .04em; }
   .estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .estado.directo { color: #d92d20; background: color-mix(in srgb, #d92d20 10%, transparent); border-color: transparent; }
+  .estado.directo { color: #ff7a70; background: rgba(246, 76, 63, .16); border-color: transparent; }
   .estado.directo::before { animation: latido 1.2s infinite; }
   .estado.fin { color: var(--tinta-2); }
   .estado.enviada { color: var(--ok); background: var(--ok-tinte); border-color: transparent; }
   .reloj { font: 700 20px/1 var(--fuente); font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; }
-  .velocidad { display: inline-flex; border: 1px solid var(--linea); border-radius: 9px; padding: 2px; background: var(--superficie-2); }
+  .velocidad { display: inline-flex; border: 1px solid var(--linea); border-radius: var(--radio-s); padding: 2px; background: var(--superficie-2); }
   .velocidad button { font: 600 12.5px/1 var(--fuente); border: 0; background: transparent; color: var(--suave); padding: 7px 10px; border-radius: 7px; cursor: pointer; }
-  .velocidad button[aria-pressed=true] { background: var(--superficie); color: var(--tinta); box-shadow: var(--sombra); }
-  .progreso { height: 3px; background: var(--linea); }
+  .velocidad button[aria-pressed=true] { background: #ffffff; color: #191a1a; }
+  .progreso { height: 3px; background: rgba(255, 255, 255, .1); }
   .progreso div { height: 100%; width: 0; background: var(--acento); transition: width .3s; }
 
   .rejilla { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
@@ -31,8 +31,8 @@
   .ficha { overflow-y: auto; border-left: 1px solid var(--linea); background: var(--superficie-2); padding: 20px; display: grid; gap: 16px; align-content: start; }
 
   .vacio-llamada { max-width: 460px; margin: 12vh auto; text-align: center; color: var(--tinta-2); }
-  .vacio-llamada h2 { font-size: 22px; margin: 14px 0 8px; color: var(--tinta); }
-  .vacio-llamada .icono { width: 56px; height: 56px; border-radius: 16px; display: inline-grid; place-items: center; background: var(--acento-tinte); color: var(--acento); }
+  .vacio-llamada h2 { font-size: 26px; margin: 16px 0 10px; color: var(--tinta); }
+  .vacio-llamada .icono { width: 56px; height: 56px; border-radius: 50%; outline: 1.5px dashed color-mix(in srgb, var(--acento) 45%, transparent); outline-offset: 6px; display: inline-grid; place-items: center; background: var(--acento-tinte); color: var(--acento); }
 
   .mensaje { display: flex; gap: 12px; max-width: 760px; margin: 0 0 14px; animation: entra .25s ease; }
   .mensaje .cuerpo { min-width: 0; }
@@ -46,12 +46,12 @@
 
   .bloque { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px; box-shadow: var(--sombra); }
   .bloque-cabeza { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .bloque-cabeza h2 { font-size: 15px; font-weight: 700; }
+  .bloque-cabeza h2 { font-size: 14px; letter-spacing: .02em; }
   .contador { font-size: 12px; font-weight: 700; color: var(--suave); background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 999px; padding: 2px 8px; }
   .vacio { color: var(--suave); font-size: 13.5px; margin: 0; }
 
   .criterio { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--superficie-2); border: 1px solid var(--linea);
-              border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: border-color .15s; }
+              border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: border-color .15s; }
   .criterio:hover { border-color: var(--acento); }
   .criterio.nueva { animation: entra .35s ease; border-color: var(--acento); }
   .criterio .linea1 { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
@@ -97,7 +97,7 @@
 </style>
 </head>
 <body>
-<header class="superior">
+<header class="superior banda-oscura">
   <div class="fila">
     <a class="marca-hilo" href="/">{% include "_logo_hilo.html" %}hilo</a>
     <span class="separador"></span>
@@ -124,7 +124,7 @@
   <section class="llamada" id="transcripcion" aria-live="polite" aria-label="Transcripción de la llamada">
     <div class="vacio-llamada" id="aviso-vacio">
       <span class="icono">{% include "_logo_hilo.html" %}</span>
-      <h2>La llamada está a punto de empezar</h2>
+      <h2 class="display">La llamada está a punto de empezar</h2>
       <p>Pulsa «Empezar». La conversación avanza como si fuera en directo y Hilo anota lo que necesita el cliente mientras hablas.</p>
     </div>
   </section>
@@ -132,15 +132,15 @@
   <aside class="ficha" aria-label="Ficha de decisión">
     <div class="etiqueta-seccion">Ficha de decisión</div>
     <section class="bloque">
-      <div class="bloque-cabeza"><h2>Lo que necesita el cliente</h2><span class="contador" id="n-criterios">0</span></div>
+      <div class="bloque-cabeza"><h2 class="display">Lo que necesita el cliente</h2><span class="contador" id="n-criterios">0</span></div>
       <div id="criterios"><p class="vacio">Aún no ha dicho nada que anotar.</p></div>
     </section>
     <section class="bloque">
-      <div class="bloque-cabeza"><h2>Finalistas</h2><span class="contador" id="n-finalistas">–</span></div>
+      <div class="bloque-cabeza"><h2 class="display">Finalistas</h2><span class="contador" id="n-finalistas">–</span></div>
       <div id="finalistas"><p class="vacio">Aparecerán en cuanto haya criterios.</p></div>
     </section>
     <section class="bloque" id="revision" hidden>
-      <div class="bloque-cabeza"><h2>Revisar y enviar al cliente</h2></div>
+      <div class="bloque-cabeza"><h2 class="display">Revisar y enviar al cliente</h2></div>
       <label for="recomendado">Tu recomendación</label>
       <select id="recomendado"></select>
       <label for="motivo">Por qué, con tus palabras</label>
