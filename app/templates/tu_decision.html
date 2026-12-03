@@ -87,6 +87,22 @@
   .experto .nombre { font-weight: 700; }
   .experto .rol { color: var(--suave); font-size: 13px; }
   .experto p { margin: 14px 0; color: var(--tinta-2); font-size: 14px; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .form-pregunta { display: grid; gap: 10px; }
+  .form-pregunta textarea { width: 100%; font: inherit; font-size: 14.5px; line-height: 1.45; padding: 10px 12px; resize: vertical; min-height: 84px;
+                            border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--superficie); color: var(--tinta); }
+  .form-pregunta textarea:focus { outline: 3px solid color-mix(in srgb, var(--acento) 35%, transparent); border-color: var(--acento); }
+  .conversacion { display: grid; gap: 10px; margin-bottom: 14px; max-height: 420px; overflow-y: auto; }
+  .conversacion:empty { display: none; }
+  .burbuja { font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 14px; animation: entra .25s ease; }
+  .burbuja .de { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 3px; color: var(--suave); }
+  .burbuja.cliente { background: var(--acento-tinte); margin-left: 28px; border-bottom-right-radius: 4px; }
+  .burbuja.hilo { background: var(--superficie-2); border: 1px solid var(--linea); margin-right: 16px; border-bottom-left-radius: 4px; }
+  .burbuja.hilo .de { color: var(--acento-texto); }
+  .burbuja.experto { background: var(--oscuro); color: #fff; margin-right: 16px; border-bottom-left-radius: 4px; }
+  .burbuja.experto .de { color: #b5b5b5; }
+  .espera { font-size: 12.5px; color: var(--suave); display: flex; align-items: center; gap: 6px; margin: -2px 0 2px; }
+  .espera::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--aviso); animation: latido 1.4s infinite; }
   .paso { padding: 20px; }
   .paso h2 { font-size: 18px; margin: 6px 0 8px; }
   .paso p { margin: 0 0 14px; color: var(--tinta-2); font-size: 14px; }
@@ -188,7 +204,14 @@
           <div><div class="nombre">{{ experto }}</div><div class="rol">Te asesora en Aurea Motors</div></div>
         </div>
         <p>¿Te ha surgido otra duda? Escríbela aquí y te contesta {{ experto }}, sin que tengas que volver a contarle nada.</p>
-        <button type="button" class="boton secundario" style="width:100%" disabled title="Disponible en la siguiente fase">Preguntar a {{ experto }}</button>
+        {% if llamada %}
+        <div class="conversacion" id="conversacion" aria-live="polite"></div>
+        <form class="form-pregunta" id="form-pregunta">
+          <label class="oculto" for="texto-pregunta">Tu pregunta para {{ experto }}</label>
+          <textarea id="texto-pregunta" rows="3" maxlength="1000" required placeholder="Por ejemplo: ¿cabe el carrito del bebé en el maletero?"></textarea>
+          <button type="submit" class="boton" id="enviar-pregunta">Preguntar a {{ experto }}</button>
+        </form>
+        {% endif %}
       </div>
       <div class="tarjeta paso">
         <div class="etiqueta-seccion">Siguiente paso</div>
@@ -284,6 +307,42 @@
 
 <footer class="pie">Proyecto personal. Marca y datos ficticios. Sin relación oficial con Onlive.ai.</footer>
 
+{% if llamada %}
+<script>
+  (() => {
+    const LLAMADA = {{ llamada | tojson }}, EXPERTO = {{ experto | tojson }};
+    let preguntas = {{ preguntas | tojson }};
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const caja = document.getElementById("conversacion"), form = document.getElementById("form-pregunta");
+    const texto = document.getElementById("texto-pregunta"), boton = document.getElementById("enviar-pregunta");
+    let pintado = "";
+    function pintar() {
+      const html = preguntas.map((p) => `
+        <div class="burbuja cliente"><span class="de">Tú</span>${esc(p.texto)}</div>
+        ${p.respuesta_hilo ? `<div class="burbuja hilo"><span class="de">✦ Hilo · datos de tu ficha</span>${esc(p.respuesta_hilo)}</div>` : ""}
+        ${p.respuesta_experto ? `<div class="burbuja experto"><span class="de">${esc(EXPERTO)}</span>${esc(p.respuesta_experto)}</div>`
+          : `<div class="espera">${p.respuesta_hilo ? `${esc(EXPERTO)} también la verá por si quiere añadir algo` : `Se la hemos pasado a ${esc(EXPERTO)}. Te contestará aquí`}</div>`}`).join("");
+      if (html === pintado) return;
+      pintado = html; caja.innerHTML = html; caja.scrollTop = caja.scrollHeight;
+    }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!texto.value.trim()) return;
+      boton.disabled = true;
+      try {
+        const r = await fetch(`/api/preguntas/${LLAMADA}`, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                            body: JSON.stringify({ texto: texto.value }) });
+        if (r.ok) { preguntas.push(await r.json()); texto.value = ""; pintar(); }
+      } finally { boton.disabled = false; }
+    });
+    setInterval(async () => {  // la respuesta del experto aparece sola
+      if (!preguntas.some((p) => !p.respuesta_experto)) return;
+      try { preguntas = await (await fetch(`/api/preguntas/${LLAMADA}`)).json(); pintar(); } catch (e) {}
+    }, 4000);
+    pintar();
+  })();
+</script>
+{% endif %}
 <script>
   document.querySelectorAll(".js-compartir").forEach((boton) => boton.addEventListener("click", async () => {
     const datos = { title: document.title, url: location.href };

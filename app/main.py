@@ -16,6 +16,7 @@ from hilo.catalogo import cargar_catalogo
 from hilo.comparativa import describir_deseo
 from hilo.modelos import EstadoFicha, FichaDecision, ModeloCoche
 from hilo.pagina import NOMBRES, entorno, generar_html
+from hilo.preguntas import responder_desde_ficha
 from hilo.transcripcion import leer, llamadas_disponibles, parsear
 
 app = FastAPI(
@@ -73,7 +74,7 @@ def ver_modelo(modelo_id: str) -> ModeloCoche:
 @app.get("/decision/{llamada}", response_class=HTMLResponse)
 def tu_decision(llamada: str) -> str:
     _comprobar_llamada(llamada)
-    return generar_html(ficha_actual(llamada), catalogo)
+    return generar_html(ficha_actual(llamada), catalogo, preguntas=almacen.listar_preguntas(llamada), llamada=llamada)
 
 
 # --- Panel del experto -------------------------------------------------------
@@ -145,4 +146,43 @@ def reiniciar(llamada: str) -> RedirectResponse:
     """Borra la ficha guardada para repetir la demo desde cero."""
     _comprobar_llamada(llamada)
     almacen.borrar(llamada)
+    almacen.borrar_preguntas(llamada)
     return RedirectResponse(f"/panel/{llamada}", status_code=303)
+
+
+# --- Preguntas del cliente al experto ----------------------------------------
+
+
+class Pregunta(BaseModel):
+    texto: str = Field(min_length=1, max_length=1000)
+
+
+@app.get("/api/preguntas/{llamada}")
+def ver_preguntas(llamada: str) -> list[dict]:
+    _comprobar_llamada(llamada)
+    return almacen.listar_preguntas(llamada)
+
+
+@app.post("/api/preguntas/{llamada}", status_code=201)
+def preguntar(llamada: str, pregunta: Pregunta) -> dict:
+    """El cliente pregunta desde «Tu decisión».
+
+    Si la respuesta está en las fichas oficiales, Hilo contesta al momento (sin API).
+    La pregunta llega siempre al panel del experto.
+    """
+    _comprobar_llamada(llamada)
+    texto = pregunta.texto.strip()
+    if not texto:
+        raise HTTPException(status_code=422, detail="Escribe tu pregunta")
+    respuesta = responder_desde_ficha(texto, ficha_actual(llamada), catalogo)
+    return almacen.guardar_pregunta(llamada, texto, respuesta)
+
+
+@app.post("/api/preguntas/{llamada}/{pregunta_id}/responder")
+def responder(llamada: str, pregunta_id: int, respuesta: Pregunta) -> dict:
+    """El experto contesta desde su panel."""
+    _comprobar_llamada(llamada)
+    guardada = almacen.responder_pregunta(llamada, pregunta_id, respuesta.texto.strip())
+    if guardada is None:
+        raise HTTPException(status_code=404, detail="Pregunta no encontrada")
+    return guardada

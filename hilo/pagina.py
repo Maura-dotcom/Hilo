@@ -58,7 +58,14 @@ def cargar_ficha(nombre: str) -> FichaDecision:
     return FichaDecision.model_validate(datos)
 
 
-def generar_html(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> str:
+def generar_html(
+    ficha: FichaDecision,
+    catalogo: dict[str, ModeloCoche],
+    *,
+    preguntas: list[dict] | None = None,
+    llamada: str | None = None,
+) -> str:
+    """La página «Tu decisión». Sin ``llamada`` (HTML suelto) no hay formulario de preguntas."""
     comprobar_contra_catalogo(ficha, catalogo)
     experto = ficha.experto.replace("_", " ").title()
     texto_paso, boton = SIGUIENTE_PASO[ficha.siguiente_paso.tipo]
@@ -98,6 +105,8 @@ def generar_html(ficha: FichaDecision, catalogo: dict[str, ModeloCoche]) -> str:
         paso_tres=PASO_TRES[ficha.siguiente_paso.tipo],
         siguiente_paso=texto_paso,
         boton_principal=boton,
+        preguntas=preguntas or [],
+        llamada=llamada,
     )
 
 def main(argv: list[str]) -> int:

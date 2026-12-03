@@ -41,6 +41,11 @@ Con el servidor en marcha, abre http://127.0.0.1:8000:
 2. **Tu decisión** (`/decision/llamada_01`): la página que recibe el cliente. Antes de la
    aprobación muestra un aviso de borrador.
 
+3. **Preguntar a Laura** (en «Tu decisión»): el cliente escribe una duda. Si la respuesta está en las
+   fichas oficiales (precio, autonomía, maletero, carga…), Hilo contesta al momento con esas cifras.
+   La pregunta llega siempre al panel del experto, que puede responder y el cliente lo ve en su página.
+   Prueba con *«¿Cabe el carrito en el maletero?»* y *«¿Me ayudáis con el seguro?»*.
+
 Las fichas aprobadas se guardan en `data/hilo.sqlite3` (fuera de Git). «Repetir la demo» las borra.
 También puedes generarla como HTML suelto: `uv run python -m hilo.pagina` (se guarda en `salida/`).
 
@@ -127,7 +132,8 @@ hilo/comparativa.py    finalistas y tabla con reglas: las cifras se copian de la
 hilo/pagina.py         genera la página «Tu decisión»
 hilo/transcripcion.py  lee las transcripciones línea a línea
 hilo/borrador.py       borrador de la ficha que revisa el experto
-hilo/almacen.py        guarda las fichas en SQLite
+hilo/almacen.py        guarda las fichas y las preguntas del cliente en SQLite
+hilo/preguntas.py      respuestas al momento con las cifras de las fichas (sin API)
 app/main.py            API web (FastAPI)
 app/templates/         inicio, panel del experto y «Tu decisión» (Jinja2)
 conector_mcp/          conector MCP: el asistente de IA del cliente consulta su ficha

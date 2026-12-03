@@ -53,3 +53,55 @@ def cargar(llamada: str) -> FichaDecision | None:
 def borrar(llamada: str) -> None:
     with closing(_conectar()) as c, c:
         c.execute("DELETE FROM fichas WHERE llamada = ?", (llamada,))
+
+
+# --- Preguntas del cliente al experto -----------------------------------------
+
+
+def _conectar_preguntas() -> sqlite3.Connection:
+    conexion = _conectar()
+    conexion.row_factory = sqlite3.Row
+    conexion.execute(
+        """CREATE TABLE IF NOT EXISTS preguntas (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               llamada TEXT NOT NULL,
+               texto TEXT NOT NULL,
+               respuesta_hilo TEXT,
+               respuesta_experto TEXT,
+               creada TEXT NOT NULL DEFAULT (datetime('now')),
+               respondida TEXT
+           )"""
+    )
+    return conexion
+
+
+def guardar_pregunta(llamada: str, texto: str, respuesta_hilo: str | None) -> dict:
+    with closing(_conectar_preguntas()) as c, c:
+        cursor = c.execute(
+            "INSERT INTO preguntas (llamada, texto, respuesta_hilo) VALUES (?, ?, ?)",
+            (llamada, texto, respuesta_hilo),
+        )
+        fila = c.execute("SELECT * FROM preguntas WHERE id = ?", (cursor.lastrowid,)).fetchone()
+    return dict(fila)
+
+
+def listar_preguntas(llamada: str) -> list[dict]:
+    with closing(_conectar_preguntas()) as c:
+        filas = c.execute("SELECT * FROM preguntas WHERE llamada = ? ORDER BY id", (llamada,)).fetchall()
+    return [dict(f) for f in filas]
+
+
+def responder_pregunta(llamada: str, pregunta_id: int, texto: str) -> dict | None:
+    with closing(_conectar_preguntas()) as c, c:
+        c.execute(
+            """UPDATE preguntas SET respuesta_experto = ?, respondida = datetime('now')
+               WHERE id = ? AND llamada = ?""",
+            (texto, pregunta_id, llamada),
+        )
+        fila = c.execute("SELECT * FROM preguntas WHERE id = ? AND llamada = ?", (pregunta_id, llamada)).fetchone()
+    return dict(fila) if fila else None
+
+
+def borrar_preguntas(llamada: str) -> None:
+    with closing(_conectar_preguntas()) as c, c:
+        c.execute("DELETE FROM preguntas WHERE llamada = ?", (llamada,))
